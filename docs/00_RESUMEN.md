@@ -10,10 +10,12 @@ El MVP actual está enfocado en **jóvenes de la rama Tropa**. La app permite ve
 
 ## Estado actual
 
-- **Sprint 1:** documentación, esquema SQL/RLS, seed de Tropa, estructura Flutter y modelos base.
+- **Sprint 1:** completado. Documentación, esquema SQL/RLS, seed de Tropa, estructura Flutter, modelos y assets.
 - **Sprint 2:** auth, perfiles y navegación por rol.
 - **Sprint 3:** Inicio, Mi ruta, detalle de requisito y subida de evidencias.
 - **Sprint 4:** pruebas, assets, pulido y build.
+
+> Las migraciones están escritas y validadas sintácticamente, pero todavía no se aplicaron al proyecto Supabase porque el token del CLI no tiene los scopes de administración necesarios.
 
 ## Alcance del MVP
 
@@ -146,6 +148,7 @@ Se crean con un script local usando `service_role`. Nunca se incluyen claves en 
 
 ## Pendientes técnicos
 
+- Reautenticar Supabase CLI con un token que tenga `project_admin_read` y `api_gateway_keys_read`, o pasar la contraseña de la base.
 - Linkear el proyecto Supabase `bitacora` y aplicar migraciones.
 - Ejecutar el seed de usuarios demo.
 - Completar pantallas del Sprint 2 en adelante.

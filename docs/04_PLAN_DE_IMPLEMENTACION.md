@@ -12,11 +12,11 @@
 
 ### Repositorio
 
-- [ ] Inicializar Git con rama `main`.
-- [ ] Agregar `.gitignore` para `.env`, `supabase/.temp/` y `/binarios/`.
-- [ ] Crear licencia MIT.
-- [ ] Crear repositorio público `acostheta/bitacora`.
-- [ ] Configurar `origin` y hacer el primer push.
+- [x] Inicializar Git con rama `main`.
+- [x] Agregar `.gitignore` para `.env`, `supabase/.temp/` y `/binarios/`.
+- [x] Crear licencia MIT.
+- [x] Crear repositorio público `acostheta/bitacora`.
+- [x] Configurar `origin` y hacer el primer push.
 
 ### Documentación
 
@@ -37,35 +37,37 @@
 - [x] Políticas RLS.
 - [x] Políticas de Storage.
 - [x] Seed `0002_seed_tropa.sql`.
-- [ ] Script de usuarios demo.
-- [ ] Tests pgTAP de RLS.
-- [ ] Aplicar migraciones al proyecto Supabase `bitacora`.
+- [x] Script de usuarios demo.
+- [x] Tests pgTAP de RLS.
+- [ ] Aplicar migraciones al proyecto Supabase `bitacora`. **Bloqueado:** el token del CLI no tiene permisos de `project_admin_read` / `api_gateway_keys`; hay que volver a autenticar con `supabase login` o usar un PAT con scopes completos.
 
 ### Flutter
 
-- [ ] Agregar dependencias.
-- [ ] Crear estructura `app/`, `core/`, `data/`, `features/`.
-- [ ] Crear `core/constants/enums.dart`.
-- [ ] Crear modelos:
-  - [ ] `user_profile_model.dart`.
-  - [ ] `subgrupo_model.dart`.
-  - [ ] `etapa_model.dart`.
-  - [ ] `prueba_model.dart`.
-  - [ ] `evidencia_model.dart`.
-- [ ] Crear cliente Supabase y configuración de entorno.
-- [ ] Bootstrap mínimo de la app.
-- [ ] Extraer insignias de los PDFs.
-- [ ] `dart format`.
-- [ ] `flutter analyze` sin errores.
+- [x] Agregar dependencias.
+- [x] Crear estructura `app/`, `core/`, `data/`, `features/`.
+- [x] Crear `core/constants/enums.dart`.
+- [x] Crear modelos:
+  - [x] `user_profile_model.dart`.
+  - [x] `subgrupo_model.dart`.
+  - [x] `etapa_model.dart`.
+  - [x] `prueba_model.dart`.
+  - [x] `evidencia_model.dart`.
+- [x] Crear cliente Supabase y configuración de entorno.
+- [x] Bootstrap mínimo de la app.
+- [x] Extraer insignias de los PDFs.
+- [x] `dart format`.
+- [x] `flutter analyze` sin errores.
+- [x] `flutter test` pasando.
 
 ### Criterio de aceptación
 
-- La app compila.
-- `flutter analyze` pasa.
-- El esquema SQL está versionado.
-- El seed de Tropa es idempotente.
-- La documentación refleja el alcance real.
-- No hay secretos en el repositorio.
+- [x] La app compila.
+- [x] `flutter analyze` pasa.
+- [x] El esquema SQL está versionado.
+- [x] El seed de Tropa es idempotente.
+- [x] La documentación refleja el alcance real.
+- [x] No hay secretos en el repositorio.
+- [ ] Migraciones aplicadas en Supabase (pendiente de credenciales).
 
 ## Sprint 2 — Auth, perfiles y navegación
 
