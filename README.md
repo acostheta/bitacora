@@ -63,6 +63,14 @@ supabase test db
 python scripts/seed_demo_users.py
 ```
 
+O con el helper que lee `.env`:
+
+```powershell
+.\scripts\apply_supabase.ps1
+```
+
+Requiere `SUPABASE_ACCESS_TOKEN` o `SUPABASE_DB_PASSWORD` en `.env`.
+
 ## Usuarios demo
 
 | Rol | Email | Contraseña |
