@@ -1,0 +1,218 @@
+# 03 — Reglas de negocio y catálogo
+
+## 1. Principios
+
+1. El joven es el protagonista de su Adelanto Progresivo.
+2. Subir una evidencia equivale a declarar la prueba como cumplida.
+3. El adulto acompaña y consulta; no aprueba ni rechaza.
+4. El admin administra el sistema; no navega evidencias.
+5. La seguridad se aplica en PostgreSQL, no solo en la interfaz.
+6. El catálogo de Adelanto existe solo para Manada, Tropa y Clan.
+
+## 2. Roles
+
+| Rol | Descripción |
+|---|---|
+| `admin` | Administra catálogo, usuarios y subgrupos. No accede a evidencias. |
+| `adulto` | Dirigente/adulto de una rama. Gestiona jóvenes y subgrupos de su rama y lee evidencias. |
+| `joven` | Consulta su ruta, sube evidencias y edita su perfil. |
+
+> El antiguo rol `scouter` fue renombrado a `adulto`.
+
+## 3. Matriz de permisos
+
+| Acción | Admin | Adulto | Joven |
+|---|---|---|---|
+| Ver catálogo de su rama | Sí | Sí | Sí |
+| Crear/editar etapas y pruebas | Sí | No | No |
+| Ver perfiles | Todos | Su rama | Solo el propio |
+| Crear/editar usuarios | Sí | Su rama | No |
+| Gestionar patrullas/equipos | Sí | Su rama | No |
+| Subir evidencia | No | No | Sí, propias |
+| Ver evidencia | No | Su rama, solo lectura | Propias |
+| Editar/eliminar evidencia | No | No | Propias |
+| Aprobar/rechazar evidencia | No existe | No existe | No existe |
+| Ver feed social | No existe en MVP | No existe en MVP | No existe en MVP |
+
+## 4. Ramas
+
+| Rama | Catálogo | Subgrupo de jóvenes |
+|---|---|---|
+| `manada` | Sí | Ninguno |
+| `tropa` | Sí | Patrulla |
+| `comunidad` | **No** | Equipo |
+| `clan` | Sí | Ninguno |
+
+### Regla crítica de Comunidad
+
+- No tiene etapas.
+- No tiene pruebas.
+- No puede crear evidencias.
+- La app muestra una pantalla “rama no disponible”.
+- El CHECK `etapas_solo_catalogo_check` impide crear etapas de Comunidad.
+
+## 5. Subgrupos
+
+### Patrulla
+
+- Solo para jóvenes de Tropa.
+- `tipo = 'patrulla'`.
+- `rama = 'tropa'`.
+- Un joven de Tropa solo puede pertenecer a una patrulla.
+
+### Equipo
+
+- Solo para jóvenes de Comunidad.
+- `tipo = 'equipo'`.
+- `rama = 'comunidad'`.
+- Un joven de Comunidad solo puede pertenecer a un equipo.
+
+### Restricciones generales
+
+- Admin, adulto, manada y clan: `subgrupo_id = null`.
+- Un joven de Tropa o Comunidad puede estar sin subgrupo mientras se le asigna.
+- El trigger `validar_subgrupo_profile` verifica tipo y rama.
+
+## 6. Flujo de evidencia
+
+```text
+Joven elige requisito
+        │
+        ▼
+Selecciona foto o video
+        │
+        ▼
+Escribe descripción obligatoria
+        │
+        ▼
+Sube archivo a Storage
+        │
+        ▼
+Inserta fila en evidencias
+        │
+        ▼
+Prueba queda cumplida
+        │
+        ├── Joven ve su evidencia
+        └── Adulto de su rama la ve en solo lectura
+```
+
+Reglas:
+
+- Una evidencia por joven/prueba.
+- Si el joven reemplaza la evidencia, se actualiza la misma fila.
+- Si elimina la evidencia, la prueba vuelve a estar pendiente.
+- No hay estado `pendiente`, `aprobada` o `rechazada`.
+- No hay comentario de revisión.
+- El adulto no puede modificar la evidencia.
+
+## 7. Progreso
+
+### Por requisito
+
+- Cumplido si existe una fila en `evidencias` para ese joven y esa prueba.
+- Pendiente si no existe.
+
+### Por grupo
+
+Cada grupo muestra:
+
+```text
+Básicos n/t        Opcionales n/t
+```
+
+- `n` = requisitos cumplidos del tipo.
+- `t` = total de requisitos del tipo en el grupo.
+- El check verde aparece cuando **todos los básicos** están cumplidos.
+- Los opcionales se muestran como información y no bloquean el check.
+
+### Por etapa
+
+- Progreso general = básicos cumplidos / básicos totales.
+- Los opcionales se muestran aparte.
+- La etapa se considera completa cuando todos sus básicos están cumplidos.
+
+## 8. Catálogo de Tropa
+
+El catálogo completo, texto por texto, está en [Adelanto Básico — Tropa](adelanto-basico-tropa.md).
+
+### Resumen
+
+| Etapa | Grupos | Básicos | Opcionales | Total |
+|---|---:|---:|---:|---:|
+| Aventurero | 1 | 9 | 0 | 9 |
+| Explorador | 8 | 33 | 16 | 49 |
+| Pionero | 8 | 24 | 14 | 38 |
+| **Total** | **17** | **66** | **30** | **96** |
+
+### Aventurero
+
+Un solo grupo: **Requisitos de la etapa**.
+
+9 requisitos básicos:
+
+1. Ley, Principios y Promesa.
+2. Uniforme Scout.
+3. Firma y Tótem de Patrulla.
+4. Señales y rastro.
+5. Morral y excursión.
+6. Flor de Lis.
+7. Saludos y señales.
+8. Historia del Escultismo.
+9. Solicitud de Promesa.
+
+### Explorador
+
+| Grupo | Básicos | Opcionales | Total |
+|---|---:|---:|---:|
+| Nudos y Amarres | 2 | 3 | 5 |
+| Fuego y Cocina | 6 | 2 | 8 |
+| Equipo y Herramienta | 3 | 2 | 5 |
+| Orientación y Exploración | 7 | 3 | 10 |
+| Primeros Auxilios | 5 | 1 | 6 |
+| Comunicaciones | 3 | 3 | 6 |
+| Seguridad | 4 | 1 | 5 |
+| Espiritualidad | 3 | 1 | 4 |
+| **Total** | **33** | **16** | **49** |
+
+### Pionero
+
+| Grupo | Básicos | Opcionales | Total |
+|---|---:|---:|---:|
+| Nudos y Amarres | 1 | 1 | 2 |
+| Fuego y Cocina | 3 | 4 | 7 |
+| Equipo y Herramienta | 2 | 1 | 3 |
+| Comunicaciones | 3 | 1 | 4 |
+| Seguridad | 3 | 3 | 6 |
+| Espiritualidad | 3 | 1 | 4 |
+| Orientación y Exploración | 3 | 2 | 5 |
+| Primeros Auxilios | 6 | 1 | 7 |
+| **Total** | **24** | **14** | **38** |
+
+## 9. Máxima insignia
+
+**Scout de Bolívar** queda fuera de las 3 slides del MVP. Se puede agregar después como una pantalla o etapa especial. No se siembra en esta iteración.
+
+## 10. Autenticación y acceso
+
+- Solo email y contraseña.
+- Registro público deshabilitado.
+- Recuperación de contraseña fuera del MVP.
+- Cambio de contraseña desde el perfil.
+- Usuarios demo creados por script.
+- Adulto y admin ven “en construcción” en esta iteración.
+
+## 11. Validaciones de negocio
+
+| Regla | Dónde se aplica |
+|---|---|
+| Patrulla solo en Tropa | CHECK en `subgrupos` + trigger de perfil |
+| Equipo solo en Comunidad | CHECK en `subgrupos` + trigger de perfil |
+| Subgrupo nulo para admin/adulto/manada/clan | CHECK + trigger |
+| Comunidad sin catálogo | CHECK en `etapas` + RLS |
+| Joven solo evidencia su propia prueba | RLS + trigger |
+| Prueba debe ser de la rama del joven | Trigger `validar_evidencia` |
+| Una evidencia por prueba | UNIQUE `(joven_id, prueba_id)` |
+| Admin no ve evidencias | RLS sin política para admin |
+| Adulto no edita evidencias | RLS solo de lectura |
+| Campos sensibles de perfil protegidos | Trigger `proteger_campos_profile` |
