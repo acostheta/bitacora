@@ -71,26 +71,28 @@
 
 ## Sprint 2 — Auth, perfiles y navegación
 
-- [ ] Pantalla de login con email y contraseña.
-- [ ] Sesión persistente con Supabase Auth.
-- [ ] Provider de sesión y perfil.
-- [ ] Guardas de `go_router` por rol y rama.
-- [ ] Pantalla “cuenta pendiente” para perfiles inactivos o sin rama.
-- [ ] Pantalla “en construcción” para adulto/admin.
-- [ ] Pantalla “rama no disponible” para Manada, Comunidad y Clan.
-- [ ] Perfil de lectura.
-- [ ] Edición de nombres, apellidos y avatar.
-- [ ] Cambio de contraseña.
-- [ ] Cierre de sesión con confirmación.
-- [ ] Seed de usuarios demo.
-- [ ] Tests de auth y perfil.
+- [x] Pantalla de login con email y contraseña.
+- [x] Sesión persistente con Supabase Auth.
+- [x] Provider de sesión y perfil.
+- [x] Guardas de `go_router` por rol y rama.
+- [x] Pantalla “cuenta pendiente” para perfiles inactivos o sin rama.
+- [x] Pantalla “en construcción” para adulto/admin.
+- [x] Pantalla “rama no disponible” para Manada, Comunidad y Clan.
+- [x] Perfil de lectura.
+- [x] Edición de nombres, apellidos y avatar.
+- [x] Cambio de contraseña.
+- [x] Cierre de sesión con confirmación.
+- [ ] Seed de usuarios demo. **Bloqueado:** requiere migraciones aplicadas.
+- [x] Tests de UI de login.
+- [ ] Tests de repositorios contra Supabase. **Bloqueado:** requiere entorno con esquema aplicado.
 
 ### Criterio de aceptación
 
-- Un joven de Tropa entra a `/joven/inicio`.
-- Un adulto o admin entra a `/en-construccion`.
-- Un joven de otra rama entra a `/rama-no-disponible`.
-- El perfil se puede editar sin modificar rol, rama ni subgrupo.
+- [x] Un joven de Tropa entra a `/joven/inicio`.
+- [x] Un adulto o admin entra a `/en-construccion`.
+- [x] Un joven de otra rama entra a `/rama-no-disponible`.
+- [x] El perfil se puede editar sin modificar rol, rama ni subgrupo.
+- [ ] Validado con datos reales de Supabase.
 
 ## Sprint 3 — Inicio, Mi ruta y evidencias
 

@@ -6,7 +6,9 @@ El MVP está enfocado en **jóvenes de la rama Tropa**: consulta de etapas, grup
 
 ## Estado
 
-Sprint 1 completado: documentación, esquema SQL/RLS, seed de Tropa, estructura Flutter y modelos base.
+- Sprint 1 completado: documentación, esquema SQL/RLS, seed de Tropa, estructura Flutter y modelos base.
+- Sprint 2 implementado: login, sesión, perfil, cambio de contraseña y guardas por rol.
+- Pendiente: aplicar migraciones en Supabase y validar con datos reales.
 
 ## Stack
 

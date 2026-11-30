@@ -1,115 +1,208 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/constants/enums.dart';
 import '../core/widgets/placeholder_screen.dart';
+import '../data/models/user_profile_model.dart';
+import '../features/auth/presentation/providers/auth_providers.dart';
+import '../features/auth/presentation/screens/account_notice_screen.dart';
+import '../features/auth/presentation/screens/change_password_screen.dart';
+import '../features/auth/presentation/screens/edit_profile_screen.dart';
+import '../features/auth/presentation/screens/login_screen.dart';
+import '../features/auth/presentation/screens/profile_screen.dart';
+import 'splash_screen.dart';
+import 'youth_shell.dart';
 
-final GoRouter appRouter = GoRouter(
-  initialLocation: '/',
-  routes: [
-    GoRoute(
-      path: '/',
-      builder:
-          (context, state) => const PlaceholderScreen(
-            title: 'Bitácora',
-            message: 'Sprint 1: estructura, modelos y base de datos listos.',
-            icon: Icons.explore_outlined,
-          ),
-    ),
-    GoRoute(
-      path: '/login',
-      builder:
-          (context, state) => const PlaceholderScreen(
-            title: 'Iniciar sesión',
-            message: 'El formulario de login se implementa en el Sprint 2.',
-            icon: Icons.lock_outline,
-          ),
-    ),
-    GoRoute(
-      path: '/joven/inicio',
-      builder:
-          (context, state) => const PlaceholderScreen(
-            title: 'Inicio',
-            message: 'Dashboard del joven de Tropa.',
-            icon: Icons.home_outlined,
-          ),
-    ),
-    GoRoute(
-      path: '/joven/ruta',
-      builder:
-          (context, state) => const PlaceholderScreen(
-            title: 'Mi ruta',
-            message: 'Aventurero, Explorador y Pionero.',
-            icon: Icons.route_outlined,
-          ),
-    ),
-    GoRoute(
-      path: '/joven/perfil',
-      builder:
-          (context, state) => const PlaceholderScreen(
-            title: 'Mi perfil',
-            message: 'Perfil del joven.',
-            icon: Icons.person_outline,
-          ),
-    ),
-    GoRoute(
-      path: '/joven/perfil/editar',
-      builder:
-          (context, state) => const PlaceholderScreen(
-            title: 'Editar perfil',
-            message: 'Edición de nombres, apellidos y avatar.',
-            icon: Icons.edit_outlined,
-          ),
-    ),
-    GoRoute(
-      path: '/joven/perfil/password',
-      builder:
-          (context, state) => const PlaceholderScreen(
-            title: 'Cambiar contraseña',
-            message: 'Actualización de contraseña.',
-            icon: Icons.password_outlined,
-          ),
-    ),
-    GoRoute(
-      path: '/joven/requisito/:pruebaId',
-      builder:
-          (context, state) => const PlaceholderScreen(
-            title: 'Requisito',
-            message: 'Detalle del requisito y evidencia.',
-            icon: Icons.checklist_outlined,
-          ),
-    ),
-    GoRoute(
-      path: '/joven/evidencia/:evidenciaId',
-      builder:
-          (context, state) => const PlaceholderScreen(
-            title: 'Evidencia',
-            message: 'Visor de foto o video.',
-            icon: Icons.photo_library_outlined,
-          ),
-    ),
-    GoRoute(
-      path: '/en-construccion',
-      builder:
-          (context, state) => const PlaceholderScreen(
-            title: 'En construcción',
-            message: 'Este módulo estará disponible en una próxima iteración.',
-            icon: Icons.construction_outlined,
-          ),
-    ),
-    GoRoute(
-      path: '/rama-no-disponible',
-      builder:
-          (context, state) => const PlaceholderScreen(
-            title: 'Rama no disponible',
-            message: 'Por ahora Bitácora funciona solo para la rama Tropa.',
-            icon: Icons.info_outline,
-          ),
-    ),
-  ],
-  errorBuilder:
-      (context, state) => PlaceholderScreen(
-        title: 'Página no encontrada',
-        message: state.error?.toString() ?? 'La ruta no existe.',
-        icon: Icons.error_outline,
+class RouterNotifier extends ChangeNotifier {
+  RouterNotifier(this.ref) {
+    ref.listen<AsyncValue<AuthState>>(
+      authStateChangesProvider,
+      (_, __) => notifyListeners(),
+    );
+    ref.listen<AsyncValue<UserProfileModel?>>(
+      currentProfileProvider,
+      (_, __) => notifyListeners(),
+    );
+  }
+
+  final Ref ref;
+
+  String? redirect(BuildContext context, GoRouterState state) {
+    final location = state.matchedLocation;
+    final authAsync = ref.read(authStateChangesProvider);
+    final session = ref.read(currentSessionProvider);
+    final profileAsync = ref.read(currentProfileProvider);
+
+    final isLogin = location == '/login';
+    final isSplash = location == '/splash';
+    final isPending = location == '/cuenta-pendiente';
+    final isConstruction = location == '/en-construccion';
+    final isRamaUnavailable = location == '/rama-no-disponible';
+
+    if (authAsync.isLoading) {
+      return isSplash ? null : '/splash';
+    }
+
+    if (session == null) {
+      return isLogin ? null : '/login';
+    }
+
+    if (profileAsync.isLoading) {
+      return isSplash ? null : '/splash';
+    }
+
+    if (profileAsync.hasError) {
+      return isPending ? null : '/cuenta-pendiente';
+    }
+
+    final profile = profileAsync.value;
+
+    if (profile == null || !profile.activo || profile.rama == null) {
+      return isPending ? null : '/cuenta-pendiente';
+    }
+
+    if (profile.rol == RolUsuario.joven && profile.rama == RamaScout.tropa) {
+      if (isLogin ||
+          isSplash ||
+          isPending ||
+          isConstruction ||
+          isRamaUnavailable) {
+        return '/joven/inicio';
+      }
+      return null;
+    }
+
+    if (profile.rol == RolUsuario.joven) {
+      return isRamaUnavailable ? null : '/rama-no-disponible';
+    }
+
+    return isConstruction ? null : '/en-construccion';
+  }
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final notifier = RouterNotifier(ref);
+  ref.onDispose(notifier.dispose);
+
+  return GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: notifier,
+    redirect: notifier.redirect,
+    routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
       ),
-);
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/cuenta-pendiente',
+        builder:
+            (context, state) => const AccountNoticeScreen(
+              title: 'Cuenta pendiente',
+              message:
+                  'Tu cuenta todavía no está activa o no tiene una rama asignada. '
+                  'Pide a un administrador que complete tu perfil.',
+              icon: Icons.hourglass_empty,
+            ),
+      ),
+      GoRoute(
+        path: '/en-construccion',
+        builder:
+            (context, state) => const AccountNoticeScreen(
+              title: 'En construcción',
+              message:
+                  'Este módulo estará disponible en una próxima iteración. '
+                  'Por ahora Bitácora funciona para jóvenes de Tropa.',
+              icon: Icons.construction_outlined,
+            ),
+      ),
+      GoRoute(
+        path: '/rama-no-disponible',
+        builder:
+            (context, state) => const AccountNoticeScreen(
+              title: 'Rama no disponible',
+              message:
+                  'Por ahora Bitácora funciona solo para la rama Tropa. '
+                  'Manada, Comunidad y Clan se agregarán más adelante.',
+              icon: Icons.info_outline,
+            ),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return YouthShell(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/joven/inicio',
+                builder:
+                    (context, state) => const PlaceholderScreen(
+                      title: 'Inicio',
+                      message:
+                          'El dashboard de Tropa se implementa en el Sprint 3.',
+                      icon: Icons.home_outlined,
+                    ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/joven/ruta',
+                builder:
+                    (context, state) => const PlaceholderScreen(
+                      title: 'Mi ruta',
+                      message: 'Aventurero, Explorador y Pionero.',
+                      icon: Icons.route_outlined,
+                    ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/joven/perfil',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/joven/perfil/editar',
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: '/joven/perfil/password',
+        builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: '/joven/requisito/:pruebaId',
+        builder:
+            (context, state) => const PlaceholderScreen(
+              title: 'Requisito',
+              message: 'Detalle del requisito y evidencia.',
+              icon: Icons.checklist_outlined,
+            ),
+      ),
+      GoRoute(
+        path: '/joven/evidencia/:evidenciaId',
+        builder:
+            (context, state) => const PlaceholderScreen(
+              title: 'Evidencia',
+              message: 'Visor de foto o video.',
+              icon: Icons.photo_library_outlined,
+            ),
+      ),
+    ],
+    errorBuilder:
+        (context, state) => PlaceholderScreen(
+          title: 'Página no encontrada',
+          message: state.error?.toString() ?? 'La ruta no existe.',
+          icon: Icons.error_outline,
+        ),
+  );
+});
