@@ -43,6 +43,12 @@ El MVP está enfocado en **jóvenes de la rama Tropa**: consulta de etapas, grup
 
 ```powershell
 flutter pub get
+.\scripts\run_dev.ps1
+```
+
+O manualmente:
+
+```powershell
 flutter run `
   --dart-define=SUPABASE_URL=https://<ref>.supabase.co `
   --dart-define=SUPABASE_ANON_KEY=<anon-key>
