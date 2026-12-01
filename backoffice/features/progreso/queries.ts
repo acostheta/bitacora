@@ -1,0 +1,152 @@
+import "server-only";
+
+import { createClient } from "@/lib/supabase/server";
+import type {
+  ClanActividad,
+  Etapa,
+  Prueba,
+  Profile,
+} from "@/lib/types";
+import {
+  calcularProgresoClan,
+  calcularProgresoEstandar,
+  resumenClan,
+  resumenEstandar,
+  type EvidenciaResumen,
+  type ProgresoEtapaClan,
+  type ProgresoEtapaEstandar,
+  type ResumenProgreso,
+} from "@/features/progreso/domain";
+
+export type ProgresoJoven =
+  | {
+      tipo: "sin-catalogo";
+      joven: Profile;
+      etapas: [];
+      resumen: null;
+    }
+  | {
+      tipo: "estandar";
+      joven: Profile;
+      etapas: ProgresoEtapaEstandar[];
+      resumen: ResumenProgreso;
+    }
+  | {
+      tipo: "clan";
+      joven: Profile;
+      etapas: ProgresoEtapaClan[];
+      resumen: ResumenProgreso;
+    };
+
+const PROFILE_SELECT =
+  "id, nombres, apellidos, email, fecha_nacimiento, avatar_url, rol, rama, subgrupo_id, activo, created_at, updated_at, subgrupo:subgrupos(id, nombre, tipo, rama)";
+
+export async function getProgresoJoven(
+  jovenId: string,
+): Promise<ProgresoJoven | null> {
+  const supabase = await createClient();
+
+  const { data: profileData, error: profileError } = await supabase
+    .from("profiles")
+    .select(PROFILE_SELECT)
+    .eq("id", jovenId)
+    .maybeSingle();
+
+  if (profileError) throw new Error(profileError.message);
+
+  const joven = (profileData as unknown as Profile | null) ?? null;
+  if (!joven) return null;
+
+  const rama = joven.rama;
+  if (
+    joven.rol !== "joven" ||
+    !rama ||
+    rama === "comunidad"
+  ) {
+    return { tipo: "sin-catalogo", joven, etapas: [], resumen: null };
+  }
+
+  const { data: etapasData, error: etapasError } = await supabase
+    .from("etapas")
+    .select(
+      "id, rama, codigo, nombre, descripcion, orden, es_maxima_insignia, insignia_asset, basicos_requeridos, opcionales_requeridos, personales_requeridos, created_at, updated_at",
+    )
+    .eq("rama", rama)
+    .order("orden");
+
+  if (etapasError) throw new Error(etapasError.message);
+  const etapas = (etapasData ?? []) as Etapa[];
+
+  const { data: evidenciasData, error: evidenciasError } = await supabase
+    .from("evidencias")
+    .select(
+      "id, prueba_id, clan_etapa_id, clan_actividad_id, clan_personal_id, media_tipo",
+    )
+    .eq("joven_id", jovenId);
+
+  if (evidenciasError) throw new Error(evidenciasError.message);
+  const evidencias = (evidenciasData ?? []) as EvidenciaResumen[];
+
+  if (rama === "clan") {
+    const [{ data: actividadesData, error: actividadesError }, { data: personalesData, error: personalesError }] =
+      await Promise.all([
+        supabase
+          .from("clan_actividades")
+          .select(
+            "id, area, area_orden, subarea, subarea_orden, nombre, descripcion, tipo, orden",
+          )
+          .order("area_orden")
+          .order("subarea_orden")
+          .order("orden"),
+        supabase
+          .from("clan_actividades_personales")
+          .select("id, etapa_id, nombre")
+          .eq("joven_id", jovenId)
+          .order("nombre"),
+      ]);
+
+    if (actividadesError) throw new Error(actividadesError.message);
+    if (personalesError) throw new Error(personalesError.message);
+
+    const etapasClan = calcularProgresoClan(
+      etapas,
+      (actividadesData ?? []) as ClanActividad[],
+      (personalesData ?? []) as { id: string; etapa_id: string; nombre: string }[],
+      evidencias,
+    );
+
+    return {
+      tipo: "clan",
+      joven,
+      etapas: etapasClan,
+      resumen: resumenClan(etapasClan, evidencias),
+    };
+  }
+
+  let pruebas: Prueba[] = [];
+  if (etapas.length > 0) {
+    const { data: pruebasData, error: pruebasError } = await supabase
+      .from("pruebas")
+      .select(
+        "id, etapa_id, grupo, nombre, descripcion, tipo, orden, grupo_orden, grupo_minimo, created_at, updated_at",
+      )
+      .in(
+        "etapa_id",
+        etapas.map((etapa) => etapa.id),
+      )
+      .order("grupo_orden")
+      .order("orden");
+
+    if (pruebasError) throw new Error(pruebasError.message);
+    pruebas = (pruebasData ?? []) as Prueba[];
+  }
+
+  const etapasEstandar = calcularProgresoEstandar(etapas, pruebas, evidencias);
+
+  return {
+    tipo: "estandar",
+    joven,
+    etapas: etapasEstandar,
+    resumen: resumenEstandar(etapasEstandar, evidencias),
+  };
+}

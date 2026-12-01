@@ -96,7 +96,7 @@
   - Catálogo de Tropa: 4 etapas y 117 pruebas.
   - Catálogo de Manada: 6 etapas y 100 pruebas.
   - Inserción/eliminación de evidencia por el joven.
-  - Adulto ve evidencias de su rama; admin no ve evidencias.
+  - Adulto ve evidencias de su rama; admin ve todas en solo lectura.
   - Trigger bloquea evidencia para otro joven.
   - Tests automatizados de repositorio quedan pendientes.
 
@@ -165,12 +165,12 @@
 
 ## Sprint 4 — Adulto, pulido y build
 
-> El panel completo del adulto puede moverse a una iteración posterior. En el MVP actual, el adulto ve “en construcción”.
+> El panel del adulto en Flutter queda diferido. La versión web está implementada en `backoffice/`; ver [07 — Backoffice](07_BACKOFFICE.md).
 
-- [ ] Panel de jóvenes de la rama.
-- [ ] Progreso por joven.
-- [ ] Evidencias en solo lectura.
-- [ ] Filtros por patrulla.
+- [x] Panel de jóvenes de la rama (backoffice web).
+- [x] Progreso por joven (backoffice web).
+- [x] Evidencias en solo lectura (backoffice web).
+- [x] Filtro por subgrupo en el listado (backoffice web).
 - [ ] Tests de RLS para adulto.
 - [ ] Revisión de accesibilidad.
 - [ ] Revisión de textos.
@@ -182,7 +182,7 @@
 
 - El adulto solo ve jóvenes de su rama.
 - El adulto no puede editar evidencias.
-- El admin no ve evidencias.
+- El admin ve todas las evidencias en solo lectura y no puede modificarlas.
 - La app funciona en Android e iOS.
 
 ## Fase 2 — Diferida
@@ -192,7 +192,7 @@
 - [ ] Notificaciones push.
 - [ ] Catálogo de Manada.
 - [ ] Catálogo de Clan.
-- [ ] Panel completo de admin.
+- [x] Panel completo de admin (backoffice web).
 - [ ] Recuperación de contraseña.
 - [ ] Google Sign-In.
 

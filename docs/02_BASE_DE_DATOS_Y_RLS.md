@@ -205,6 +205,7 @@ Restricciones:
 - `prueba_id` y `clan_etapa_id` son mutuamente excluyentes.
 - No hay columna de estado: la existencia de al menos una fila significa que la prueba o actividad está cumplida.
 - Índices no únicos por joven/prueba y joven/etapa de Clan para acelerar galerías y progreso.
+- Desde la migración `0013`, los FK de evidencias hacia pruebas, etapas de Clan, actividades y actividades personales usan `on delete restrict`. Una prueba o etapa con evidencias no se puede borrar.
 
 ### `clan_actividades_personales`
 
@@ -220,6 +221,23 @@ Restricciones:
 - Solo aplican a etapas de Clan con cuota de personales (Fundador y Rover Ciudadano).
 - `unique (joven_id, etapa_id, lower(nombre))`.
 - Una actividad personal cuenta para el progreso solo cuando tiene al menos una evidencia.
+
+### `admin_audit_log`
+
+| Columna | Tipo | Regla |
+|---|---|---|
+| `id` | uuid | PK |
+| `actor_id` | uuid | FK a `profiles`, `on delete set null` |
+| `actor_email` | text | email del actor al momento de la acción |
+| `accion` | text | identificador, por ejemplo `usuario.crear` |
+| `entidad` | text | tabla afectada |
+| `entidad_id` | text | id de la fila afectada |
+| `detalle` | jsonb | antes/después y datos relevantes |
+| `created_at` | timestamptz | fecha de la acción |
+
+- Solo el `service_role` inserta registros.
+- RLS permite leer únicamente al `admin`.
+- No guarda contraseñas ni tokens.
 
 ## 4. Funciones y triggers
 
@@ -245,7 +263,7 @@ Todas son `security definer` y `stable` para evitar recursión de RLS.
 | `on_auth_user_email_updated` | `auth.users` | Sincroniza el email |
 | `profiles_set_updated_at` | `profiles` | Actualiza `updated_at` |
 | `profiles_validar_subgrupo` | `profiles` | Valida patrulla/equipo |
-| `profiles_proteger_campos` | `profiles` | Protege rol, rama, subgrupo, activo y email |
+| `profiles_proteger_campos` | `profiles` | Protege rol, rama y email. El adulto puede cambiar subgrupo y activo de jóvenes de su rama |
 | `subgrupos_set_updated_at` | `subgrupos` | Actualiza `updated_at` |
 | `etapas_set_updated_at` | `etapas` | Actualiza `updated_at` |
 | `pruebas_set_updated_at` | `pruebas` | Actualiza `updated_at` |
@@ -263,12 +281,13 @@ Todas son `security definer` y `stable` para evitar recursión de RLS.
 | `etapas` | CRUD total | Lee catálogo de su rama | Lee catálogo de su rama |
 | `pruebas` | CRUD total | Lee catálogo de su rama | Lee catálogo de su rama |
 | `clan_actividades` | CRUD total | Lee catálogo | Lee catálogo |
-| `clan_actividades_personales` | Sin acceso | Lee las de su rama | CRUD de las propias |
-| `evidencias` | Sin acceso | Lee evidencias de su rama | CRUD de sus propias evidencias |
+| `clan_actividades_personales` | Lee todas | Lee las de su rama | CRUD de las propias |
+| `evidencias` | Lee todas | Lee evidencias de su rama | CRUD de sus propias evidencias |
+| `admin_audit_log` | Lee | Sin acceso | Sin acceso |
 
 Notas:
 
-- El admin no navega evidencias.
+- El admin lee evidencias de todas las ramas, pero no las crea, edita ni elimina.
 - El adulto no puede crear, editar ni eliminar evidencias.
 - Un joven no puede crear evidencias para otro joven.
 - Un joven de Comunidad no puede leer etapas ni pruebas.
@@ -282,8 +301,8 @@ Notas:
 - Ruta: `{joven_id}/{evidencia_id}.{ext}`.
 - El joven puede insertar, leer, actualizar y borrar sus propios objetos.
 - El adulto puede leer objetos de jóvenes de su rama.
-- El admin no tiene acceso.
-- Las URLs se generan firmadas desde la app.
+- El admin puede leer todos los objetos de evidencias, sin escribir.
+- Las URLs se generan firmadas desde la app y el backoffice.
 
 ### Bucket `avatars`
 
@@ -299,7 +318,7 @@ Archivos:
 - `supabase/migrations/0002_seed_tropa.sql`: etapas, grupos y requisitos de Tropa.
 - `scripts/seed_demo_users.py`: usuarios demo con `service_role`.
 
-El seed de catálogo es idempotente. Se siembra solo Tropa en esta iteración.
+Los seeds de catálogo son idempotentes. Incluyen Tropa, Manada y Clan.
 
 ### Usuarios demo
 
@@ -317,7 +336,12 @@ El script crea el usuario en Auth y actualiza su perfil. Requiere `SUPABASE_SERV
 supabase/
 ├── migrations/
 │   ├── 0001_initial_schema.sql
-│   └── 0002_seed_tropa.sql
+│   ├── ...
+│   ├── 0011_admin_audit.sql
+│   ├── 0012_adulto_gestion_jovenes.sql
+│   ├── 0013_catalogo_delete_guards.sql
+│   ├── 0014_self_signup_rama.sql
+│   └── 0015_admin_evidencias.sql
 └── tests/
     └── 0001_rls.test.sql
 ```

@@ -27,7 +27,7 @@ Eres el auditor de seguridad y calidad.
 Responsabilidades:
 
 - Revisar RLS por rol y rama.
-- Verificar que admin no vea evidencias.
+- Verificar que admin lea evidencias de todas las ramas y que no pueda editarlas.
 - Verificar que adulto no edite evidencias.
 - Verificar que un joven no vea evidencias ajenas.
 - Verificar que Comunidad no tenga catálogo.

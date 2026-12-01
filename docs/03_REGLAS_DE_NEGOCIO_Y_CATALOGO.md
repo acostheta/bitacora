@@ -5,7 +5,7 @@
 1. El joven es el protagonista de su Adelanto Progresivo.
 2. Subir una evidencia equivale a declarar la prueba como cumplida.
 3. El adulto acompaña y consulta; no aprueba ni rechaza.
-4. El admin administra el sistema; no navega evidencias.
+4. El admin administra el sistema; lee evidencias de todas las ramas, sin editarlas.
 5. La seguridad se aplica en PostgreSQL, no solo en la interfaz.
 6. El catálogo de Adelanto existe solo para Manada, Tropa y Clan.
 
@@ -13,7 +13,7 @@
 
 | Rol | Descripción |
 |---|---|
-| `admin` | Administra catálogo, usuarios y subgrupos. No accede a evidencias. |
+| `admin` | Administra catálogo, usuarios y subgrupos. Lee evidencias de todas las ramas, sin editarlas. |
 | `adulto` | Dirigente/adulto de una rama. Gestiona jóvenes y subgrupos de su rama y lee evidencias. |
 | `joven` | Consulta su ruta, sube evidencias y edita su perfil. |
 
@@ -29,7 +29,7 @@
 | Crear/editar usuarios | Sí | Su rama | No |
 | Gestionar patrullas/equipos | Sí | Su rama | No |
 | Subir evidencia | No | No | Sí, propias |
-| Ver evidencia | No | Su rama, solo lectura | Propias |
+| Ver evidencia | Todas, solo lectura | Su rama, solo lectura | Propias |
 | Editar/eliminar evidencia | No | No | Propias |
 | Aprobar/rechazar evidencia | No existe | No existe | No existe |
 | Ver feed social | No existe en MVP | No existe en MVP | No existe en MVP |
@@ -106,7 +106,7 @@ Reglas:
 - Puede eliminar una evidencia individual o todas.
 - No hay estado `pendiente`, `aprobada` o `rechazada`.
 - No hay comentario de revisión.
-- El adulto no puede modificar la evidencia.
+- El adulto y el admin no pueden modificar la evidencia.
 
 ## 7. Progreso
 
@@ -283,6 +283,6 @@ El Clan usa un **catálogo compartido** de actividades: las mismas actividades a
 | Joven solo evidencia su propia prueba | RLS + trigger |
 | Prueba debe ser de la rama del joven | Trigger `validar_evidencia` |
 | Una prueba puede tener varias evidencias | Índice no único `(joven_id, prueba_id)` |
-| Admin no ve evidencias | RLS sin política para admin |
+| Admin lee todas las evidencias | RLS de solo lectura; sin permiso de escritura |
 | Adulto no edita evidencias | RLS solo de lectura |
 | Campos sensibles de perfil protegidos | Trigger `proteger_campos_profile` |
