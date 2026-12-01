@@ -14,9 +14,8 @@ class MiRutaScreen extends ConsumerStatefulWidget {
 }
 
 class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
-  final PageController _controller = PageController();
+  PageController _controller = PageController();
   int _currentPage = 0;
-  bool _resetToFirst = false;
 
   @override
   void dispose() {
@@ -37,9 +36,13 @@ class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
   Widget build(BuildContext context) {
     ref.listen(ramaSeleccionadaProvider, (previous, next) {
       if (previous != next) {
+        final anterior = _controller;
         setState(() {
+          _controller = PageController();
           _currentPage = 0;
-          _resetToFirst = true;
+        });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          anterior.dispose();
         });
       }
     });
@@ -61,17 +64,6 @@ class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
           }
 
           final current = _currentPage.clamp(0, etapas.length - 1);
-
-          if (_resetToFirst) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (_controller.hasClients) {
-                _controller.jumpToPage(0);
-              }
-              if (mounted) {
-                setState(() => _resetToFirst = false);
-              }
-            });
-          }
 
           return Column(
             children: [
