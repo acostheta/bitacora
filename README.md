@@ -23,7 +23,7 @@ El MVP está enfocado en **jóvenes de la rama Tropa**: consulta de etapas, grup
 - Roles: `admin`, `adulto`, `joven`.
 - Rama activa: `tropa`.
 - Catálogo visible en la app: Aventurero, Explorador, Pionero y Scout de Bolívar.
-- Catálogo de Manada: cargado en Supabase, pendiente de conectar a Mi ruta.
+- Catálogo de Manada: cargado y conectado a Inicio/Mi ruta desde el selector de rama.
 - Catálogo de Clan: pendiente de modelo y carga.
 - Subir evidencia = prueba cumplida.
 - Sin aprobación de evidencias.

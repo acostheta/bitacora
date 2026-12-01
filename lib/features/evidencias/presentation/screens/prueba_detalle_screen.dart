@@ -10,6 +10,7 @@ import '../../../../data/models/prueba_model.dart';
 import '../../../../data/models/user_profile_model.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../adelanto/presentation/providers/adelanto_providers.dart';
+import '../../../adelanto/presentation/providers/rama_seleccionada_provider.dart';
 import '../providers/evidencia_providers.dart';
 import '../widgets/media_widgets.dart';
 
@@ -20,8 +21,8 @@ class PruebaDetalleScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pruebasAsync = ref.watch(pruebasTropaProvider);
-    final etapas = ref.watch(etapasTropaProvider).value ?? [];
+    final pruebasAsync = ref.watch(pruebasRamaProvider);
+    final etapas = ref.watch(etapasRamaProvider).value ?? [];
 
     return Scaffold(
       appBar: AppBar(title: const Text('Prueba')),
@@ -164,6 +165,8 @@ class _PruebaPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final ramaSeleccionada = ref.watch(ramaSeleccionadaProvider);
+    final readOnly = profile?.rama != ramaSeleccionada;
     final evidenciasAsync =
         profile == null
             ? null
@@ -186,6 +189,11 @@ class _PruebaPage extends ConsumerWidget {
               children: [
                 if (etapaNombre != null) Chip(label: Text(etapaNombre!)),
                 Chip(label: Text(prueba.tipo.label)),
+                if (readOnly)
+                  const Chip(
+                    avatar: Icon(Icons.lock_outline, size: 18),
+                    label: Text('Solo lectura'),
+                  ),
               ],
             ),
             const SizedBox(height: 6),
@@ -227,6 +235,7 @@ class _PruebaPage extends ConsumerWidget {
                       : _EvidencePanel(
                         prueba: prueba,
                         evidenciasAsync: evidenciasAsync,
+                        readOnly: readOnly,
                       ),
             ),
             const SizedBox(height: 8),
@@ -262,10 +271,15 @@ class _PruebaPage extends ConsumerWidget {
 }
 
 class _EvidencePanel extends ConsumerWidget {
-  const _EvidencePanel({required this.prueba, required this.evidenciasAsync});
+  const _EvidencePanel({
+    required this.prueba,
+    required this.evidenciasAsync,
+    required this.readOnly,
+  });
 
   final PruebaModel prueba;
   final AsyncValue<List<EvidenciaModel>> evidenciasAsync;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -293,22 +307,28 @@ class _EvidencePanel extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.photo_camera_outlined,
+                      readOnly
+                          ? Icons.lock_outline
+                          : Icons.photo_camera_outlined,
                       size: 44,
                       color: Theme.of(context).colorScheme.primary,
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Aún no has subido evidencia para esta prueba.',
+                      readOnly
+                          ? 'Vista de esta rama en solo lectura.\nTu perfil pertenece a otra rama.'
+                          : 'Aún no has subido evidencia para esta prueba.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: () => _openForm(context, null),
-                      icon: const Icon(Icons.add_a_photo_outlined),
-                      label: const Text('Subir evidencia'),
-                    ),
+                    if (!readOnly) ...[
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: () => _openForm(context, null),
+                        icon: const Icon(Icons.add_a_photo_outlined),
+                        label: const Text('Subir evidencia'),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -377,50 +397,53 @@ class _EvidencePanel extends ConsumerWidget {
                                     '/joven/evidencia/${evidencia.id}',
                                   ),
                             ),
-                            Positioned(
-                              top: 4,
-                              right: 4,
-                              child: Material(
-                                color: Colors.black54,
-                                shape: const CircleBorder(),
-                                child: SizedBox(
-                                  width: 30,
-                                  height: 30,
-                                  child: IconButton(
-                                    padding: EdgeInsets.zero,
-                                    tooltip: 'Eliminar esta evidencia',
-                                    onPressed:
-                                        controllerState.isLoading
-                                            ? null
-                                            : () => _delete(
-                                              context,
-                                              ref,
-                                              evidencia,
-                                            ),
-                                    icon: const Icon(
-                                      Icons.close,
-                                      size: 18,
-                                      color: Colors.white,
+                            if (!readOnly)
+                              Positioned(
+                                top: 4,
+                                right: 4,
+                                child: Material(
+                                  color: Colors.black54,
+                                  shape: const CircleBorder(),
+                                  child: SizedBox(
+                                    width: 30,
+                                    height: 30,
+                                    child: IconButton(
+                                      padding: EdgeInsets.zero,
+                                      tooltip: 'Eliminar esta evidencia',
+                                      onPressed:
+                                          controllerState.isLoading
+                                              ? null
+                                              : () => _delete(
+                                                context,
+                                                ref,
+                                                evidencia,
+                                              ),
+                                      icon: const Icon(
+                                        Icons.close,
+                                        size: 18,
+                                        color: Colors.white,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       );
                     },
                   ),
                 ),
-                const SizedBox(height: 8),
-                FilledButton.icon(
-                  onPressed:
-                      controllerState.isLoading
-                          ? null
-                          : () => _openForm(context, descripcion),
-                  icon: const Icon(Icons.add_photo_alternate_outlined),
-                  label: const Text('Agregar más fotos'),
-                ),
+                if (!readOnly) ...[
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    onPressed:
+                        controllerState.isLoading
+                            ? null
+                            : () => _openForm(context, descripcion),
+                    icon: const Icon(Icons.add_photo_alternate_outlined),
+                    label: const Text('Agregar más fotos'),
+                  ),
+                ],
               ],
             ),
           ),

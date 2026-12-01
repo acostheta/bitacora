@@ -145,9 +145,12 @@
 - [x] Swipe vertical en el detalle para ir a la prueba anterior/siguiente.
 - [x] Terminología de “prueba” en la interfaz.
 - [x] Test unitario de cálculo de progreso.
-- [x] Selector de rama Manada/Tropa/Clan en el dashboard (solo vista previa).
+- [x] Selector de rama Manada/Tropa/Clan en el dashboard.
 - [x] Catálogo de Manada cargado en Supabase.
-- [ ] Conectar el selector con el catálogo de Mi ruta (empezando por Manada).
+- [x] Conectar el selector con Inicio y Mi ruta para Tropa y Manada.
+- [x] Vista de solo lectura cuando la rama seleccionada no es la del perfil.
+- [ ] Modelar y cargar Clan.
+- [ ] Conectar Clan al selector.
 - [ ] Tests automatizados de subida con Storage.
 
 ### Criterio de aceptación

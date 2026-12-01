@@ -63,7 +63,7 @@ class EvidenciaController extends AsyncNotifier<void> {
     ref.invalidate(evidenciasJovenProvider);
     ref.invalidate(evidenciaPorPruebaProvider);
     ref.invalidate(evidenciaByIdProvider);
-    ref.invalidate(progresoTropaProvider);
+    ref.invalidate(progresoRamaProvider);
   }
 }
 

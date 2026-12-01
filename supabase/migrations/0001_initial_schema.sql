@@ -535,13 +535,7 @@ on public.pruebas for select
 to authenticated
 using (
   public.is_admin()
-  or exists (
-    select 1
-    from public.etapas e
-    where e.id = pruebas.etapa_id
-      and e.rama = public.current_rama()
-      and public.current_rama() in ('manada', 'tropa', 'clan')
-  )
+  or public.current_rama() in ('manada', 'tropa', 'clan')
 );
 
 create policy "pruebas_admin_write"

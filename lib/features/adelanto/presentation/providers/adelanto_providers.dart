@@ -7,18 +7,21 @@ import '../../../../data/models/prueba_model.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/adelanto_repository.dart';
 import '../../domain/progreso.dart';
+import 'rama_seleccionada_provider.dart';
 
 final adelantoRepositoryProvider = Provider<AdelantoRepository>(
   (ref) => AdelantoRepository(ref.watch(supabaseClientProvider)),
 );
 
-final etapasTropaProvider = FutureProvider<List<EtapaModel>>(
-  (ref) => ref.watch(adelantoRepositoryProvider).getEtapasTropa(),
-);
+final etapasRamaProvider = FutureProvider<List<EtapaModel>>((ref) {
+  final rama = ref.watch(ramaSeleccionadaProvider);
+  return ref.watch(adelantoRepositoryProvider).getEtapas(rama);
+});
 
-final pruebasTropaProvider = FutureProvider<List<PruebaModel>>(
-  (ref) => ref.watch(adelantoRepositoryProvider).getPruebasTropa(),
-);
+final pruebasRamaProvider = FutureProvider<List<PruebaModel>>((ref) {
+  final rama = ref.watch(ramaSeleccionadaProvider);
+  return ref.watch(adelantoRepositoryProvider).getPruebas(rama);
+});
 
 final evidenciasJovenProvider = FutureProvider<List<EvidenciaModel>>((
   ref,
@@ -32,9 +35,9 @@ final pruebaByIdProvider = FutureProvider.family<PruebaModel?, String>(
   (ref, id) => ref.watch(adelantoRepositoryProvider).getPruebaById(id),
 );
 
-final progresoTropaProvider = FutureProvider<List<ProgresoEtapa>>((ref) async {
-  final etapas = await ref.watch(etapasTropaProvider.future);
-  final pruebas = await ref.watch(pruebasTropaProvider.future);
+final progresoRamaProvider = FutureProvider<List<ProgresoEtapa>>((ref) async {
+  final etapas = await ref.watch(etapasRamaProvider.future);
+  final pruebas = await ref.watch(pruebasRamaProvider.future);
   final evidencias = await ref.watch(evidenciasJovenProvider.future);
 
   final completadas = evidencias.map((evidencia) => evidencia.pruebaId).toSet();

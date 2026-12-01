@@ -10,6 +10,7 @@ import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../adelanto/presentation/providers/adelanto_providers.dart';
+import '../../../adelanto/presentation/providers/rama_seleccionada_provider.dart';
 import '../../data/evidencia_repository.dart';
 import '../providers/evidencia_providers.dart';
 
@@ -162,6 +163,8 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
   Widget build(BuildContext context) {
     final pruebaAsync = ref.watch(pruebaByIdProvider(widget.pruebaId));
     final profile = ref.watch(currentProfileProvider).value;
+    final ramaSeleccionada = ref.watch(ramaSeleccionadaProvider);
+    final puedeEditar = profile?.rama == ramaSeleccionada;
     final controllerState = ref.watch(evidenciaControllerProvider);
 
     ref.listen(evidenciaControllerProvider, (previous, next) {
@@ -182,6 +185,18 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
         data: (prueba) {
           if (prueba == null || profile == null) {
             return const Center(child: Text('No se encontró la prueba.'));
+          }
+
+          if (!puedeEditar) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'Esta rama está en solo lectura. Tu perfil pertenece a otra rama.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
           }
 
           final error =

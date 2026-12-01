@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../providers/adelanto_providers.dart';
+import '../providers/rama_seleccionada_provider.dart';
 import '../widgets/stage_page.dart';
 
 class MiRutaScreen extends ConsumerStatefulWidget {
@@ -15,6 +16,7 @@ class MiRutaScreen extends ConsumerStatefulWidget {
 class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
   final PageController _controller = PageController();
   int _currentPage = 0;
+  bool _resetToFirst = false;
 
   @override
   void dispose() {
@@ -33,7 +35,16 @@ class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final progresoAsync = ref.watch(progresoTropaProvider);
+    ref.listen(ramaSeleccionadaProvider, (previous, next) {
+      if (previous != next) {
+        setState(() {
+          _currentPage = 0;
+          _resetToFirst = true;
+        });
+      }
+    });
+
+    final progresoAsync = ref.watch(progresoRamaProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Mi ruta')),
@@ -42,7 +53,7 @@ class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
         error:
             (error, _) => _RutaError(
               message: AppException.from(error).message,
-              onRetry: () => ref.invalidate(progresoTropaProvider),
+              onRetry: () => ref.invalidate(progresoRamaProvider),
             ),
         data: (etapas) {
           if (etapas.isEmpty) {
@@ -50,6 +61,17 @@ class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
           }
 
           final current = _currentPage.clamp(0, etapas.length - 1);
+
+          if (_resetToFirst) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (_controller.hasClients) {
+                _controller.jumpToPage(0);
+              }
+              if (mounted) {
+                setState(() => _resetToFirst = false);
+              }
+            });
+          }
 
           return Column(
             children: [

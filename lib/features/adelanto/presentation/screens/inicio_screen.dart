@@ -7,6 +7,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../auth/presentation/widgets/profile_avatar.dart';
 import '../providers/adelanto_providers.dart';
+import '../providers/rama_seleccionada_provider.dart';
 import '../widgets/rama_selector.dart';
 import '../widgets/stage_insignia.dart';
 
@@ -16,14 +17,15 @@ class InicioScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(currentProfileProvider).value;
-    final progresoAsync = ref.watch(progresoTropaProvider);
+    final ramaSeleccionada = ref.watch(ramaSeleccionadaProvider);
+    final progresoAsync = ref.watch(progresoRamaProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Inicio')),
       body: RefreshIndicator(
         onRefresh: () async {
-          ref.invalidate(etapasTropaProvider);
-          ref.invalidate(pruebasTropaProvider);
+          ref.invalidate(etapasRamaProvider);
+          ref.invalidate(pruebasRamaProvider);
           ref.invalidate(evidenciasJovenProvider);
         },
         child: progresoAsync.when(
@@ -31,7 +33,7 @@ class InicioScreen extends ConsumerWidget {
           error:
               (error, _) => _InicioError(
                 message: AppException.from(error).message,
-                onRetry: () => ref.invalidate(progresoTropaProvider),
+                onRetry: () => ref.invalidate(progresoRamaProvider),
               ),
           data: (etapas) {
             if (etapas.isEmpty) {
@@ -68,7 +70,7 @@ class InicioScreen extends ConsumerWidget {
                                 ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           Text(
-                            'Tu ruta de Tropa',
+                            'Tu ruta de ${ramaSeleccionada.label}',
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],

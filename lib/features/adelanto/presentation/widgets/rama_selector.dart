@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/constants/enums.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../providers/rama_seleccionada_provider.dart';
 
 class RamaSelector extends ConsumerWidget {
@@ -13,6 +14,15 @@ class RamaSelector extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final seleccionada = ref.watch(ramaSeleccionadaProvider);
+    final profile = ref.watch(currentProfileProvider).value;
+    final esPropia = profile?.rama == seleccionada;
+
+    final nota =
+        profile == null
+            ? 'Selecciona una rama para ver su catálogo.'
+            : esPropia
+            ? 'Mi ruta mostrará el catálogo de ${seleccionada.label}.'
+            : 'Vista previa de ${seleccionada.label} en solo lectura. Tu perfil es de ${profile.rama?.label ?? 'otra rama'}.';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -48,10 +58,7 @@ class RamaSelector extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 6),
-        Text(
-          'Mi ruta sigue mostrando Tropa. La conexión por rama se hará en el próximo paso.',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text(nota, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

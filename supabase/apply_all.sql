@@ -1,6 +1,6 @@
 -- Bitácora — Aplicar todo el esquema y los seeds
 -- Pegar completo en Supabase Dashboard > SQL Editor > Run.
--- Generado desde 0001 a 0006.
+-- Generado desde 0001 a 0007.
 
 -- Bitácora — Esquema inicial
 -- Sprint 1: perfiles, subgrupos, catálogo de Tropa y evidencias.
@@ -539,13 +539,7 @@ on public.pruebas for select
 to authenticated
 using (
   public.is_admin()
-  or exists (
-    select 1
-    from public.etapas e
-    where e.id = pruebas.etapa_id
-      and e.rama = public.current_rama()
-      and public.current_rama() in ('manada', 'tropa', 'clan')
-  )
+  or public.current_rama() in ('manada', 'tropa', 'clan')
 );
 
 create policy "pruebas_admin_write"
@@ -1523,5 +1517,25 @@ on conflict (etapa_id, orden) do update set
   tipo = excluded.tipo,
   grupo_orden = excluded.grupo_orden,
   grupo_minimo = excluded.grupo_minimo;
+
+commit;
+
+
+-- Bitácora — Lectura del catálogo entre ramas
+-- Un joven de Tropa puede previsualizar Manada/Clan sin poder escribir evidencias
+-- en esas ramas. Las políticas de evidencias y los triggers siguen restringiendo
+-- la escritura a la rama del perfil.
+
+begin;
+
+drop policy if exists "pruebas_select_catalog_ramas" on public.pruebas;
+
+create policy "pruebas_select_catalog_ramas"
+on public.pruebas for select
+to authenticated
+using (
+  public.is_admin()
+  or public.current_rama() in ('manada', 'tropa', 'clan')
+);
 
 commit;

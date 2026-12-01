@@ -33,6 +33,8 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
 - 10 etapas y 217 pruebas:
   - Tropa: 4 etapas / 117 pruebas.
   - Manada: 6 etapas / 100 pruebas.
+- Selector de rama conectado a Inicio y Mi ruta para Tropa y Manada.
+- Vista de solo lectura para ramas que no son la del perfil.
 - Evidencias con varias fotos y videos por prueba.
 - Galería, visor, eliminación individual y reemplazo.
 - Swipe vertical en el detalle de prueba:
@@ -70,6 +72,7 @@ supabase/migrations/0003_seed_scout_bolivar.sql
 supabase/migrations/0004_allow_multiple_evidencias.sql
 supabase/migrations/0005_rename_pruebas_group.sql
 supabase/migrations/0006_seed_manada.sql
+supabase/migrations/0007_catalog_read_cross_rama.sql
 ```
 
 Aplicar cambios:
@@ -156,7 +159,7 @@ Repo: <https://github.com/acostheta/bitacora>
 
 ## Próximo paso sugerido
 
-1. Conectar el selector de rama con Mi ruta, empezando por Manada.
-2. Validar el catálogo de Manada en la app.
-3. Modelar Clan (actividades compartidas + cuotas por etapa).
+1. Validar el catálogo de Manada en la app.
+2. Modelar Clan (actividades compartidas + cuotas por etapa).
+3. Conectar Clan al selector.
 4. Después: panel del adulto, panel de administración o pulido/release.

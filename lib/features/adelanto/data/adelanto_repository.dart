@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/constants/enums.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../data/models/etapa_model.dart';
 import '../../../data/models/evidencia_model.dart';
@@ -10,12 +11,12 @@ class AdelantoRepository {
 
   final SupabaseClient _client;
 
-  Future<List<EtapaModel>> getEtapasTropa() async {
+  Future<List<EtapaModel>> getEtapas(RamaScout rama) async {
     try {
       final data = await _client
           .from('etapas')
           .select()
-          .eq('rama', 'tropa')
+          .eq('rama', rama.dbValue)
           .order('orden');
       return (data as List)
           .map((json) => EtapaModel.fromJson(json as Map<String, dynamic>))
@@ -29,12 +30,12 @@ class AdelantoRepository {
     }
   }
 
-  Future<List<PruebaModel>> getPruebasTropa() async {
+  Future<List<PruebaModel>> getPruebas(RamaScout rama) async {
     try {
       final data = await _client
           .from('pruebas')
           .select('*, etapas!inner(rama)')
-          .eq('etapas.rama', 'tropa')
+          .eq('etapas.rama', rama.dbValue)
           .order('orden');
       return (data as List)
           .map((json) => PruebaModel.fromJson(json as Map<String, dynamic>))

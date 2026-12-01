@@ -86,16 +86,23 @@ El Inicio tiene tres tarjetas en una fila:
 - Tropa
 - Clan
 
-Al tocarlas cambia la **rama seleccionada en la vista previa**. Por ahora **Mi ruta sigue mostrando Tropa**; la conexión con el catálogo por rama queda para el próximo paso.
+Al tocarlas cambia el catálogo que muestran **Inicio** y **Mi ruta**.
 
-## Mi ruta (Tropa)
+- Manada: catálogo cargado y conectado.
+- Tropa: catálogo actual.
+- Clan: pendiente de modelo y carga.
+- Si la rama seleccionada no es la rama del perfil, las pruebas se muestran en **solo lectura**.
 
-Cuatro slides:
+## Mi ruta
+
+Para Tropa son cuatro slides:
 
 1. Aventurero
 2. Explorador
 3. Pionero
 4. **Scout de Bolívar** — máxima insignia
+
+Para Manada son seis slides: Lobato o Lobezna, Huella Fresca, Huella Alerta, Huella Ágil, Huella Libre y Lobo Saltarín.
 
 Cada slide muestra:
 
