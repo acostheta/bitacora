@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +10,7 @@ import '../../../adelanto/presentation/providers/adelanto_providers.dart';
 import '../../../adelanto/presentation/providers/rama_seleccionada_provider.dart';
 import '../../data/evidencia_repository.dart';
 import '../providers/evidencia_providers.dart';
+import '../widgets/media_widgets.dart';
 
 enum _PickOption { fotoCamara, fotoGaleria, videoCamara, videoGaleria }
 
@@ -274,10 +273,7 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
                             borderRadius: BorderRadius.circular(14),
                             child:
                                 upload.tipo == TipoMedia.foto
-                                    ? Image.file(
-                                      File(upload.file.path),
-                                      fit: BoxFit.cover,
-                                    )
+                                    ? LocalPhotoPreview(file: upload.file)
                                     : Container(
                                       color: Colors.black87,
                                       child: const Center(

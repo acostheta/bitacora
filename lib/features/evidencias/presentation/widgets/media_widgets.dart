@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
@@ -84,6 +82,33 @@ class EvidenceThumbnail extends ConsumerWidget {
                   ),
                 ),
       ),
+    );
+  }
+}
+
+class LocalPhotoPreview extends StatelessWidget {
+  const LocalPhotoPreview({super.key, required this.file});
+
+  final XFile file;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: file.readAsBytes(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return Container(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: const Center(child: CircularProgressIndicator()),
+          );
+        }
+        return Image.memory(
+          snapshot.data!,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+        );
+      },
     );
   }
 }
@@ -217,67 +242,6 @@ class _RemoteVideoPlayerState extends State<RemoteVideoPlayer> {
             playedColor: Theme.of(context).colorScheme.primary,
             handleColor: Theme.of(context).colorScheme.primary,
           ),
-        );
-      });
-    } catch (_) {
-      if (mounted) setState(() => _error = true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _chewie?.dispose();
-    _video?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_error) {
-      return const Center(child: Icon(Icons.videocam_off_outlined, size: 36));
-    }
-    if (_chewie == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    return Chewie(controller: _chewie!);
-  }
-}
-
-class LocalVideoPreview extends StatefulWidget {
-  const LocalVideoPreview({super.key, required this.file});
-
-  final XFile file;
-
-  @override
-  State<LocalVideoPreview> createState() => _LocalVideoPreviewState();
-}
-
-class _LocalVideoPreviewState extends State<LocalVideoPreview> {
-  VideoPlayerController? _video;
-  ChewieController? _chewie;
-  bool _error = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _init();
-  }
-
-  Future<void> _init() async {
-    try {
-      final video = VideoPlayerController.file(File(widget.file.path));
-      await video.initialize();
-      if (!mounted) {
-        await video.dispose();
-        return;
-      }
-      setState(() {
-        _video = video;
-        _chewie = ChewieController(
-          videoPlayerController: video,
-          autoPlay: false,
-          looping: false,
-          allowFullScreen: true,
         );
       });
     } catch (_) {

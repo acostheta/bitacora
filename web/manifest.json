@@ -1,11 +1,11 @@
 {
-    "name": "bitacora",
-    "short_name": "bitacora",
+    "name": "Bitácora",
+    "short_name": "Bitácora",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FAFAF7",
+    "theme_color": "#F9A825",
+    "description": "Adelanto Progresivo Scout de la ASV.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

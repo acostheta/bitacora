@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +10,7 @@ import '../../../../data/models/clan_actividad_personal_model.dart';
 import '../../../../data/models/etapa_model.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../evidencias/data/evidencia_repository.dart';
+import '../../../evidencias/presentation/widgets/media_widgets.dart';
 import '../providers/adelanto_providers.dart';
 import '../providers/clan_providers.dart';
 
@@ -298,10 +297,7 @@ class _ClanEvidenciaFormScreenState
                         borderRadius: BorderRadius.circular(14),
                         child:
                             upload.tipo == TipoMedia.foto
-                                ? Image.file(
-                                  File(upload.file.path),
-                                  fit: BoxFit.cover,
-                                )
+                                ? LocalPhotoPreview(file: upload.file)
                                 : Container(
                                   color: Colors.black87,
                                   child: const Center(

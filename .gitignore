@@ -56,6 +56,10 @@ supabase/.branches/
 # APK para compartir
 /dist/
 
+# Firebase
+.firebase/
+firebase-debug.log
+
 # Source PDFs
 /binarios/
 

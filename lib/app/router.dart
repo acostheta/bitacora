@@ -66,6 +66,9 @@ class RouterNotifier extends ChangeNotifier {
         isRecuperarCodigo;
 
     if (authAsync.isLoading) {
+      if (session == null) {
+        return isPublicAuth ? null : '/login';
+      }
       return isSplash ? null : '/splash';
     }
 
