@@ -71,11 +71,11 @@ class _RamaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected ? AppColors.verde : AppColors.gris;
-    final icon = switch (rama) {
-      RamaScout.manada => Icons.nature_people_outlined,
-      RamaScout.tropa => Icons.explore_outlined,
-      RamaScout.clan => Icons.local_fire_department_outlined,
-      RamaScout.comunidad => Icons.groups_outlined,
+    final emoji = switch (rama) {
+      RamaScout.manada => '🐺',
+      RamaScout.tropa => '⚜️',
+      RamaScout.clan => '🚣',
+      RamaScout.comunidad => '👥',
     };
 
     return Material(
@@ -95,7 +95,7 @@ class _RamaCard extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Icon(icon, color: color, size: 28),
+              Text(emoji, style: const TextStyle(fontSize: 30)),
               const SizedBox(height: 6),
               Text(
                 rama.label,
