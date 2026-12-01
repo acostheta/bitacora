@@ -35,12 +35,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         );
   }
 
+  Future<void> _resendConfirmation() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Escribí tu correo primero.')),
+      );
+      return;
+    }
+    final ok = await ref
+        .read(authControllerProvider.notifier)
+        .resendSignupCode(email: email);
+    if (!mounted || !ok) return;
+    context.push(
+      '/registro/verificar?email=${Uri.encodeQueryComponent(email)}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
     final theme = Theme.of(context);
+    final authError = authState.error;
     final error =
-        authState.hasError ? AppException.from(authState.error!).message : null;
+        authError == null ? null : AppException.from(authError).message;
+    final needsConfirmation =
+        authError is AppException && authError.code == 'email_not_confirmed';
 
     return Scaffold(
       body: SafeArea(
@@ -129,6 +149,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       if (error != null) ...[
                         const SizedBox(height: 16),
                         _ErrorBanner(message: error),
+                        if (needsConfirmation)
+                          TextButton(
+                            onPressed:
+                                authState.isLoading
+                                    ? null
+                                    : _resendConfirmation,
+                            child: const Text(
+                              'Reenviar código de confirmación',
+                            ),
+                          ),
                       ],
                       Align(
                         alignment: Alignment.centerRight,
