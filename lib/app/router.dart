@@ -6,12 +6,17 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/constants/enums.dart';
 import '../core/widgets/placeholder_screen.dart';
 import '../data/models/user_profile_model.dart';
+import '../features/adelanto/presentation/screens/inicio_screen.dart';
+import '../features/adelanto/presentation/screens/mi_ruta_screen.dart';
 import '../features/auth/presentation/providers/auth_providers.dart';
 import '../features/auth/presentation/screens/account_notice_screen.dart';
 import '../features/auth/presentation/screens/change_password_screen.dart';
 import '../features/auth/presentation/screens/edit_profile_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/profile_screen.dart';
+import '../features/evidencias/presentation/screens/evidencia_form_screen.dart';
+import '../features/evidencias/presentation/screens/evidencia_viewer_screen.dart';
+import '../features/evidencias/presentation/screens/prueba_detalle_screen.dart';
 import 'splash_screen.dart';
 import 'youth_shell.dart';
 
@@ -138,13 +143,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/joven/inicio',
-                builder:
-                    (context, state) => const PlaceholderScreen(
-                      title: 'Inicio',
-                      message:
-                          'El dashboard de Tropa se implementa en el Sprint 3.',
-                      icon: Icons.home_outlined,
-                    ),
+                builder: (context, state) => const InicioScreen(),
               ),
             ],
           ),
@@ -152,12 +151,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/joven/ruta',
-                builder:
-                    (context, state) => const PlaceholderScreen(
-                      title: 'Mi ruta',
-                      message: 'Aventurero, Explorador y Pionero.',
-                      icon: Icons.route_outlined,
-                    ),
+                builder: (context, state) => const MiRutaScreen(),
               ),
             ],
           ),
@@ -180,21 +174,24 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ChangePasswordScreen(),
       ),
       GoRoute(
+        path: '/joven/requisito/:pruebaId/evidencia',
+        builder:
+            (context, state) => EvidenciaFormScreen(
+              pruebaId: state.pathParameters['pruebaId']!,
+            ),
+      ),
+      GoRoute(
         path: '/joven/requisito/:pruebaId',
         builder:
-            (context, state) => const PlaceholderScreen(
-              title: 'Requisito',
-              message: 'Detalle del requisito y evidencia.',
-              icon: Icons.checklist_outlined,
+            (context, state) => PruebaDetalleScreen(
+              pruebaId: state.pathParameters['pruebaId']!,
             ),
       ),
       GoRoute(
         path: '/joven/evidencia/:evidenciaId',
         builder:
-            (context, state) => const PlaceholderScreen(
-              title: 'Evidencia',
-              message: 'Visor de foto o video.',
-              icon: Icons.photo_library_outlined,
+            (context, state) => EvidenciaViewerScreen(
+              evidenciaId: state.pathParameters['evidenciaId']!,
             ),
       ),
     ],

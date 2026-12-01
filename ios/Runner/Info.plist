@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Bitácora necesita acceso a tus fotos para tu perfil y tus evidencias.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Bitácora necesita acceso a la cámara para tomar fotos y videos de tus evidencias.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Bitácora necesita acceso al micrófono para grabar videos de tus evidencias.</string>
 </dict>
 </plist>

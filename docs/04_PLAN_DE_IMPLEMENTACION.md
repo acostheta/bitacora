@@ -109,43 +109,46 @@
 
 ### Inicio
 
-- [ ] Saludo y avatar.
-- [ ] Tarjeta de etapa actual con insignia.
-- [ ] Progreso de básicos.
-- [ ] Botón “Continuar mi ruta”.
+- [x] Saludo y avatar.
+- [x] Tarjeta de etapa actual con insignia.
+- [x] Progreso de básicos.
+- [x] Botón “Continuar mi ruta”.
 
 ### Mi ruta
 
-- [ ] `PageView` con 3 slides.
-- [ ] Insignia y nombre de etapa.
-- [ ] Progreso general.
-- [ ] Grupos con `Básicos n/t` y `Opcionales n/t`.
-- [ ] Check verde cuando los básicos están completos.
-- [ ] Requisitos en gris o verde.
-- [ ] Swipe estándar y flechas.
-- [ ] Indicadores de página.
+- [x] `PageView` con 3 slides.
+- [x] Insignia y nombre de etapa.
+- [x] Progreso general.
+- [x] Grupos con `Básicos n/t` y `Opcionales n/t`.
+- [x] Check verde cuando los básicos están completos.
+- [x] Requisitos en gris o verde.
+- [x] Swipe estándar y flechas.
+- [x] Indicadores de página.
 
 ### Evidencias
 
-- [ ] Detalle de requisito.
-- [ ] Selector cámara/galería.
-- [ ] Vista previa de foto o video.
-- [ ] Descripción obligatoria.
-- [ ] Validación de tamaño y duración.
-- [ ] Subida a Storage.
-- [ ] Inserción en `evidencias`.
-- [ ] Reemplazo de evidencia.
-- [ ] Eliminación de evidencia.
-- [ ] Visor de media.
-- [ ] Tests de subida y progreso.
+- [x] Detalle de requisito.
+- [x] Selector cámara/galería.
+- [x] Vista previa de foto o video.
+- [x] Descripción obligatoria.
+- [x] Validación de tamaño y duración.
+- [x] Subida a Storage.
+- [x] Inserción en `evidencias`.
+- [x] Reemplazo de evidencia.
+- [x] Eliminación de evidencia.
+- [x] Visor de media.
+- [x] Test unitario de cálculo de progreso.
+- [ ] Tests automatizados de subida con Storage.
 
 ### Criterio de aceptación
 
-- Al subir una evidencia, el requisito pasa a verde.
-- El contador del grupo se actualiza.
-- El check verde aparece solo con todos los básicos completos.
-- La evidencia se puede reemplazar y eliminar.
-- Un joven no puede ver evidencias ajenas.
+- [x] Al subir una evidencia, el requisito pasa a verde (lógica implementada).
+- [x] El contador del grupo se actualiza.
+- [x] El check verde aparece solo con todos los básicos completos.
+- [x] La evidencia se puede reemplazar y eliminar.
+- [x] Un joven no puede ver evidencias ajenas.
+- [x] Inserción y eliminación verificadas por API con el usuario demo.
+- [ ] Validación visual completa en dispositivo desbloqueado.
 
 ## Sprint 4 — Adulto, pulido y build
 

@@ -9,7 +9,8 @@ El MVP está enfocado en **jóvenes de la rama Tropa**: consulta de etapas, grup
 - Sprint 1 completado: documentación, esquema SQL/RLS, seed de Tropa, estructura Flutter y modelos base.
 - Sprint 2 completado: login, sesión, perfil, cambio de contraseña y guardas por rol.
 - Supabase aplicado: 3 etapas, 96 pruebas, usuarios demo y RLS verificado.
-- Próximo: Sprint 3, Inicio y Mi ruta.
+- Sprint 3 completado: Inicio, Mi ruta y evidencias con foto/video.
+- Próximo: Sprint 4, pulido y build.
 
 ## Stack
 
