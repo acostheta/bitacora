@@ -215,7 +215,7 @@ Además exige, fuera de Bitácora:
 
 ## 9. Catálogo de Manada
 
-Cargado en Supabase. La app todavía no lo muestra en Mi ruta.
+Cargado en Supabase y visible en Inicio/Mi ruta al elegir Manada.
 
 | Etapa | Grupos | Pruebas |
 |---|---:|---:|
@@ -228,6 +228,26 @@ Cargado en Supabase. La app todavía no lo muestra en Mi ruta.
 | **Total** | **55** | **100** |
 
 > En esta carga inicial todas las pruebas de Manada quedaron como `basico` con `grupo_minimo = 0`. El 20 % opcional que menciona el documento debe validarse con un dirigente antes de marcarlo.
+
+## 9.1 Catálogo de Clan
+
+El Clan usa un **catálogo compartido** de actividades: las mismas actividades aplican a todas las etapas, y cada etapa define cuántas debe cumplir.
+
+- 3 áreas: Servicio Social y Comunidad, Vivencia al Aire Libre y Desarrollo Personal.
+- 17 subáreas.
+- 204 actividades (102 básicas y 102 opcionales).
+- Tabla `clan_actividades`.
+- Cuotas en `etapas.basicos_requeridos`, `etapas.opcionales_requeridos` y `etapas.personales_requeridos`.
+
+| Etapa | Básicas | Opcionales | Personales |
+|---|---:|---:|---:|
+| Precursor(a) | 2 | 2 | — |
+| Expedicionario(a) | 12 | 9 | — |
+| Descubridor(a) | 9 | 6 | — |
+| Fundador(a) | 6 | 9 | 3 |
+| Rover Ciudadano (máxima insignia) | — | 9 | 3 |
+
+> La carga de evidencias de Clan y el cálculo automático de cuotas quedan para la siguiente iteración. Por ahora el catálogo es navegable en modo consulta.
 
 ## 10. Máxima insignia
 

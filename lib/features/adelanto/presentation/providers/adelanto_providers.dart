@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/supabase/supabase_providers.dart';
+import '../../../../data/models/clan_actividad_model.dart';
 import '../../../../data/models/etapa_model.dart';
 import '../../../../data/models/evidencia_model.dart';
 import '../../../../data/models/prueba_model.dart';
@@ -30,6 +31,10 @@ final evidenciasJovenProvider = FutureProvider<List<EvidenciaModel>>((
   if (profile == null) return [];
   return ref.watch(adelantoRepositoryProvider).getEvidenciasJoven(profile.id);
 });
+
+final clanActividadesProvider = FutureProvider<List<ClanActividadModel>>(
+  (ref) => ref.watch(adelantoRepositoryProvider).getClanActividades(),
+);
 
 final pruebaByIdProvider = FutureProvider.family<PruebaModel?, String>(
   (ref, id) => ref.watch(adelantoRepositoryProvider).getPruebaById(id),

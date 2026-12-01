@@ -11,6 +11,9 @@ class EtapaModel {
     required this.esMaximaInsignia,
     this.descripcion,
     this.insigniaAsset,
+    this.basicosRequeridos = 0,
+    this.opcionalesRequeridos = 0,
+    this.personalesRequeridos = 0,
     this.createdAt,
     this.updatedAt,
   });
@@ -23,6 +26,9 @@ class EtapaModel {
   final int orden;
   final bool esMaximaInsignia;
   final String? insigniaAsset;
+  final int basicosRequeridos;
+  final int opcionalesRequeridos;
+  final int personalesRequeridos;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -36,6 +42,9 @@ class EtapaModel {
       orden: parseInt(json['orden']),
       esMaximaInsignia: parseBool(json['es_maxima_insignia']),
       insigniaAsset: json['insignia_asset'] as String?,
+      basicosRequeridos: parseInt(json['basicos_requeridos']),
+      opcionalesRequeridos: parseInt(json['opcionales_requeridos']),
+      personalesRequeridos: parseInt(json['personales_requeridos']),
       createdAt: parseDate(json['created_at']),
       updatedAt: parseDate(json['updated_at']),
     );
@@ -51,6 +60,9 @@ class EtapaModel {
       'orden': orden,
       'es_maxima_insignia': esMaximaInsignia,
       'insignia_asset': insigniaAsset,
+      'basicos_requeridos': basicosRequeridos,
+      'opcionales_requeridos': opcionalesRequeridos,
+      'personales_requeridos': personalesRequeridos,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
     };
@@ -62,6 +74,9 @@ class EtapaModel {
     int? orden,
     bool? esMaximaInsignia,
     String? insigniaAsset,
+    int? basicosRequeridos,
+    int? opcionalesRequeridos,
+    int? personalesRequeridos,
   }) {
     return EtapaModel(
       id: id,
@@ -72,6 +87,9 @@ class EtapaModel {
       orden: orden ?? this.orden,
       esMaximaInsignia: esMaximaInsignia ?? this.esMaximaInsignia,
       insigniaAsset: insigniaAsset ?? this.insigniaAsset,
+      basicosRequeridos: basicosRequeridos ?? this.basicosRequeridos,
+      opcionalesRequeridos: opcionalesRequeridos ?? this.opcionalesRequeridos,
+      personalesRequeridos: personalesRequeridos ?? this.personalesRequeridos,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );

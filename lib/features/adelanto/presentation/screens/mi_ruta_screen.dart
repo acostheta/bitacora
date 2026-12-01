@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../providers/adelanto_providers.dart';
 import '../providers/rama_seleccionada_provider.dart';
 import '../widgets/stage_page.dart';
+import 'clan_catalogo_screen.dart';
 
 class MiRutaScreen extends ConsumerStatefulWidget {
   const MiRutaScreen({super.key});
@@ -46,6 +48,11 @@ class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
         });
       }
     });
+
+    final rama = ref.watch(ramaSeleccionadaProvider);
+    if (rama == RamaScout.clan) {
+      return const ClanCatalogoScreen();
+    }
 
     final progresoAsync = ref.watch(progresoRamaProvider);
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../auth/presentation/widgets/profile_avatar.dart';
@@ -17,7 +18,10 @@ class InicioScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(currentProfileProvider).value;
     final ramaSeleccionada = ref.watch(ramaSeleccionadaProvider);
+    final esClan = ramaSeleccionada == RamaScout.clan;
     final progresoAsync = ref.watch(progresoRamaProvider);
+    final clanActividadesAsync =
+        esClan ? ref.watch(clanActividadesProvider) : null;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Inicio')),
@@ -26,6 +30,7 @@ class InicioScreen extends ConsumerWidget {
           ref.invalidate(etapasRamaProvider);
           ref.invalidate(pruebasRamaProvider);
           ref.invalidate(evidenciasJovenProvider);
+          ref.invalidate(clanActividadesProvider);
         },
         child: progresoAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -79,98 +84,111 @@ class InicioScreen extends ConsumerWidget {
                 const SizedBox(height: 20),
                 const RamaSelector(),
                 const SizedBox(height: 16),
-                if (actual == null)
-                  _EmptyRamaCard(rama: ramaSeleccionada.label)
-                else
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              StageInsignia(etapa: actual.etapa, size: 72),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Etapa actual',
-                                      style:
-                                          Theme.of(
-                                            context,
-                                          ).textTheme.labelMedium,
-                                    ),
-                                    Text(
-                                      actual.etapa.nombre,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleLarge?.copyWith(
-                                        fontWeight: FontWeight.w700,
+                if (esClan)
+                  _ClanOverviewCard(
+                    etapas: etapas.length,
+                    subareas:
+                        (clanActividadesAsync?.value ?? [])
+                            .map((actividad) => actividad.subarea)
+                            .toSet()
+                            .length,
+                    actividades: clanActividadesAsync?.value?.length ?? 0,
+                  )
+                else ...[
+                  if (actual == null)
+                    _EmptyRamaCard(rama: ramaSeleccionada.label)
+                  else
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                StageInsignia(etapa: actual.etapa, size: 72),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Etapa actual',
+                                        style:
+                                            Theme.of(
+                                              context,
+                                            ).textTheme.labelMedium,
                                       ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      actual.etapa.esMaximaInsignia
-                                          ? 'Pruebas ${actual.requeridosCompletados}/${actual.totalRequeridos}'
-                                          : 'Básicas ${actual.basicosCompletados}/${actual.totalBasicos}',
-                                      style:
-                                          Theme.of(
-                                            context,
-                                          ).textTheme.bodyMedium,
-                                    ),
-                                  ],
+                                      Text(
+                                        actual.etapa.nombre,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleLarge?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        actual.etapa.esMaximaInsignia
+                                            ? 'Pruebas ${actual.requeridosCompletados}/${actual.totalRequeridos}'
+                                            : 'Básicas ${actual.basicosCompletados}/${actual.totalBasicos}',
+                                        style:
+                                            Theme.of(
+                                              context,
+                                            ).textTheme.bodyMedium,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: LinearProgressIndicator(
-                              value: actual.porcentaje,
-                              minHeight: 8,
-                              backgroundColor:
-                                  Theme.of(
-                                    context,
-                                  ).colorScheme.surfaceContainerHighest,
-                              color: Theme.of(context).colorScheme.primary,
+                              ],
                             ),
-                          ),
-                          const SizedBox(height: 14),
-                          FilledButton.icon(
-                            onPressed: () => context.go('/joven/ruta'),
-                            icon: const Icon(Icons.route_outlined),
-                            label: const Text('Continuar mi ruta'),
-                          ),
-                        ],
+                            const SizedBox(height: 14),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: LinearProgressIndicator(
+                                value: actual.porcentaje,
+                                minHeight: 8,
+                                backgroundColor:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.surfaceContainerHighest,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            FilledButton.icon(
+                              onPressed: () => context.go('/joven/ruta'),
+                              icon: const Icon(Icons.route_outlined),
+                              label: const Text('Continuar mi ruta'),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StatCard(
+                          label: 'Pruebas',
+                          value: '$requeridosCompletados/$totalRequeridos',
+                          icon: Icons.checklist_outlined,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _StatCard(
+                          label: 'Etapas',
+                          value:
+                              '${etapas.where((etapa) => etapa.completa).length}/${etapas.length}',
+                          icon: Icons.flag_outlined,
+                        ),
+                      ),
+                    ],
                   ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _StatCard(
-                        label: 'Pruebas',
-                        value: '$requeridosCompletados/$totalRequeridos',
-                        icon: Icons.checklist_outlined,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _StatCard(
-                        label: 'Etapas',
-                        value:
-                            '${etapas.where((etapa) => etapa.completa).length}/${etapas.length}',
-                        icon: Icons.flag_outlined,
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ],
             );
           },
@@ -208,6 +226,97 @@ class _EmptyRamaCard extends StatelessWidget {
               'Cuando se cargue, aquí verás la etapa actual y el progreso.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClanOverviewCard extends StatelessWidget {
+  const _ClanOverviewCard({
+    required this.etapas,
+    required this.subareas,
+    required this.actividades,
+  });
+
+  final int etapas;
+  final int subareas;
+  final int actividades;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.explore_outlined,
+                  size: 40,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Catálogo compartido de Clan',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Las actividades son comunes a todas las etapas; '
+                        'cada etapa define cuántas cumplir.',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _StatCard(
+                    label: 'Etapas',
+                    value: '$etapas',
+                    icon: Icons.flag_outlined,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _StatCard(
+                    label: 'Subáreas',
+                    value: '$subareas',
+                    icon: Icons.category_outlined,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _StatCard(
+                    label: 'Actividades',
+                    value: '$actividades',
+                    icon: Icons.checklist_outlined,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: () => context.go('/joven/ruta'),
+              icon: const Icon(Icons.route_outlined),
+              label: const Text('Ver catálogo de Clan'),
             ),
           ],
         ),

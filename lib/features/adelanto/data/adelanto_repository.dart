@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/enums.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../data/models/clan_actividad_model.dart';
 import '../../../data/models/etapa_model.dart';
 import '../../../data/models/evidencia_model.dart';
 import '../../../data/models/prueba_model.dart';
@@ -43,6 +44,28 @@ class AdelantoRepository {
     } on PostgrestException catch (error) {
       throw AppException(
         'No se pudieron cargar las pruebas.',
+        code: error.code,
+        cause: error,
+      );
+    }
+  }
+
+  Future<List<ClanActividadModel>> getClanActividades() async {
+    try {
+      final data = await _client
+          .from('clan_actividades')
+          .select()
+          .order('area_orden')
+          .order('subarea_orden')
+          .order('orden');
+      return (data as List)
+          .map(
+            (json) => ClanActividadModel.fromJson(json as Map<String, dynamic>),
+          )
+          .toList();
+    } on PostgrestException catch (error) {
+      throw AppException(
+        'No se pudo cargar el catálogo de Clan.',
         code: error.code,
         cause: error,
       );

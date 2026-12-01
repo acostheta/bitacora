@@ -1,4 +1,5 @@
 import 'package:bitacora/core/constants/enums.dart';
+import 'package:bitacora/data/models/clan_actividad_model.dart';
 import 'package:bitacora/data/models/etapa_model.dart';
 import 'package:bitacora/data/models/evidencia_model.dart';
 import 'package:bitacora/data/models/prueba_model.dart';
@@ -44,6 +45,9 @@ class _FakeAdelantoRepository implements AdelantoRepository {
 
   @override
   Future<List<EvidenciaModel>> getEvidenciasJoven(String jovenId) async => [];
+
+  @override
+  Future<List<ClanActividadModel>> getClanActividades() async => [];
 }
 
 void main() {

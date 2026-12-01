@@ -33,9 +33,13 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
 - 10 etapas y 217 pruebas:
   - Tropa: 4 etapas / 117 pruebas.
   - Manada: 6 etapas / 100 pruebas.
-- Selector de rama conectado a Inicio y Mi ruta para Tropa y Manada.
+- Clan:
+  - 5 etapas con cuotas por etapa.
+  - 3 áreas, 17 subáreas y 204 actividades compartidas.
+  - Cada etapa define básicas, opcionales y personales requeridas.
+  - Catálogo de Clan navegable desde Inicio y Mi ruta.
+- Selector de rama conectado a Inicio y Mi ruta para Tropa, Manada y Clan.
 - Vista de solo lectura para ramas que no son la del perfil.
-- Dashboard de Clan disponible con estado vacío (“catálogo pendiente”).
 - Tema por unidad: Manada amarillo, Tropa verde, Comunidad azul, Clan rojo, Adultos vinotinto.
 - Insignias de Manada extraídas del PDF y cargadas en `assets/insignias/manada/`.
 - Evidencias con varias fotos y videos por prueba.
@@ -55,7 +59,7 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
 - Panel completo del adulto.
 - Panel completo del admin.
 - Feed social y posts.
-- Catálogo de Clan y su modelo de cuotas por etapa.
+- Carga de evidencias y validación de cuotas de Clan.
 - Recuperación de contraseña.
 - Notificaciones push.
 
@@ -76,6 +80,8 @@ supabase/migrations/0004_allow_multiple_evidencias.sql
 supabase/migrations/0005_rename_pruebas_group.sql
 supabase/migrations/0006_seed_manada.sql
 supabase/migrations/0007_catalog_read_cross_rama.sql
+supabase/migrations/0008_manada_insignias.sql
+supabase/migrations/0009_seed_clan.sql
 ```
 
 Aplicar cambios:
@@ -162,7 +168,6 @@ Repo: <https://github.com/acostheta/bitacora>
 
 ## Próximo paso sugerido
 
-1. Validar el catálogo de Manada en la app.
-2. Modelar Clan (actividades compartidas + cuotas por etapa).
-3. Conectar Clan al selector.
-4. Después: panel del adulto, panel de administración o pulido/release.
+1. Validar el catálogo de Clan en la app.
+2. Conectar la carga de evidencias de Clan y el cálculo de cuotas por etapa.
+3. Después: panel del adulto, panel de administración o pulido/release.
