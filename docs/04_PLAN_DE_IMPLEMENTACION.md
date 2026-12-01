@@ -134,8 +134,9 @@
 - [x] Validación de tamaño y duración.
 - [x] Subida a Storage.
 - [x] Inserción en `evidencias`.
-- [x] Reemplazo de evidencia.
-- [x] Eliminación de evidencia.
+- [x] Varias fotos y videos por requisito.
+- [x] Galería de evidencias.
+- [x] Eliminación individual de evidencia.
 - [x] Visor de media.
 - [x] Test unitario de cálculo de progreso.
 - [ ] Tests automatizados de subida con Storage.

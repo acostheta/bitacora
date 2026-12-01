@@ -40,6 +40,7 @@ void main() {
       'tipo': 'basico',
       'orden': 1,
       'grupo_orden': 1,
+      'grupo_minimo': 2,
     });
 
     final opcional = basica.copyWith(tipo: TipoPrueba.opcional);
@@ -47,5 +48,6 @@ void main() {
     expect(basica.esBasico, isTrue);
     expect(opcional.esOpcional, isTrue);
     expect(basica.tipo.label, 'Básico');
+    expect(basica.grupoMinimo, 2);
   });
 }

@@ -99,9 +99,11 @@ Prueba queda cumplida
 
 Reglas:
 
-- Una evidencia por joven/prueba.
-- Si el joven reemplaza la evidencia, se actualiza la misma fila.
-- Si elimina la evidencia, la prueba vuelve a estar pendiente.
+- Un requisito puede tener **varias evidencias**: varias fotos y videos.
+- Cada archivo es una fila independiente en `evidencias`.
+- La prueba está cumplida si existe al menos una evidencia.
+- El joven puede agregar más archivos sin reemplazar los anteriores.
+- Puede eliminar una evidencia individual o todas.
 - No hay estado `pendiente`, `aprobada` o `rechazada`.
 - No hay comentario de revisión.
 - El adulto no puede modificar la evidencia.

@@ -89,9 +89,13 @@ def main() -> None:
     else:
         print("El esquema ya existe; se omite 0001_initial_schema.sql.")
 
-    seed = (MIGRATIONS / "0002_seed_tropa.sql").read_text(encoding="utf-8")
-    must_query(seed, "0002_seed_tropa.sql")
-    print("Seed de Tropa aplicado.")
+    # Las migraciones posteriores a 0001 son idempotentes y se aplican
+    # en orden. 0001 solo se ejecuta si el esquema todavía no existe.
+    for migration in sorted(MIGRATIONS.glob("*.sql")):
+        if migration.name == "0001_initial_schema.sql":
+            continue
+        must_query(migration.read_text(encoding="utf-8"), migration.name)
+        print(f"{migration.name} aplicado.")
 
     counts = must_query(
         """

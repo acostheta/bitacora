@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,8 +10,8 @@ import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../adelanto/presentation/providers/adelanto_providers.dart';
+import '../../data/evidencia_repository.dart';
 import '../providers/evidencia_providers.dart';
-import '../widgets/media_widgets.dart';
 
 enum _PickOption { fotoCamara, fotoGaleria, videoCamara, videoGaleria }
 
@@ -31,9 +31,7 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
 
   final _formKey = GlobalKey<FormState>();
   final _descripcionController = TextEditingController();
-  XFile? _media;
-  TipoMedia? _tipo;
-  Uint8List? _fotoBytes;
+  final List<EvidenciaUpload> _uploads = [];
   bool _initialized = false;
 
   @override
@@ -68,7 +66,7 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.photo_library_outlined),
-                  title: const Text('Elegir foto de la galería'),
+                  title: const Text('Elegir varias fotos'),
                   onTap: () => Navigator.pop(context, _PickOption.fotoGaleria),
                 ),
                 ListTile(
@@ -89,70 +87,73 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
     if (option == null) return;
 
     final picker = ImagePicker();
-    final esVideo =
-        option == _PickOption.videoCamara || option == _PickOption.videoGaleria;
+    switch (option) {
+      case _PickOption.fotoCamara:
+        final file = await picker.pickImage(
+          source: ImageSource.camera,
+          imageQuality: 82,
+          maxWidth: 1600,
+        );
+        if (file != null) await _addUpload(file, TipoMedia.foto);
+      case _PickOption.fotoGaleria:
+        final files = await picker.pickMultiImage(
+          imageQuality: 82,
+          maxWidth: 1600,
+        );
+        for (final file in files) {
+          await _addUpload(file, TipoMedia.foto);
+        }
+      case _PickOption.videoCamara:
+        final file = await picker.pickVideo(
+          source: ImageSource.camera,
+          maxDuration: const Duration(seconds: 60),
+        );
+        if (file != null) await _addUpload(file, TipoMedia.video);
+      case _PickOption.videoGaleria:
+        final file = await picker.pickVideo(
+          source: ImageSource.gallery,
+          maxDuration: const Duration(seconds: 60),
+        );
+        if (file != null) await _addUpload(file, TipoMedia.video);
+    }
+  }
 
-    final XFile? file =
-        esVideo
-            ? await picker.pickVideo(
-              source:
-                  option == _PickOption.videoCamara
-                      ? ImageSource.camera
-                      : ImageSource.gallery,
-              maxDuration: const Duration(seconds: 60),
-            )
-            : await picker.pickImage(
-              source:
-                  option == _PickOption.fotoCamara
-                      ? ImageSource.camera
-                      : ImageSource.gallery,
-              imageQuality: 82,
-              maxWidth: 1600,
-            );
-
-    if (file == null) return;
-
+  Future<void> _addUpload(XFile file, TipoMedia tipo) async {
     final size = await file.length();
-    final max = esVideo ? _maxVideoBytes : _maxFotoBytes;
+    final max = tipo == TipoMedia.video ? _maxVideoBytes : _maxFotoBytes;
     if (size > max) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            esVideo
-                ? 'El video supera los 50 MB permitidos.'
-                : 'La foto supera los 10 MB permitidos.',
+            tipo == TipoMedia.video
+                ? 'El video ${file.name} supera los 50 MB.'
+                : 'La foto ${file.name} supera los 10 MB.',
           ),
         ),
       );
       return;
     }
 
-    final bytes = esVideo ? null : await file.readAsBytes();
     if (!mounted) return;
-    setState(() {
-      _media = file;
-      _tipo = esVideo ? TipoMedia.video : TipoMedia.foto;
-      _fotoBytes = bytes;
-    });
+    setState(() => _uploads.add(EvidenciaUpload(file: file, tipo: tipo)));
   }
 
   Future<void> _save(String jovenId, String pruebaId) async {
     if (!_formKey.currentState!.validate()) return;
-    if (_media == null || _tipo == null) {
+    if (_uploads.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecciona una foto o un video.')),
+        const SnackBar(content: Text('Selecciona al menos una foto o video.')),
       );
       return;
     }
 
     await ref
         .read(evidenciaControllerProvider.notifier)
-        .save(
+        .saveMany(
           jovenId: jovenId,
           pruebaId: pruebaId,
-          media: _media!,
-          tipo: _tipo!,
+          uploads: List.of(_uploads),
           descripcion: _descripcionController.text,
         );
   }
@@ -167,15 +168,13 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
       if (next is AsyncData && previous is AsyncLoading) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Evidencia guardada.')));
+        ).showSnackBar(const SnackBar(content: Text('Evidencias guardadas.')));
         context.pop();
       }
     });
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_media == null ? 'Subir evidencia' : 'Cambiar evidencia'),
-      ),
+      appBar: AppBar(title: const Text('Evidencias del requisito')),
       body: pruebaAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error:
@@ -209,7 +208,7 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 16),
-                if (_media == null)
+                if (_uploads.isEmpty)
                   InkWell(
                     onTap: _chooseMedia,
                     borderRadius: BorderRadius.circular(16),
@@ -230,45 +229,88 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
                         children: [
                           Icon(Icons.add_a_photo_outlined, size: 42),
                           SizedBox(height: 8),
-                          Text('Seleccionar foto o video'),
+                          Text('Seleccionar fotos o videos'),
                           SizedBox(height: 4),
                           Text(
-                            'Foto hasta 10 MB · Video hasta 60 s / 50 MB',
+                            'Puedes subir varias fotos. Cada foto hasta 10 MB.',
                             style: TextStyle(fontSize: 12),
                           ),
                         ],
                       ),
                     ),
                   )
-                else
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (_tipo == TipoMedia.foto && _fotoBytes != null)
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: Image.memory(
-                            _fotoBytes!,
-                            height: 220,
-                            fit: BoxFit.cover,
-                          ),
-                        )
-                      else
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: SizedBox(
-                            height: 220,
-                            child: LocalVideoPreview(file: _media!),
-                          ),
+                else ...[
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _uploads.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                          childAspectRatio: 1,
                         ),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: _chooseMedia,
-                        icon: const Icon(Icons.swap_horiz),
-                        label: const Text('Cambiar archivo'),
-                      ),
-                    ],
+                    itemBuilder: (context, index) {
+                      final upload = _uploads[index];
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child:
+                                upload.tipo == TipoMedia.foto
+                                    ? Image.file(
+                                      File(upload.file.path),
+                                      fit: BoxFit.cover,
+                                    )
+                                    : Container(
+                                      color: Colors.black87,
+                                      child: const Center(
+                                        child: Icon(
+                                          Icons.play_circle_fill,
+                                          color: Colors.white,
+                                          size: 46,
+                                        ),
+                                      ),
+                                    ),
+                          ),
+                          Positioned(
+                            top: 4,
+                            right: 4,
+                            child: Material(
+                              color: Colors.black54,
+                              shape: const CircleBorder(),
+                              child: SizedBox(
+                                width: 30,
+                                height: 30,
+                                child: IconButton(
+                                  padding: EdgeInsets.zero,
+                                  tooltip: 'Quitar archivo',
+                                  onPressed:
+                                      () => setState(
+                                        () => _uploads.removeAt(index),
+                                      ),
+                                  icon: const Icon(
+                                    Icons.close,
+                                    size: 18,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _chooseMedia,
+                    icon: const Icon(Icons.add_photo_alternate_outlined),
+                    label: const Text('Agregar más archivos'),
+                  ),
+                ],
                 const SizedBox(height: 18),
                 TextFormField(
                   controller: _descripcionController,
@@ -309,7 +351,11 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                           : const Icon(Icons.cloud_upload_outlined),
-                  label: const Text('Guardar evidencia'),
+                  label: Text(
+                    _uploads.isEmpty
+                        ? 'Guardar evidencia'
+                        : 'Guardar ${_uploads.length} archivo(s)',
+                  ),
                 ),
               ],
             ),

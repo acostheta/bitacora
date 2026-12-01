@@ -46,20 +46,37 @@ class GroupCard extends StatelessWidget {
             Wrap(
               spacing: 12,
               runSpacing: 4,
-              children: [
-                _Counter(
-                  label: 'Básicos',
-                  completados: grupo.basicosCompletados,
-                  total: grupo.totalBasicos,
-                  color: AppColors.verde,
-                ),
-                _Counter(
-                  label: 'Opcionales',
-                  completados: grupo.opcionalesCompletados,
-                  total: grupo.totalOpcionales,
-                  color: AppColors.gris,
-                ),
-              ],
+              children:
+                  grupo.esElectivo
+                      ? [
+                        _Counter(
+                          label: 'Elegidos',
+                          completados: grupo.completadosRequeridos,
+                          total: grupo.totalRequeridos,
+                          color:
+                              grupo.completo ? AppColors.verde : AppColors.gris,
+                        ),
+                        _Counter(
+                          label: 'Opcionales',
+                          completados: grupo.opcionalesCompletados,
+                          total: grupo.totalOpcionales,
+                          color: AppColors.gris,
+                        ),
+                      ]
+                      : [
+                        _Counter(
+                          label: 'Básicos',
+                          completados: grupo.basicosCompletados,
+                          total: grupo.totalBasicos,
+                          color: AppColors.verde,
+                        ),
+                        _Counter(
+                          label: 'Opcionales',
+                          completados: grupo.opcionalesCompletados,
+                          total: grupo.totalOpcionales,
+                          color: AppColors.gris,
+                        ),
+                      ],
             ),
             const Divider(height: 18),
             ...grupo.pruebas.map(

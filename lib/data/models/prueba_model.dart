@@ -11,6 +11,7 @@ class PruebaModel {
     required this.tipo,
     required this.orden,
     required this.grupoOrden,
+    this.grupoMinimo = 0,
     this.createdAt,
     this.updatedAt,
   });
@@ -23,6 +24,7 @@ class PruebaModel {
   final TipoPrueba tipo;
   final int orden;
   final int grupoOrden;
+  final int grupoMinimo;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -39,6 +41,7 @@ class PruebaModel {
       tipo: TipoPrueba.fromDb(json['tipo'] as String? ?? 'basico'),
       orden: parseInt(json['orden']),
       grupoOrden: parseInt(json['grupo_orden']),
+      grupoMinimo: parseInt(json['grupo_minimo']),
       createdAt: parseDate(json['created_at']),
       updatedAt: parseDate(json['updated_at']),
     );
@@ -54,6 +57,7 @@ class PruebaModel {
       'tipo': tipo.dbValue,
       'orden': orden,
       'grupo_orden': grupoOrden,
+      'grupo_minimo': grupoMinimo,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
     };
@@ -66,6 +70,7 @@ class PruebaModel {
     TipoPrueba? tipo,
     int? orden,
     int? grupoOrden,
+    int? grupoMinimo,
   }) {
     return PruebaModel(
       id: id,
@@ -76,6 +81,7 @@ class PruebaModel {
       tipo: tipo ?? this.tipo,
       orden: orden ?? this.orden,
       grupoOrden: grupoOrden ?? this.grupoOrden,
+      grupoMinimo: grupoMinimo ?? this.grupoMinimo,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );

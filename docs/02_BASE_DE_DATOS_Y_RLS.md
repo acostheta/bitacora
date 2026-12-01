@@ -172,8 +172,10 @@ Restricciones:
 
 Restricciones:
 
-- `unique (joven_id, prueba_id)`: una evidencia activa por prueba.
-- No hay columna de estado: la existencia de la fila significa que la prueba está cumplida.
+- No hay restricción única por `(joven_id, prueba_id)`: una prueba puede tener **varias evidencias**.
+- Cada fila representa un archivo (foto o video).
+- No hay columna de estado: la existencia de al menos una fila significa que la prueba está cumplida.
+- Índice no único `(joven_id, prueba_id)` para acelerar la galería.
 
 ## 4. Funciones y triggers
 

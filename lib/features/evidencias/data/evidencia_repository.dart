@@ -5,6 +5,13 @@ import '../../../core/constants/enums.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../data/models/evidencia_model.dart';
 
+class EvidenciaUpload {
+  const EvidenciaUpload({required this.file, required this.tipo});
+
+  final XFile file;
+  final TipoMedia tipo;
+}
+
 class EvidenciaRepository {
   EvidenciaRepository(this._client);
 
@@ -12,22 +19,23 @@ class EvidenciaRepository {
 
   static const String bucket = 'evidencias-media';
 
-  Future<EvidenciaModel?> getByPrueba({
+  Future<List<EvidenciaModel>> getByPrueba({
     required String jovenId,
     required String pruebaId,
   }) async {
     try {
-      final data =
-          await _client
-              .from('evidencias')
-              .select()
-              .eq('joven_id', jovenId)
-              .eq('prueba_id', pruebaId)
-              .maybeSingle();
-      return data == null ? null : EvidenciaModel.fromJson(data);
+      final data = await _client
+          .from('evidencias')
+          .select()
+          .eq('joven_id', jovenId)
+          .eq('prueba_id', pruebaId)
+          .order('created_at');
+      return (data as List)
+          .map((json) => EvidenciaModel.fromJson(json as Map<String, dynamic>))
+          .toList();
     } on PostgrestException catch (error) {
       throw AppException(
-        'No se pudo cargar la evidencia.',
+        'No se pudieron cargar las evidencias.',
         code: error.code,
         cause: error,
       );
@@ -48,50 +56,57 @@ class EvidenciaRepository {
     }
   }
 
-  Future<EvidenciaModel> save({
+  Future<List<EvidenciaModel>> saveMany({
     required String jovenId,
     required String pruebaId,
-    required XFile media,
-    required TipoMedia tipo,
+    required List<EvidenciaUpload> uploads,
     required String descripcion,
   }) async {
+    final creadas = <EvidenciaModel>[];
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+
     try {
-      final extension = _extensionOf(media.name, tipo);
-      final contentType = _contentTypeOf(extension);
-      final path = '$jovenId/$pruebaId.$extension';
-      final bytes = await media.readAsBytes();
+      for (var i = 0; i < uploads.length; i++) {
+        final upload = uploads[i];
+        final extension = _extensionOf(upload.file.name, upload.tipo);
+        final contentType = _contentTypeOf(extension);
+        final path = '$jovenId/${pruebaId}_${stamp}_$i.$extension';
+        final bytes = await upload.file.readAsBytes();
 
-      await _client.storage
-          .from(bucket)
-          .uploadBinary(
-            path,
-            bytes,
-            fileOptions: FileOptions(upsert: true, contentType: contentType),
-          );
+        await _client.storage
+            .from(bucket)
+            .uploadBinary(
+              path,
+              bytes,
+              fileOptions: FileOptions(upsert: false, contentType: contentType),
+            );
 
-      final data =
-          await _client
-              .from('evidencias')
-              .upsert({
-                'joven_id': jovenId,
-                'prueba_id': pruebaId,
-                'media_path': path,
-                'media_tipo': tipo.dbValue,
-                'descripcion': descripcion.trim(),
-              }, onConflict: 'joven_id,prueba_id')
-              .select()
-              .single();
+        final data =
+            await _client
+                .from('evidencias')
+                .insert({
+                  'joven_id': jovenId,
+                  'prueba_id': pruebaId,
+                  'media_path': path,
+                  'media_tipo': upload.tipo.dbValue,
+                  'descripcion': descripcion.trim(),
+                })
+                .select()
+                .single();
 
-      return EvidenciaModel.fromJson(data);
+        creadas.add(EvidenciaModel.fromJson(data));
+      }
+
+      return creadas;
     } on StorageException catch (error) {
       throw AppException(
-        'No se pudo subir el archivo de la evidencia.',
+        'No se pudo subir uno de los archivos de la evidencia.',
         code: error.statusCode,
         cause: error,
       );
     } on PostgrestException catch (error) {
       throw AppException(
-        'No se pudo guardar la evidencia.',
+        'No se pudo guardar una de las evidencias.',
         code: error.code,
         cause: error,
       );

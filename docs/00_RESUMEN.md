@@ -13,7 +13,7 @@ El MVP actual está enfocado en **jóvenes de la rama Tropa**. La app permite ve
 - **Sprint 1:** completado. Documentación, esquema SQL/RLS, seed de Tropa, estructura Flutter, modelos y assets.
 - **Sprint 2:** completado. Login, sesión, perfil, cambio de contraseña y guardas por rol.
 - **Supabase:** esquema aplicado, seed de Tropa cargado y usuarios demo creados. RLS verificado con usuarios reales.
-- **Sprint 3:** completado. Inicio, Mi ruta, detalle de requisito, subida/reemplazo/eliminación de evidencias y visor de media.
+- **Sprint 3:** completado. Inicio, Mi ruta, detalle de requisito, varias fotos/videos por requisito, galería y visor de media.
 - **Sprint 4:** pruebas, pulido y build. El panel del adulto sigue diferido.
 
 > El proyecto usa la Management API de Supabase para aplicar migraciones porque la red bloquea la conexión directa a PostgreSQL. El token de administración vive en `.env`, ignorado por Git.

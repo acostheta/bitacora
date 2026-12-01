@@ -82,4 +82,54 @@ void main() {
     final grupoB = progreso.grupos.last;
     expect(grupoB.completo, isTrue);
   });
+
+  test('Un grupo electivo se completa con el mínimo solicitado', () {
+    final etapa = EtapaModel(
+      id: 'e2',
+      rama: RamaScout.tropa,
+      codigo: 'tropa_scout_bolivar',
+      nombre: 'Scout de Bolívar',
+      orden: 4,
+      esMaximaInsignia: true,
+    );
+
+    final pruebas = List.generate(
+      3,
+      (index) => PruebaModel(
+        id: 'opt$index',
+        etapaId: 'e2',
+        grupo: 'Desarrollo Personal',
+        nombre: 'Opción $index',
+        descripcion: '...',
+        tipo: TipoPrueba.opcional,
+        orden: index + 1,
+        grupoOrden: 1,
+        grupoMinimo: 2,
+      ),
+    );
+
+    final conUna =
+        construirProgreso(
+          etapas: [etapa],
+          pruebas: pruebas,
+          completadas: {'opt0'},
+        ).single;
+
+    expect(conUna.grupos.single.esElectivo, isTrue);
+    expect(conUna.grupos.single.completadosRequeridos, 1);
+    expect(conUna.grupos.single.totalRequeridos, 2);
+    expect(conUna.grupos.single.completo, isFalse);
+    expect(conUna.completa, isFalse);
+
+    final conDos =
+        construirProgreso(
+          etapas: [etapa],
+          pruebas: pruebas,
+          completadas: {'opt0', 'opt2'},
+        ).single;
+
+    expect(conDos.grupos.single.completo, isTrue);
+    expect(conDos.completa, isTrue);
+    expect(conDos.porcentaje, 1);
+  });
 }

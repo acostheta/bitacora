@@ -14,6 +14,10 @@ class ProgresoGrupo {
   final List<PruebaModel> pruebas;
   final Set<String> completadas;
 
+  int get minimo => pruebas.isEmpty ? 0 : pruebas.first.grupoMinimo;
+
+  bool get esElectivo => minimo > 0;
+
   int get totalBasicos => pruebas.where((prueba) => prueba.esBasico).length;
 
   int get basicosCompletados =>
@@ -31,7 +35,15 @@ class ProgresoGrupo {
           )
           .length;
 
-  bool get completo => totalBasicos > 0 && basicosCompletados == totalBasicos;
+  int get totalRequeridos => esElectivo ? minimo : totalBasicos;
+
+  int get completadosRequeridos =>
+      esElectivo
+          ? pruebas.where((prueba) => completadas.contains(prueba.id)).length
+          : basicosCompletados;
+
+  bool get completo =>
+      totalRequeridos > 0 && completadosRequeridos >= totalRequeridos;
 }
 
 class ProgresoEtapa {
@@ -52,11 +64,20 @@ class ProgresoEtapa {
   int get opcionalesCompletados =>
       grupos.fold(0, (total, grupo) => total + grupo.opcionalesCompletados);
 
-  bool get completa => totalBasicos > 0 && basicosCompletados == totalBasicos;
+  int get totalRequeridos =>
+      grupos.fold(0, (total, grupo) => total + grupo.totalRequeridos);
+
+  int get requeridosCompletados =>
+      grupos.fold(0, (total, grupo) => total + grupo.completadosRequeridos);
+
+  int get gruposCompletos => grupos.where((grupo) => grupo.completo).length;
+
+  bool get completa =>
+      grupos.isNotEmpty && grupos.every((grupo) => grupo.completo);
 
   double get porcentaje {
-    if (totalBasicos == 0) return 0;
-    return basicosCompletados / totalBasicos;
+    if (totalRequeridos == 0) return 0;
+    return requeridosCompletados / totalRequeridos;
   }
 }
 

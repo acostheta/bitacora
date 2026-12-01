@@ -63,7 +63,10 @@ class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
                         setState(() => _currentPage = index);
                       },
                       itemBuilder: (context, index) {
-                        return StagePage(progreso: etapas[index]);
+                        return StagePage(
+                          progreso: etapas[index],
+                          totalEtapas: etapas.length,
+                        );
                       },
                     ),
                     if (current > 0)

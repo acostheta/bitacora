@@ -42,13 +42,13 @@ class InicioScreen extends ConsumerWidget {
               orElse: () => etapas.last,
             );
 
-            final totalBasicos = etapas.fold<int>(
+            final totalRequeridos = etapas.fold<int>(
               0,
-              (total, etapa) => total + etapa.totalBasicos,
+              (total, etapa) => total + etapa.totalRequeridos,
             );
-            final basicosCompletados = etapas.fold<int>(
+            final requeridosCompletados = etapas.fold<int>(
               0,
-              (total, etapa) => total + etapa.basicosCompletados,
+              (total, etapa) => total + etapa.requeridosCompletados,
             );
             final gruposCompletos = etapas.fold<int>(
               0,
@@ -115,7 +115,9 @@ class InicioScreen extends ConsumerWidget {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Básicos ${actual.basicosCompletados}/${actual.totalBasicos}',
+                                    actual.etapa.esMaximaInsignia
+                                        ? 'Requisitos ${actual.requeridosCompletados}/${actual.totalRequeridos}'
+                                        : 'Básicos ${actual.basicosCompletados}/${actual.totalBasicos}',
                                     style:
                                         Theme.of(context).textTheme.bodyMedium,
                                   ),
@@ -152,8 +154,8 @@ class InicioScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: _StatCard(
-                        label: 'Básicos',
-                        value: '$basicosCompletados/$totalBasicos',
+                        label: 'Requisitos',
+                        value: '$requeridosCompletados/$totalRequeridos',
                         icon: Icons.checklist_outlined,
                       ),
                     ),

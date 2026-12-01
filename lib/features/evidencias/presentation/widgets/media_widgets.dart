@@ -10,6 +10,84 @@ import 'package:video_player/video_player.dart';
 import '../../../../data/models/evidencia_model.dart';
 import '../providers/evidencia_providers.dart';
 
+class EvidenceThumbnail extends ConsumerWidget {
+  const EvidenceThumbnail({
+    super.key,
+    required this.evidencia,
+    required this.onTap,
+  });
+
+  final EvidenciaModel evidencia;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final urlAsync = ref.watch(signedMediaUrlProvider(evidencia.mediaPath));
+
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child:
+            evidencia.esFoto
+                ? urlAsync.when(
+                  loading:
+                      () => Container(
+                        color:
+                            Theme.of(
+                              context,
+                            ).colorScheme.surfaceContainerHighest,
+                        child: const Center(child: CircularProgressIndicator()),
+                      ),
+                  error:
+                      (_, __) => Container(
+                        color:
+                            Theme.of(
+                              context,
+                            ).colorScheme.surfaceContainerHighest,
+                        child: const Icon(Icons.broken_image_outlined),
+                      ),
+                  data:
+                      (url) => CachedNetworkImage(
+                        imageUrl: url,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                        placeholder:
+                            (_, __) => Container(
+                              color:
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.surfaceContainerHighest,
+                              child: const Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                            ),
+                        errorWidget:
+                            (_, __, ___) => Container(
+                              color:
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.surfaceContainerHighest,
+                              child: const Icon(Icons.broken_image_outlined),
+                            ),
+                      ),
+                )
+                : Container(
+                  color: Colors.black87,
+                  child: const Center(
+                    child: Icon(
+                      Icons.play_circle_fill,
+                      color: Colors.white,
+                      size: 46,
+                    ),
+                  ),
+                ),
+      ),
+    );
+  }
+}
+
 class RemoteEvidenceMedia extends ConsumerWidget {
   const RemoteEvidenceMedia({
     super.key,

@@ -43,7 +43,7 @@ class PruebaDetalleScreen extends ConsumerWidget {
             }
           }
 
-          final evidenciaAsync =
+          final evidenciasAsync =
               profile == null
                   ? null
                   : ref.watch(
@@ -85,7 +85,7 @@ class PruebaDetalleScreen extends ConsumerWidget {
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 24),
-              if (evidenciaAsync == null)
+              if (evidenciasAsync == null)
                 const Card(
                   child: Padding(
                     padding: EdgeInsets.all(16),
@@ -95,7 +95,7 @@ class PruebaDetalleScreen extends ConsumerWidget {
               else
                 _EvidenceSection(
                   prueba: prueba,
-                  evidenciaAsync: evidenciaAsync,
+                  evidenciasAsync: evidenciasAsync,
                 ),
             ],
           );
@@ -106,16 +106,16 @@ class PruebaDetalleScreen extends ConsumerWidget {
 }
 
 class _EvidenceSection extends ConsumerWidget {
-  const _EvidenceSection({required this.prueba, required this.evidenciaAsync});
+  const _EvidenceSection({required this.prueba, required this.evidenciasAsync});
 
   final PruebaModel prueba;
-  final AsyncValue<EvidenciaModel?> evidenciaAsync;
+  final AsyncValue<List<EvidenciaModel>> evidenciasAsync;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controllerState = ref.watch(evidenciaControllerProvider);
 
-    return evidenciaAsync.when(
+    return evidenciasAsync.when(
       loading:
           () => const Padding(
             padding: EdgeInsets.all(24),
@@ -128,8 +128,8 @@ class _EvidenceSection extends ConsumerWidget {
               child: Text(AppException.from(error).message),
             ),
           ),
-      data: (evidencia) {
-        if (evidencia == null) {
+      data: (evidencias) {
+        if (evidencias.isEmpty) {
           return Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -158,46 +158,105 @@ class _EvidenceSection extends ConsumerWidget {
           );
         }
 
+        final descripcion = evidencias.first.descripcion;
+        final primeraFecha = evidencias.first.createdAt;
+
         return Card(
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                RemoteEvidenceMedia(
-                  evidencia: evidencia,
-                  onTap: () => context.push('/joven/evidencia/${evidencia.id}'),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.collections_outlined,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${evidencias.length} ${evidencias.length == 1 ? 'evidencia' : 'evidencias'}',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (primeraFecha != null)
+                      Text(
+                        DateFormat('dd/MM/yyyy').format(primeraFecha.toLocal()),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Text(
-                  evidencia.descripcion,
+                  descripcion,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 6),
-                if (evidencia.createdAt != null)
-                  Text(
-                    'Subida el ${DateFormat('dd/MM/yyyy').format(evidencia.createdAt!.toLocal())}',
-                    style: Theme.of(context).textTheme.bodySmall,
+                const SizedBox(height: 12),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: evidencias.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 8,
+                    childAspectRatio: 1,
                   ),
+                  itemBuilder: (context, index) {
+                    final evidencia = evidencias[index];
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        EvidenceThumbnail(
+                          evidencia: evidencia,
+                          onTap:
+                              () => context.push(
+                                '/joven/evidencia/${evidencia.id}',
+                              ),
+                        ),
+                        Positioned(
+                          top: 4,
+                          right: 4,
+                          child: Material(
+                            color: Colors.black54,
+                            shape: const CircleBorder(),
+                            child: SizedBox(
+                              width: 30,
+                              height: 30,
+                              child: IconButton(
+                                padding: EdgeInsets.zero,
+                                tooltip: 'Eliminar esta evidencia',
+                                onPressed:
+                                    controllerState.isLoading
+                                        ? null
+                                        : () =>
+                                            _delete(context, ref, evidencia),
+                                icon: const Icon(
+                                  Icons.close,
+                                  size: 18,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    OutlinedButton.icon(
+                    FilledButton.icon(
                       onPressed:
                           controllerState.isLoading
                               ? null
-                              : () => _openForm(context, evidencia.descripcion),
-                      icon: const Icon(Icons.swap_horiz),
-                      label: const Text('Reemplazar'),
-                    ),
-                    const SizedBox(width: 8),
-                    TextButton.icon(
-                      onPressed:
-                          controllerState.isLoading
-                              ? null
-                              : () => _delete(context, ref, evidencia),
-                      icon: const Icon(Icons.delete_outline),
-                      label: const Text('Eliminar'),
+                              : () => _openForm(context, descripcion),
+                      icon: const Icon(Icons.add_photo_alternate_outlined),
+                      label: const Text('Agregar más fotos'),
                     ),
                   ],
                 ),
@@ -227,9 +286,7 @@ class _EvidenceSection extends ConsumerWidget {
       builder:
           (context) => AlertDialog(
             title: const Text('Eliminar evidencia'),
-            content: const Text(
-              'La prueba volverá a quedar pendiente. ¿Quieres continuar?',
-            ),
+            content: const Text('¿Quieres eliminar este archivo?'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
