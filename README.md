@@ -2,15 +2,15 @@
 
 Aplicación Flutter para el seguimiento del **Adelanto Progresivo Scout** de la Asociación de Scouts de Venezuela.
 
-El MVP está enfocado en **jóvenes de la rama Tropa**: consulta de etapas, grupos de requisitos, subida de evidencias y perfil editable.
+El MVP está enfocado en **jóvenes de la rama Tropa**: consulta de etapas, grupos de pruebas, subida de evidencias y perfil editable.
 
 ## Estado
 
 - Sprint 1 completado: documentación, esquema SQL/RLS, seed de Tropa, estructura Flutter y modelos base.
 - Sprint 2 completado: login, sesión, perfil, cambio de contraseña y guardas por rol.
-- Supabase aplicado: 3 etapas, 96 pruebas, usuarios demo y RLS verificado.
-- Sprint 3 completado: Inicio, Mi ruta y evidencias con varias fotos/videos por requisito.
-- Próximo: Sprint 4, pulido y build.
+- Supabase aplicado: 4 etapas, 117 pruebas, usuarios demo y RLS verificado.
+- Sprint 3 completado: Inicio, Mi ruta con Scout de Bolívar, swipe entre pruebas y evidencias con varias fotos/videos.
+- Próximo: Sprint 4, pulido, panel adulto y build.
 
 ## Stack
 
@@ -22,7 +22,7 @@ El MVP está enfocado en **jóvenes de la rama Tropa**: consulta de etapas, grup
 
 - Roles: `admin`, `adulto`, `joven`.
 - Rama activa: `tropa`.
-- Catálogo: Aventurero, Explorador y Pionero.
+- Catálogo: Aventurero, Explorador, Pionero y Scout de Bolívar.
 - Subir evidencia = prueba cumplida.
 - Sin aprobación de evidencias.
 - Sin feed social.
@@ -36,6 +36,7 @@ El MVP está enfocado en **jóvenes de la rama Tropa**: consulta de etapas, grup
 - [Reglas de negocio y catálogo](docs/03_REGLAS_DE_NEGOCIO_Y_CATALOGO.md)
 - [Plan de implementación](docs/04_PLAN_DE_IMPLEMENTACION.md)
 - [Arquitectura de IA](docs/05_ARQUITECTURA_IA.md)
+- [Handoff para nuevo chat](docs/06_HANDOFF.md)
 - [Adelanto Básico — Tropa](docs/adelanto-basico-tropa.md)
 
 ## Configuración

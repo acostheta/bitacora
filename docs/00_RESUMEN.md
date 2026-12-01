@@ -25,9 +25,9 @@ El MVP actual está enfocado en **jóvenes de la rama Tropa**. La app permite ve
 | Login con email y contraseña | Registro público |
 | Jóvenes de Tropa | Manada, Comunidad y Clan |
 | Inicio / Dashboard | Feed social |
-| Mi ruta con 3 etapas de Tropa | Posts, likes y comentarios |
+| Mi ruta con 4 etapas de Tropa (incluye Scout de Bolívar) | Posts, likes y comentarios |
 | Perfil editable | Panel completo del adulto |
-| Evidencias con foto o video | Panel completo del admin |
+| Varias fotos y videos por prueba | Panel completo del admin |
 | Progreso por grupo | Notificaciones push |
 | Adulto lee evidencias de su rama | Aprobación/rechazo de evidencias |
 
@@ -53,10 +53,10 @@ El catálogo de Adelanto solo existe para `manada`, `tropa` y `clan`. **Comunida
 
 ## Flujo de evidencia
 
-1. El joven entra a un requisito de su etapa.
-2. Sube una foto o un video y escribe una descripción obligatoria.
+1. El joven entra a una prueba de su etapa.
+2. Sube una o varias fotos o videos y escribe una descripción obligatoria.
 3. La prueba queda **cumplida** automáticamente.
-4. El joven y el adulto de su rama pueden ver la evidencia.
+4. El joven y el adulto de su rama pueden ver las evidencias.
 5. No hay aprobación, rechazo ni estados de evidencia.
 
 ## Vistas principales
@@ -71,7 +71,7 @@ El catálogo de Adelanto solo existe para `manada`, `tropa` y `clan`. **Comunida
 /joven/perfil/editar
 /joven/perfil/password
 
-/joven/requisito/:pruebaId
+/joven/prueba/:pruebaId
 /joven/evidencia/:evidenciaId
 
 /en-construccion
@@ -80,23 +80,38 @@ El catálogo de Adelanto solo existe para `manada`, `tropa` y `clan`. **Comunida
 
 ## Mi ruta (Tropa)
 
-Tres slides, uno por etapa:
+Cuatro slides:
 
 1. Aventurero
 2. Explorador
 3. Pionero
+4. **Scout de Bolívar** — máxima insignia
 
 Cada slide muestra:
 
 - Insignia de la etapa.
 - Nombre de la etapa.
 - Progreso general.
-- Grupos de requisitos.
-- `Básicos n/t` y `Opcionales n/t` por grupo.
-- Check verde cuando todos los básicos del grupo están completos.
-- Requisitos en gris o verde según su estado.
+- Grupos de pruebas.
+- `Total n/t`, `Básicas n/t` y `Opcionales requeridas n/t`.
+- Check verde cuando las básicas y las opcionales requeridas están completas.
+- Pruebas en gris o verde según su estado.
+- Cada prueba indica si es **Básica** u **Opcional**.
 
 Navegación con `PageView` estándar: izquierda → siguiente, derecha → anterior.
+
+En el detalle de una prueba:
+
+- Swipe hacia arriba → siguiente prueba de la etapa.
+- Swipe hacia abajo → prueba anterior.
+- También hay flechas en la barra superior.
+
+## Evidencias
+
+- Una prueba puede tener **varias fotos o videos**.
+- El detalle muestra una galería.
+- Se pueden agregar más archivos o eliminar uno individual.
+- La última evidencia eliminada deja la prueba pendiente.
 
 ## Stack
 
@@ -145,12 +160,14 @@ Se crean con un script local usando `service_role`. Nunca se incluyen claves en 
 - [03 — Reglas de negocio y catálogo](03_REGLAS_DE_NEGOCIO_Y_CATALOGO.md)
 - [04 — Plan de implementación](04_PLAN_DE_IMPLEMENTACION.md)
 - [05 — Arquitectura de IA](05_ARQUITECTURA_IA.md)
+- [06 — Handoff para nuevo chat](06_HANDOFF.md)
 - [Adelanto Básico — Tropa](adelanto-basico-tropa.md)
 
 ## Pendientes técnicos
 
-- Implementar Sprint 3: Inicio, Mi ruta y evidencias.
+- Reinstalar la APK y validar visualmente en un dispositivo desbloqueado.
 - Agregar tests automatizados de repositorios contra Supabase.
 - Ejecutar pgTAP en un entorno local con Docker.
 - Definir `applicationId` de Android y bundle ID de iOS antes de publicar.
+- Implementar el panel del adulto y el panel de administración.
 - Configurar el feed social solo en Fase 2, si se retoma.

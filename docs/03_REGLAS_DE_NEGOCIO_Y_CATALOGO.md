@@ -143,18 +143,19 @@ El catálogo completo, texto por texto, está en [Adelanto Básico — Tropa](ad
 
 ### Resumen
 
-| Etapa | Grupos | Básicos | Opcionales | Total |
+| Etapa | Grupos | Básicas | Opcionales disponibles | Total disponible |
 |---|---:|---:|---:|---:|
 | Aventurero | 1 | 9 | 0 | 9 |
 | Explorador | 8 | 33 | 16 | 49 |
 | Pionero | 8 | 24 | 14 | 38 |
-| **Total** | **17** | **66** | **30** | **96** |
+| Scout de Bolívar | 4 | 4 | 17 | 21 |
+| **Total** | **21** | **70** | **47** | **117** |
 
 ### Aventurero
 
 Un solo grupo: **Pruebas de la etapa**.
 
-9 requisitos básicos:
+9 pruebas básicas:
 
 1. Ley, Principios y Promesa.
 2. Uniforme Scout.
@@ -194,9 +195,27 @@ Un solo grupo: **Pruebas de la etapa**.
 | Primeros Auxilios | 6 | 1 | 7 |
 | **Total** | **24** | **14** | **38** |
 
+### Scout de Bolívar
+
+Cuarta slide, marcada como **máxima insignia**.
+
+| Grupo | Básicas | Opcionales | Mínimo requerido |
+|---|---:|---:|---:|
+| Proyecto de Vida | 4 | 0 | 4 básicas |
+| Desarrollo Personal | 0 | 6 | elegir 2 |
+| Desafío Scout | 0 | 5 | elegir 2 |
+| Acción Social | 0 | 6 | elegir 2 |
+| **Total** | **4** | **17** | **10 requeridas** |
+
+Además exige, fuera de Bitácora:
+
+- 2 especialidades en nivel Oro.
+- 1 Línea Institucional de Servicio (LIS).
+- Actividades preprogramadas y cursos REME.
+
 ## 9. Máxima insignia
 
-**Scout de Bolívar** queda fuera de las 3 slides del MVP. Se puede agregar después como una pantalla o etapa especial. No se siembra en esta iteración.
+**Scout de Bolívar** se muestra como la **cuarta slide** de Mi ruta y está marcada como máxima insignia. Sus grupos electivos usan `grupo_minimo = 2`: el total cuenta solo 2 opcionales requeridas, aunque haya 5 o 6 disponibles.
 
 ## 10. Autenticación y acceso
 

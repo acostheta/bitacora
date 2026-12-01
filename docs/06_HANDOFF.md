@@ -1,0 +1,161 @@
+# 06 — Handoff para retomar en un nuevo chat
+
+> Usá este archivo como punto de entrada si abrís Bitácora en otra sesión.
+> Última actualización: 2026-12-01.
+
+## Cómo retomar
+
+En el nuevo chat, pedí:
+
+```text
+Leé AGENTS.md, docs/00_RESUMEN.md, docs/03_REGLAS_DE_NEGOCIO_Y_CATALOGO.md,
+docs/04_PLAN_DE_IMPLEMENTACION.md y docs/06_HANDOFF.md.
+Después continuá desde el punto “Próximo paso”.
+```
+
+El agente también debería leer `AGENTS.md` automáticamente al abrir el proyecto.
+
+## Estado actual
+
+### Completado
+
+- Documentación 00 a 06.
+- Arquitectura de agentes en `.opencode/agents/`.
+- Supabase conectado y esquema aplicado.
+- Auth con email y contraseña.
+- Perfiles, edición y cambio de contraseña.
+- Guardas por rol y rama.
+- Catálogo de Tropa:
+  - Aventurero.
+  - Explorador.
+  - Pionero.
+  - **Scout de Bolívar** como cuarta slide de máxima insignia.
+- 4 etapas y 117 pruebas.
+- Evidencias con varias fotos y videos por prueba.
+- Galería, visor, eliminación individual y reemplazo.
+- Swipe vertical en el detalle de prueba:
+  - Arriba: siguiente.
+  - Abajo: anterior.
+- Contadores por grupo:
+  - Total.
+  - Básicas.
+  - Opcionales requeridas.
+- Terminología “prueba” en la interfaz.
+- RLS verificado con usuarios reales.
+
+### Diferido
+
+- Panel completo del adulto.
+- Panel completo del admin.
+- Feed social y posts.
+- Catálogo de Manada y Clan.
+- Recuperación de contraseña.
+- Notificaciones push.
+
+## Supabase
+
+- Proyecto: `bitacora`
+- Ref: `owwworznnpayxzapqffd`
+- URL: `https://owwworznnpayxzapqffd.supabase.co`
+- Región: `us-east-2`
+
+Migraciones:
+
+```text
+supabase/migrations/0001_initial_schema.sql
+supabase/migrations/0002_seed_tropa.sql
+supabase/migrations/0003_seed_scout_bolivar.sql
+supabase/migrations/0004_allow_multiple_evidencias.sql
+supabase/migrations/0005_rename_pruebas_group.sql
+```
+
+Aplicar cambios:
+
+```powershell
+python scripts/apply_supabase_api.py
+```
+
+Ese script usa `SUPABASE_ACCESS_TOKEN` desde `.env` y la Management API. No necesita conexión directa a PostgreSQL.
+
+`.env` está ignorado por Git y contiene:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `SUPABASE_ACCESS_TOKEN`
+
+Nunca commitear `.env`.
+
+## Usuarios demo
+
+| Rol | Email | Contraseña |
+|---|---|---|
+| Joven Tropa | `joven.tropa@bitacora.dev` | `Bitacora123!` |
+| Adulto | `adulto@bitacora.dev` | `Bitacora123!` |
+| Admin | `admin@bitacora.dev` | `Bitacora123!` |
+
+Crear o actualizar:
+
+```powershell
+python scripts/seed_demo_users.py
+```
+
+## Comandos útiles
+
+```powershell
+flutter analyze
+flutter test
+.\scripts\run_dev.ps1
+flutter build apk --debug
+python scripts/apply_supabase_api.py
+python scripts/seed_demo_users.py
+```
+
+## Estado del dispositivo
+
+- La APK compila.
+- La última instalación quedó pendiente porque el teléfono se desconectó de ADB.
+- Para instalar:
+
+```powershell
+adb install -r build\app\outputs\flutter-apk\app-debug.apk
+```
+
+## Reglas importantes
+
+- El joven es el protagonista: no hay aprobación de evidencias.
+- Subir una evidencia marca la prueba como cumplida.
+- Una prueba puede tener varias evidencias.
+- El adulto solo lee evidencias de su rama.
+- El admin no navega evidencias.
+- Comunidad no tiene catálogo.
+- `scouter` se llama `adulto`.
+- El total de un grupo cuenta básicas + opcionales requeridas.
+- Scout de Bolívar usa `grupo_minimo = 2` en sus grupos electivos.
+- El feed social no está implementado.
+
+## Últimos commits
+
+```text
+50a129d feat: refine optional totals, swipe navigation and prueba terminology
+1ddab56 feat: add scout de bolivar and multiple evidence photos
+59a315f feat: sprint 3 inicio, mi ruta and evidence upload
+```
+
+Repo: <https://github.com/acostheta/bitacora>
+
+## Pendientes y advertencias
+
+- Hay cambios sin commitear de iconos y configuración Android que no forman parte de esta implementación. Revisarlos antes de commitear.
+- pgTAP no se ejecutó localmente; la matriz RLS se validó por API con usuarios reales.
+- Falta validar visualmente en un dispositivo desbloqueado.
+- Antes de publicar, definir `applicationId` de Android y bundle ID de iOS.
+
+## Próximo paso sugerido
+
+1. Reinstalar la APK en el teléfono.
+2. Probar login, las 4 slides, el swipe vertical y la subida de varias fotos.
+3. Decidir si el siguiente sprint es:
+   - Panel del adulto en solo lectura.
+   - Panel de administración.
+   - Pulido y build de release.

@@ -2,8 +2,8 @@
 
 ## Estado general
 
-- **Sprint actual:** Sprint 1 — Setup, documentación, SQL/RLS y modelos.
-- **Rama activa:** Tropa.
+- **Sprint actual:** Sprint 3 completado. Próximo: Sprint 4 (pulido, panel adulto y build).
+- **Rama activa:** Tropa, con 4 slides incluyendo Scout de Bolívar.
 - **Rol activo:** joven.
 - **Feed social:** diferido.
 - **Panel adulto/admin:** diferido.
@@ -41,7 +41,7 @@
 - [x] Tests pgTAP de RLS.
 - [x] Aplicar migraciones al proyecto Supabase `bitacora`.
   - Aplicado mediante la Management API con `scripts/apply_supabase_api.py`.
-  - 3 etapas, 96 pruebas (66 básicas + 30 opcionales), 1 patrulla.
+  - 4 etapas, 117 pruebas (70 básicas + 47 opcionales), 1 patrulla.
   - RLS verificado con usuarios reales.
   - pgTAP local queda pendiente de un entorno con Docker; la matriz se validó por API.
 
@@ -91,7 +91,7 @@
 - [x] Verificación de repositorios contra Supabase.
   - Login de joven, adulto y admin.
   - Perfil propio y visibilidad por rama.
-  - Catálogo de 3 etapas y 96 pruebas.
+  - Catálogo de 4 etapas y 117 pruebas.
   - Inserción/eliminación de evidencia por el joven.
   - Adulto ve evidencias de su rama; admin no ve evidencias.
   - Trigger bloquea evidencia para otro joven.
@@ -116,7 +116,7 @@
 
 ### Mi ruta
 
-- [x] `PageView` con 3 slides.
+- [x] `PageView` con 4 slides, incluida Scout de Bolívar.
 - [x] Insignia y nombre de etapa.
 - [x] Progreso general.
 - [x] Grupos con `Total n/t`, `Básicas n/t` y `Opcionales requeridas n/t`.
