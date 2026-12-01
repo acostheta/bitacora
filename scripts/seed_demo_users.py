@@ -85,13 +85,36 @@ def find_user_by_email(email: str) -> str | None:
 
 
 def create_or_update_user(email: str, password: str, nombres: str, apellidos: str) -> str:
+    # Si ya existe, no intentamos crearlo de nuevo: la Admin API puede cerrar
+    # la conexión ante un email duplicado. Actualizamos la contraseña y seguimos.
+    existing = find_user_by_email(email)
+    if existing:
+        status, data = request(
+            "PUT", f"/auth/v1/admin/users/{existing}", {"password": password}
+        )
+        if status not in (200, 204):
+            print(
+                f"Advertencia al actualizar contraseña de {email}: {status} {data}",
+                file=sys.stderr,
+            )
+        return existing
+
     body = {
         "email": email,
         "password": password,
         "email_confirm": True,
         "user_metadata": {"nombres": nombres, "apellidos": apellidos},
     }
-    status, data = request("POST", "/auth/v1/admin/users", body)
+    try:
+        status, data = request("POST", "/auth/v1/admin/users", body)
+    except urllib.error.URLError:
+        # Si la conexión se cortó después de crear el usuario, lo buscamos.
+        time.sleep(1)
+        existing = find_user_by_email(email)
+        if existing:
+            return existing
+        raise
+
     if status in (200, 201) and isinstance(data, dict) and data.get("id"):
         return data["id"]
 

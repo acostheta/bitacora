@@ -39,7 +39,11 @@
 - [x] Seed `0002_seed_tropa.sql`.
 - [x] Script de usuarios demo.
 - [x] Tests pgTAP de RLS.
-- [ ] Aplicar migraciones al proyecto Supabase `bitacora`. **Bloqueado:** el token del CLI no tiene permisos de `project_admin_read` / `api_gateway_keys`; hay que volver a autenticar con `supabase login` o usar un PAT con scopes completos.
+- [x] Aplicar migraciones al proyecto Supabase `bitacora`.
+  - Aplicado mediante la Management API con `scripts/apply_supabase_api.py`.
+  - 3 etapas, 96 pruebas (66 básicas + 30 opcionales), 1 patrulla.
+  - RLS verificado con usuarios reales.
+  - pgTAP local queda pendiente de un entorno con Docker; la matriz se validó por API.
 
 ### Flutter
 
@@ -82,9 +86,16 @@
 - [x] Edición de nombres, apellidos y avatar.
 - [x] Cambio de contraseña.
 - [x] Cierre de sesión con confirmación.
-- [ ] Seed de usuarios demo. **Bloqueado:** requiere migraciones aplicadas.
+- [x] Seed de usuarios demo.
 - [x] Tests de UI de login.
-- [ ] Tests de repositorios contra Supabase. **Bloqueado:** requiere entorno con esquema aplicado.
+- [x] Verificación de repositorios contra Supabase.
+  - Login de joven, adulto y admin.
+  - Perfil propio y visibilidad por rama.
+  - Catálogo de 3 etapas y 96 pruebas.
+  - Inserción/eliminación de evidencia por el joven.
+  - Adulto ve evidencias de su rama; admin no ve evidencias.
+  - Trigger bloquea evidencia para otro joven.
+  - Tests automatizados de repositorio quedan pendientes.
 
 ### Criterio de aceptación
 

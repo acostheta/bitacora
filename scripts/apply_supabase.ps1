@@ -27,17 +27,15 @@ if (-not $token -and -not $dbPassword) {
     throw "Agrega SUPABASE_ACCESS_TOKEN o SUPABASE_DB_PASSWORD en .env para aplicar migraciones."
 }
 
-$ref = ([Uri]$url).Host.Split(".")[0]
-if ($token) { $env:SUPABASE_ACCESS_TOKEN = $token }
-
 Push-Location $root
 try {
-    supabase link --project-ref $ref --yes
-
-    if ($dbPassword) {
-        supabase db push --password $dbPassword
+    if ($token) {
+        # Management API: no requiere conexión directa a PostgreSQL.
+        python scripts/apply_supabase_api.py
     } else {
-        supabase db push
+        $ref = ([Uri]$url).Host.Split(".")[0]
+        supabase link --project-ref $ref --yes
+        supabase db push --password $dbPassword
     }
 
     if (-not $SkipSeed) {

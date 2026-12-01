@@ -11,11 +11,12 @@ El MVP actual está enfocado en **jóvenes de la rama Tropa**. La app permite ve
 ## Estado actual
 
 - **Sprint 1:** completado. Documentación, esquema SQL/RLS, seed de Tropa, estructura Flutter, modelos y assets.
-- **Sprint 2:** login, sesión, perfil, cambio de contraseña y guardas por rol implementados. Pendiente validar con Supabase real.
+- **Sprint 2:** completado. Login, sesión, perfil, cambio de contraseña y guardas por rol.
+- **Supabase:** esquema aplicado, seed de Tropa cargado y usuarios demo creados. RLS verificado con usuarios reales.
 - **Sprint 3:** Inicio, Mi ruta, detalle de requisito y subida de evidencias.
 - **Sprint 4:** pruebas, assets, pulido y build.
 
-> Las migraciones están escritas y validadas sintácticamente, pero todavía no se aplicaron al proyecto Supabase. El CLI quedó sin un token válido para administrar la base. Las API keys sí quedaron guardadas en `.env` (ignorado por Git).
+> El proyecto usa la Management API de Supabase para aplicar migraciones porque la red bloquea la conexión directa a PostgreSQL. El token de administración vive en `.env`, ignorado por Git.
 
 ## Alcance del MVP
 
@@ -148,8 +149,8 @@ Se crean con un script local usando `service_role`. Nunca se incluyen claves en 
 
 ## Pendientes técnicos
 
-- Reautenticar Supabase CLI con un token que tenga `project_admin_read` y `api_gateway_keys_read`, o pasar la contraseña de la base.
-- Linkear el proyecto Supabase `bitacora` y aplicar migraciones.
-- Ejecutar el seed de usuarios demo.
-- Completar pantallas del Sprint 2 en adelante.
+- Implementar Sprint 3: Inicio, Mi ruta y evidencias.
+- Agregar tests automatizados de repositorios contra Supabase.
+- Ejecutar pgTAP en un entorno local con Docker.
 - Definir `applicationId` de Android y bundle ID de iOS antes de publicar.
+- Configurar el feed social solo en Fase 2, si se retoma.

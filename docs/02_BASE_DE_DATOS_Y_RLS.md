@@ -272,7 +272,15 @@ supabase/
     └── 0001_rls.test.sql
 ```
 
-Flujo:
+Flujo recomendado en este entorno:
+
+```powershell
+.\scripts\apply_supabase.ps1
+```
+
+Ese script usa `scripts/apply_supabase_api.py`, que aplica el esquema y el seed por la Management API de Supabase. No necesita conexión directa a PostgreSQL.
+
+Flujo alternativo con CLI:
 
 ```powershell
 supabase link --project-ref <ref>
@@ -280,4 +288,4 @@ supabase db push
 supabase test db
 ```
 
-El DDL completo y las políticas están en `supabase/migrations/0001_initial_schema.sql`.
+En esta red el puerto 5432 está bloqueado, por eso el flujo principal usa la Management API. El DDL completo y las políticas están en `supabase/migrations/0001_initial_schema.sql`.
