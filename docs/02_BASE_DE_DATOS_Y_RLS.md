@@ -8,6 +8,9 @@ erDiagram
     subgrupos ||--o{ profiles : "agrupa"
     etapas ||--o{ pruebas : "contiene"
     pruebas ||--o{ evidencias : "se evidencia"
+    etapas ||--o{ clan_actividades_personales : "permite"
+    clan_actividades ||--o{ evidencias : "se evidencia"
+    clan_actividades_personales ||--o{ evidencias : "se evidencia"
     profiles ||--o{ evidencias : "sube"
 
     auth_users {
@@ -60,8 +63,28 @@ erDiagram
         uuid id PK
         uuid joven_id FK
         uuid prueba_id FK
+        uuid clan_etapa_id FK
+        uuid clan_actividad_id FK
+        uuid clan_personal_id FK
         text media_path
         tipo_media media_tipo
+        text descripcion
+    }
+
+    clan_actividades {
+        uuid id PK
+        text area
+        text subarea
+        text nombre
+        text descripcion
+        tipo_prueba tipo
+    }
+
+    clan_actividades_personales {
+        uuid id PK
+        uuid joven_id FK
+        uuid etapa_id FK
+        text nombre
         text descripcion
     }
 ```
@@ -165,7 +188,10 @@ Restricciones:
 |---|---|---|
 | `id` | uuid | PK |
 | `joven_id` | uuid | FK a `profiles`, cascade |
-| `prueba_id` | uuid | FK a `pruebas`, cascade |
+| `prueba_id` | uuid | FK a `pruebas`, cascade. Nulo en evidencias de Clan |
+| `clan_etapa_id` | uuid | FK a `etapas`, cascade. Nulo en evidencias de Manada/Tropa |
+| `clan_actividad_id` | uuid | FK a `clan_actividades`, cascade |
+| `clan_personal_id` | uuid | FK a `clan_actividades_personales`, cascade |
 | `media_path` | text | ruta en Storage |
 | `media_tipo` | tipo_media | `foto` o `video` |
 | `descripcion` | text | obligatoria |
@@ -175,8 +201,25 @@ Restricciones:
 
 - No hay restricción única por `(joven_id, prueba_id)`: una prueba puede tener **varias evidencias**.
 - Cada fila representa un archivo (foto o video).
-- No hay columna de estado: la existencia de al menos una fila significa que la prueba está cumplida.
-- Índice no único `(joven_id, prueba_id)` para acelerar la galería.
+- `num_nonnulls(prueba_id, clan_actividad_id, clan_personal_id) = 1`: una evidencia apunta a una prueba, a una actividad de Clan o a una actividad personal.
+- `prueba_id` y `clan_etapa_id` son mutuamente excluyentes.
+- No hay columna de estado: la existencia de al menos una fila significa que la prueba o actividad está cumplida.
+- Índices no únicos por joven/prueba y joven/etapa de Clan para acelerar galerías y progreso.
+
+### `clan_actividades_personales`
+
+| Columna | Tipo | Regla |
+|---|---|---|
+| `id` | uuid | PK |
+| `joven_id` | uuid | FK a `profiles`, cascade |
+| `etapa_id` | uuid | FK a `etapas`, cascade |
+| `nombre` | text | obligatorio |
+| `descripcion` | text | obligatoria |
+| `created_at` / `updated_at` | timestamptz | auditoría |
+
+- Solo aplican a etapas de Clan con cuota de personales (Fundador y Rover Ciudadano).
+- `unique (joven_id, etapa_id, lower(nombre))`.
+- Una actividad personal cuenta para el progreso solo cuando tiene al menos una evidencia.
 
 ## 4. Funciones y triggers
 
@@ -207,7 +250,9 @@ Todas son `security definer` y `stable` para evitar recursión de RLS.
 | `etapas_set_updated_at` | `etapas` | Actualiza `updated_at` |
 | `pruebas_set_updated_at` | `pruebas` | Actualiza `updated_at` |
 | `evidencias_set_updated_at` | `evidencias` | Actualiza `updated_at` |
-| `evidencias_validar` | `evidencias` | Valida joven activo, rama y prueba |
+| `evidencias_validar` | `evidencias` | Valida joven activo, rama, prueba o actividad de Clan |
+| `clan_personales_set_updated_at` | `clan_actividades_personales` | Actualiza `updated_at` |
+| `clan_personales_validar` | `clan_actividades_personales` | Valida joven de Clan, etapa y autoría |
 
 ## 5. Matriz RLS
 
@@ -217,6 +262,8 @@ Todas son `security definer` y `stable` para evitar recursión de RLS.
 | `profiles` | CRUD total | Lee y edita datos básicos de su rama | Lee y edita sus datos básicos |
 | `etapas` | CRUD total | Lee catálogo de su rama | Lee catálogo de su rama |
 | `pruebas` | CRUD total | Lee catálogo de su rama | Lee catálogo de su rama |
+| `clan_actividades` | CRUD total | Lee catálogo | Lee catálogo |
+| `clan_actividades_personales` | Sin acceso | Lee las de su rama | CRUD de las propias |
 | `evidencias` | Sin acceso | Lee evidencias de su rama | CRUD de sus propias evidencias |
 
 Notas:

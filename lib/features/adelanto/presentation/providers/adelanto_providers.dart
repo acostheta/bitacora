@@ -45,7 +45,11 @@ final progresoRamaProvider = FutureProvider<List<ProgresoEtapa>>((ref) async {
   final pruebas = await ref.watch(pruebasRamaProvider.future);
   final evidencias = await ref.watch(evidenciasJovenProvider.future);
 
-  final completadas = evidencias.map((evidencia) => evidencia.pruebaId).toSet();
+  final completadas =
+      evidencias
+          .map((evidencia) => evidencia.pruebaId)
+          .whereType<String>()
+          .toSet();
   return construirProgreso(
     etapas: etapas,
     pruebas: pruebas,

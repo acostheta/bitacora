@@ -179,6 +179,27 @@ def main() -> None:
             "apellidos": "Tropa",
             "profile": {"rol": "joven", "rama": "tropa", "subgrupo_id": patrulla, "activo": True},
         },
+        {
+            "email": "joven.manada@bitacora.dev",
+            "password": "Bitacora123!",
+            "nombres": "Joven",
+            "apellidos": "Manada",
+            "profile": {"rol": "joven", "rama": "manada", "subgrupo_id": None, "activo": True},
+        },
+        {
+            "email": "joven.clan@bitacora.dev",
+            "password": "Bitacora123!",
+            "nombres": "Joven",
+            "apellidos": "Clan",
+            "profile": {"rol": "joven", "rama": "clan", "subgrupo_id": None, "activo": True},
+        },
+        {
+            "email": "adulto.clan@bitacora.dev",
+            "password": "Bitacora123!",
+            "nombres": "Adulto",
+            "apellidos": "Clan",
+            "profile": {"rol": "adulto", "rama": "clan", "subgrupo_id": None, "activo": True},
+        },
     ]
 
     for user in users:

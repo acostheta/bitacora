@@ -247,7 +247,14 @@ El Clan usa un **catálogo compartido** de actividades: las mismas actividades a
 | Fundador(a) | 6 | 9 | 3 |
 | Rover Ciudadano (máxima insignia) | — | 9 | 3 |
 
-> La carga de evidencias de Clan y el cálculo automático de cuotas quedan para la siguiente iteración. Por ahora el catálogo es navegable en modo consulta.
+- La etapa actual es la primera que no alcanza sus cuotas.
+- Una actividad cuenta una sola vez por etapa, aunque tenga varias fotos o videos.
+- La misma actividad puede registrarse en etapas distintas si el joven la vuelve a cumplir.
+- Las actividades personales se crean por etapa y solo cuentan cuando tienen evidencia.
+
+> Ver `docs/06_HANDOFF.md` para el estado de la implementación.
+
+> La carga de evidencias de Clan está habilitada: cada evidencia se vincula a una etapa y a una actividad compartida o a una actividad personal. El progreso se calcula por etapa y cuenta básicas, opcionales y personales requeridas.
 
 ## 10. Máxima insignia
 
@@ -272,7 +279,7 @@ El Clan usa un **catálogo compartido** de actividades: las mismas actividades a
 | Comunidad sin catálogo | CHECK en `etapas` + RLS |
 | Joven solo evidencia su propia prueba | RLS + trigger |
 | Prueba debe ser de la rama del joven | Trigger `validar_evidencia` |
-| Una evidencia por prueba | UNIQUE `(joven_id, prueba_id)` |
+| Una prueba puede tener varias evidencias | Índice no único `(joven_id, prueba_id)` |
 | Admin no ve evidencias | RLS sin política para admin |
 | Adulto no edita evidencias | RLS solo de lectura |
 | Campos sensibles de perfil protegidos | Trigger `proteger_campos_profile` |

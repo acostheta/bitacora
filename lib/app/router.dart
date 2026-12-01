@@ -6,6 +6,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/constants/enums.dart';
 import '../core/widgets/placeholder_screen.dart';
 import '../data/models/user_profile_model.dart';
+import '../features/adelanto/presentation/screens/clan_actividad_detalle_screen.dart';
+import '../features/adelanto/presentation/screens/clan_evidencia_form_screen.dart';
+import '../features/adelanto/presentation/screens/clan_personal_form_screen.dart';
 import '../features/adelanto/presentation/screens/inicio_screen.dart';
 import '../features/adelanto/presentation/screens/mi_ruta_screen.dart';
 import '../features/auth/presentation/providers/auth_providers.dart';
@@ -68,7 +71,8 @@ class RouterNotifier extends ChangeNotifier {
       return isPending ? null : '/cuenta-pendiente';
     }
 
-    if (profile.rol == RolUsuario.joven && profile.rama == RamaScout.tropa) {
+    if (profile.rol == RolUsuario.joven &&
+        profile.rama != RamaScout.comunidad) {
       if (isLogin ||
           isSplash ||
           isPending ||
@@ -119,7 +123,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               title: 'En construcción',
               message:
                   'Este módulo estará disponible en una próxima iteración. '
-                  'Por ahora Bitácora funciona para jóvenes de Tropa.',
+                  'Por ahora Bitácora cubre la ruta de jóvenes de Manada, Tropa y Clan.',
               icon: Icons.construction_outlined,
             ),
       ),
@@ -129,8 +133,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             (context, state) => const AccountNoticeScreen(
               title: 'Rama no disponible',
               message:
-                  'Por ahora Bitácora funciona solo para la rama Tropa. '
-                  'Manada, Comunidad y Clan se agregarán más adelante.',
+                  'Comunidad todavía no tiene catálogo de Adelanto Progresivo. '
+                  'Manada, Tropa y Clan ya están disponibles.',
               icon: Icons.info_outline,
             ),
       ),
@@ -172,6 +176,45 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/joven/perfil/password',
         builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: '/joven/clan/:etapaId/personal/nueva',
+        builder:
+            (context, state) => ClanPersonalFormScreen(
+              etapaId: state.pathParameters['etapaId']!,
+            ),
+      ),
+      GoRoute(
+        path: '/joven/clan/:etapaId/personal/:personalId/evidencia',
+        builder:
+            (context, state) => ClanEvidenciaFormScreen(
+              etapaId: state.pathParameters['etapaId']!,
+              personalId: state.pathParameters['personalId']!,
+            ),
+      ),
+      GoRoute(
+        path: '/joven/clan/:etapaId/personal/:personalId',
+        builder:
+            (context, state) => ClanActividadDetalleScreen(
+              etapaId: state.pathParameters['etapaId']!,
+              personalId: state.pathParameters['personalId']!,
+            ),
+      ),
+      GoRoute(
+        path: '/joven/clan/:etapaId/actividad/:actividadId/evidencia',
+        builder:
+            (context, state) => ClanEvidenciaFormScreen(
+              etapaId: state.pathParameters['etapaId']!,
+              actividadId: state.pathParameters['actividadId']!,
+            ),
+      ),
+      GoRoute(
+        path: '/joven/clan/:etapaId/actividad/:actividadId',
+        builder:
+            (context, state) => ClanActividadDetalleScreen(
+              etapaId: state.pathParameters['etapaId']!,
+              actividadId: state.pathParameters['actividadId']!,
+            ),
       ),
       GoRoute(
         path: '/joven/prueba/:pruebaId/evidencia',

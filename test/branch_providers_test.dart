@@ -1,5 +1,6 @@
 import 'package:bitacora/core/constants/enums.dart';
 import 'package:bitacora/data/models/clan_actividad_model.dart';
+import 'package:bitacora/data/models/clan_actividad_personal_model.dart';
 import 'package:bitacora/data/models/etapa_model.dart';
 import 'package:bitacora/data/models/evidencia_model.dart';
 import 'package:bitacora/data/models/prueba_model.dart';
@@ -48,6 +49,30 @@ class _FakeAdelantoRepository implements AdelantoRepository {
 
   @override
   Future<List<ClanActividadModel>> getClanActividades() async => [];
+
+  @override
+  Future<List<ClanActividadPersonalModel>> getClanPersonales(
+    String jovenId,
+  ) async => [];
+
+  @override
+  Future<ClanActividadPersonalModel> createClanPersonal({
+    required String jovenId,
+    required String etapaId,
+    required String nombre,
+    required String descripcion,
+  }) async {
+    return ClanActividadPersonalModel(
+      id: 'personal',
+      jovenId: jovenId,
+      etapaId: etapaId,
+      nombre: nombre,
+      descripcion: descripcion,
+    );
+  }
+
+  @override
+  Future<void> deleteClanPersonal(String id) async {}
 }
 
 void main() {

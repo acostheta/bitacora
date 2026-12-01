@@ -6,7 +6,9 @@ import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../auth/presentation/widgets/profile_avatar.dart';
+import '../../domain/clan_progreso.dart';
 import '../providers/adelanto_providers.dart';
+import '../providers/clan_providers.dart';
 import '../providers/rama_seleccionada_provider.dart';
 import '../widgets/rama_selector.dart';
 import '../widgets/stage_insignia.dart';
@@ -22,6 +24,7 @@ class InicioScreen extends ConsumerWidget {
     final progresoAsync = ref.watch(progresoRamaProvider);
     final clanActividadesAsync =
         esClan ? ref.watch(clanActividadesProvider) : null;
+    final clanProgresoAsync = esClan ? ref.watch(clanProgresoProvider) : null;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Inicio')),
@@ -31,6 +34,9 @@ class InicioScreen extends ConsumerWidget {
           ref.invalidate(pruebasRamaProvider);
           ref.invalidate(evidenciasJovenProvider);
           ref.invalidate(clanActividadesProvider);
+          ref.invalidate(clanProgresoProvider);
+          ref.invalidate(clanEvidenciasJovenProvider);
+          ref.invalidate(clanPersonalesJovenProvider);
         },
         child: progresoAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -93,6 +99,9 @@ class InicioScreen extends ConsumerWidget {
                             .toSet()
                             .length,
                     actividades: clanActividadesAsync?.value?.length ?? 0,
+                    progreso: etapaClanActual(
+                      clanProgresoAsync?.value ?? const [],
+                    ),
                   )
                 else ...[
                   if (actual == null)
@@ -239,11 +248,13 @@ class _ClanOverviewCard extends StatelessWidget {
     required this.etapas,
     required this.subareas,
     required this.actividades,
+    required this.progreso,
   });
 
   final int etapas;
   final int subareas;
   final int actividades;
+  final ClanProgresoEtapa? progreso;
 
   @override
   Widget build(BuildContext context) {
@@ -284,6 +295,52 @@ class _ClanOverviewCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (progreso != null) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Etapa actual',
+                          style: theme.textTheme.labelMedium,
+                        ),
+                        Text(
+                          progreso!.etapa.nombre,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (progreso!.etapa.esMaximaInsignia)
+                    Icon(
+                      Icons.military_tech_outlined,
+                      color: theme.colorScheme.primary,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Básicas ${progreso!.basicosValidos}/${progreso!.basicosRequeridos} · '
+                'Opcionales ${progreso!.opcionalesValidos}/${progreso!.opcionalesRequeridos}'
+                '${progreso!.personalesRequeridos > 0 ? ' · Personales ${progreso!.personalesValidos}/${progreso!.personalesRequeridos}' : ''}',
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: progreso!.porcentaje,
+                  minHeight: 8,
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ],
             const SizedBox(height: 14),
             Row(
               children: [

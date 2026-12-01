@@ -42,6 +42,26 @@ class EvidenciaRepository {
     }
   }
 
+  Future<List<EvidenciaModel>> getClanByJoven(String jovenId) async {
+    try {
+      final data = await _client
+          .from('evidencias')
+          .select()
+          .eq('joven_id', jovenId)
+          .not('clan_etapa_id', 'is', null)
+          .order('created_at');
+      return (data as List)
+          .map((json) => EvidenciaModel.fromJson(json as Map<String, dynamic>))
+          .toList();
+    } on PostgrestException catch (error) {
+      throw AppException(
+        'No se pudieron cargar las evidencias de Clan.',
+        code: error.code,
+        cause: error,
+      );
+    }
+  }
+
   Future<EvidenciaModel?> getById(String id) async {
     try {
       final data =
@@ -87,6 +107,74 @@ class EvidenciaRepository {
                 .insert({
                   'joven_id': jovenId,
                   'prueba_id': pruebaId,
+                  'media_path': path,
+                  'media_tipo': upload.tipo.dbValue,
+                  'descripcion': descripcion.trim(),
+                })
+                .select()
+                .single();
+
+        creadas.add(EvidenciaModel.fromJson(data));
+      }
+
+      return creadas;
+    } on StorageException catch (error) {
+      throw AppException(
+        'No se pudo subir uno de los archivos de la evidencia.',
+        code: error.statusCode,
+        cause: error,
+      );
+    } on PostgrestException catch (error) {
+      throw AppException(
+        'No se pudo guardar una de las evidencias.',
+        code: error.code,
+        cause: error,
+      );
+    }
+  }
+
+  Future<List<EvidenciaModel>> saveClanMany({
+    required String jovenId,
+    required String etapaId,
+    String? actividadId,
+    String? personalId,
+    required List<EvidenciaUpload> uploads,
+    required String descripcion,
+  }) async {
+    assert(
+      (actividadId != null) ^ (personalId != null),
+      'Debe indicarse una actividad de Clan o una personal.',
+    );
+
+    final creadas = <EvidenciaModel>[];
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    final referencia = actividadId ?? personalId!;
+
+    try {
+      for (var i = 0; i < uploads.length; i++) {
+        final upload = uploads[i];
+        final extension = _extensionOf(upload.file.name, upload.tipo);
+        final contentType = _contentTypeOf(extension);
+        final path =
+            '$jovenId/clan_${etapaId}_${referencia}_${stamp}_$i.$extension';
+        final bytes = await upload.file.readAsBytes();
+
+        await _client.storage
+            .from(bucket)
+            .uploadBinary(
+              path,
+              bytes,
+              fileOptions: FileOptions(upsert: false, contentType: contentType),
+            );
+
+        final data =
+            await _client
+                .from('evidencias')
+                .insert({
+                  'joven_id': jovenId,
+                  'clan_etapa_id': etapaId,
+                  'clan_actividad_id': actividadId,
+                  'clan_personal_id': personalId,
                   'media_path': path,
                   'media_tipo': upload.tipo.dbValue,
                   'descripcion': descripcion.trim(),

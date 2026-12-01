@@ -38,6 +38,10 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
   - 3 áreas, 17 subáreas y 204 actividades compartidas.
   - Cada etapa define básicas, opcionales y personales requeridas.
   - Catálogo de Clan navegable desde Inicio y Mi ruta.
+  - Evidencias de Clan con varias fotos o videos por actividad.
+  - Progreso por etapa con básicas, opcionales y personales.
+  - Actividades personales para Fundador y Rover Ciudadano.
+- Ruta de jóvenes habilitada para Manada, Tropa y Clan.
 - Selector de rama conectado a Inicio y Mi ruta para Tropa, Manada y Clan.
 - Vista de solo lectura para ramas que no son la del perfil.
 - Tema por unidad: Manada amarillo, Tropa verde, Comunidad azul, Clan rojo, Adultos vinotinto.
@@ -59,7 +63,6 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
 - Panel completo del adulto.
 - Panel completo del admin.
 - Feed social y posts.
-- Carga de evidencias y validación de cuotas de Clan.
 - Recuperación de contraseña.
 - Notificaciones push.
 
@@ -82,6 +85,7 @@ supabase/migrations/0006_seed_manada.sql
 supabase/migrations/0007_catalog_read_cross_rama.sql
 supabase/migrations/0008_manada_insignias.sql
 supabase/migrations/0009_seed_clan.sql
+supabase/migrations/0010_clan_evidencias.sql
 ```
 
 Aplicar cambios:
@@ -106,7 +110,10 @@ Nunca commitear `.env`.
 | Rol | Email | Contraseña |
 |---|---|---|
 | Joven Tropa | `joven.tropa@bitacora.dev` | `Bitacora123!` |
-| Adulto | `adulto@bitacora.dev` | `Bitacora123!` |
+| Joven Manada | `joven.manada@bitacora.dev` | `Bitacora123!` |
+| Joven Clan | `joven.clan@bitacora.dev` | `Bitacora123!` |
+| Adulto Tropa | `adulto@bitacora.dev` | `Bitacora123!` |
+| Adulto Clan | `adulto.clan@bitacora.dev` | `Bitacora123!` |
 | Admin | `admin@bitacora.dev` | `Bitacora123!` |
 
 Crear o actualizar:
@@ -168,6 +175,6 @@ Repo: <https://github.com/acostheta/bitacora>
 
 ## Próximo paso sugerido
 
-1. Validar el catálogo de Clan en la app.
-2. Conectar la carga de evidencias de Clan y el cálculo de cuotas por etapa.
-3. Después: panel del adulto, panel de administración o pulido/release.
+1. Validar la carga de evidencias y el progreso de Clan en el teléfono.
+2. Implementar el panel del adulto para revisar evidencias de su rama.
+3. Después: panel de administración, notificaciones o pulido/release.
