@@ -21,13 +21,13 @@ class BitacoraApp extends ConsumerWidget {
     final profile = ref.watch(currentProfileProvider).value;
     final ramaSeleccionada = ref.watch(ramaSeleccionadaProvider);
 
-    final ramaPerfil = profile?.rama;
-    final ramaTema =
-        profile?.rol == RolUsuario.joven &&
-                ramaPerfil != null &&
-                ramaPerfil != RamaScout.tropa
-            ? ramaPerfil
-            : ramaSeleccionada;
+    ref.listen(currentProfileProvider, (previous, next) {
+      final perfil = next.value;
+      final ramaPerfil = perfil?.rama;
+      if (perfil?.rol == RolUsuario.joven && ramaPerfil != null) {
+        ref.read(ramaSeleccionadaProvider.notifier).seleccionar(ramaPerfil);
+      }
+    });
 
     final theme =
         profile == null
@@ -35,7 +35,7 @@ class BitacoraApp extends ConsumerWidget {
             : (profile.rol == RolUsuario.adulto ||
                 profile.rol == RolUsuario.admin)
             ? AppTheme.forAdult()
-            : AppTheme.forRama(ramaTema);
+            : AppTheme.forRama(ramaSeleccionada);
 
     return MaterialApp.router(
       title: 'Bitácora',
