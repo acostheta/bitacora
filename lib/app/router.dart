@@ -15,8 +15,12 @@ import '../features/auth/presentation/providers/auth_providers.dart';
 import '../features/auth/presentation/screens/account_notice_screen.dart';
 import '../features/auth/presentation/screens/change_password_screen.dart';
 import '../features/auth/presentation/screens/edit_profile_screen.dart';
+import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/profile_screen.dart';
+import '../features/auth/presentation/screens/register_screen.dart';
+import '../features/auth/presentation/screens/reset_password_screen.dart';
+import '../features/auth/presentation/screens/verify_email_screen.dart';
 import '../features/evidencias/presentation/screens/evidencia_form_screen.dart';
 import '../features/evidencias/presentation/screens/evidencia_viewer_screen.dart';
 import '../features/evidencias/presentation/screens/prueba_detalle_screen.dart';
@@ -48,13 +52,23 @@ class RouterNotifier extends ChangeNotifier {
     final isPending = location == '/cuenta-pendiente';
     final isConstruction = location == '/en-construccion';
     final isRamaUnavailable = location == '/rama-no-disponible';
+    final isRegistro = location == '/registro';
+    final isRegistroVerificar = location == '/registro/verificar';
+    final isRecuperar = location == '/recuperar';
+    final isRecuperarCodigo = location == '/recuperar/codigo';
+    final isPublicAuth =
+        isLogin ||
+        isRegistro ||
+        isRegistroVerificar ||
+        isRecuperar ||
+        isRecuperarCodigo;
 
     if (authAsync.isLoading) {
       return isSplash ? null : '/splash';
     }
 
     if (session == null) {
-      return isLogin ? null : '/login';
+      return isPublicAuth ? null : '/login';
     }
 
     if (profileAsync.isLoading) {
@@ -105,6 +119,28 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/registro',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/registro/verificar',
+        builder:
+            (context, state) => VerifyEmailScreen(
+              email: state.uri.queryParameters['email'] ?? '',
+            ),
+      ),
+      GoRoute(
+        path: '/recuperar',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/recuperar/codigo',
+        builder:
+            (context, state) => ResetPasswordScreen(
+              email: state.uri.queryParameters['email'] ?? '',
+            ),
+      ),
       GoRoute(
         path: '/cuenta-pendiente',
         builder:

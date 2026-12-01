@@ -46,6 +46,70 @@ class AuthController extends AsyncNotifier<void> {
     });
   }
 
+  Future<AuthResponse?> signUp({
+    required String email,
+    required String password,
+    required String nombres,
+    required String apellidos,
+  }) async {
+    state = const AsyncLoading();
+    AuthResponse? response;
+    state = await AsyncValue.guard(() async {
+      response = await ref
+          .read(authRepositoryProvider)
+          .signUp(
+            email: email,
+            password: password,
+            nombres: nombres,
+            apellidos: apellidos,
+          );
+    });
+    return state.hasError ? null : response;
+  }
+
+  Future<bool> resendSignupCode({required String email}) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => ref.read(authRepositoryProvider).resendSignupCode(email: email),
+    );
+    return !state.hasError;
+  }
+
+  Future<bool> verifySignupCode({
+    required String email,
+    required String token,
+  }) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => ref
+          .read(authRepositoryProvider)
+          .verifySignupCode(email: email, token: token),
+    );
+    return !state.hasError;
+  }
+
+  Future<bool> requestPasswordReset({required String email}) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => ref.read(authRepositoryProvider).requestPasswordReset(email: email),
+    );
+    return !state.hasError;
+  }
+
+  Future<bool> resetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => ref
+          .read(authRepositoryProvider)
+          .resetPassword(email: email, token: token, newPassword: newPassword),
+    );
+    return !state.hasError;
+  }
+
   Future<void> signOut() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {

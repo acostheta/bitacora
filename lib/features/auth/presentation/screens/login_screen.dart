@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../providers/auth_providers.dart';
@@ -129,7 +130,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         const SizedBox(height: 16),
                         _ErrorBanner(message: error),
                       ],
-                      const SizedBox(height: 24),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed:
+                              authState.isLoading
+                                  ? null
+                                  : () => context.push('/recuperar'),
+                          child: const Text('¿Olvidaste tu contraseña?'),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       FilledButton(
                         onPressed: authState.isLoading ? null : _submit,
                         child:
@@ -144,9 +155,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 )
                                 : const Text('Ingresar'),
                       ),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed:
+                            authState.isLoading
+                                ? null
+                                : () => context.push('/registro'),
+                        child: const Text('Crear cuenta'),
+                      ),
                       const SizedBox(height: 16),
                       Text(
-                        'El acceso es solo para cuentas creadas por el equipo de Bitácora.',
+                        'Si tu cuenta es nueva, un dirigente debe activarla y asignarte una rama.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodySmall,
                       ),
