@@ -151,6 +151,7 @@ Comunidad no puede tener etapas: lo impide el CHECK `etapas_solo_catalogo_check`
 | `tipo` | tipo_prueba | `basico` u `opcional` |
 | `orden` | integer | orden global dentro de la etapa |
 | `grupo_orden` | integer | orden del grupo |
+| `grupo_minimo` | integer | opcionales requeridas del grupo; `0` = solo básicas |
 | `created_at` / `updated_at` | timestamptz | auditoría |
 
 Restricciones:

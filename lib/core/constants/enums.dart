@@ -99,7 +99,7 @@ enum TipoPrueba {
 
   String get dbValue => name;
 
-  String get label => this == TipoPrueba.basico ? 'Básico' : 'Opcional';
+  String get label => this == TipoPrueba.basico ? 'Básica' : 'Opcional';
 }
 
 enum TipoMedia {

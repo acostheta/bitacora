@@ -116,8 +116,8 @@ class InicioScreen extends ConsumerWidget {
                                   const SizedBox(height: 4),
                                   Text(
                                     actual.etapa.esMaximaInsignia
-                                        ? 'Requisitos ${actual.requeridosCompletados}/${actual.totalRequeridos}'
-                                        : 'Básicos ${actual.basicosCompletados}/${actual.totalBasicos}',
+                                        ? 'Pruebas ${actual.requeridosCompletados}/${actual.totalRequeridos}'
+                                        : 'Básicas ${actual.basicosCompletados}/${actual.totalBasicos}',
                                     style:
                                         Theme.of(context).textTheme.bodyMedium,
                                   ),
@@ -154,7 +154,7 @@ class InicioScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: _StatCard(
-                        label: 'Requisitos',
+                        label: 'Pruebas',
                         value: '$requeridosCompletados/$totalRequeridos',
                         icon: Icons.checklist_outlined,
                       ),

@@ -47,7 +47,7 @@ void main() {
 
     expect(basica.esBasico, isTrue);
     expect(opcional.esOpcional, isTrue);
-    expect(basica.tipo.label, 'Básico');
+    expect(basica.tipo.label, 'Básica');
     expect(basica.grupoMinimo, 2);
   });
 }

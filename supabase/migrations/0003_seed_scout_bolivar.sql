@@ -191,7 +191,9 @@ cross join (values
     'opcional', 21, 4, 2
   )
 ) as v(grupo, nombre, descripcion, tipo, orden, grupo_orden, grupo_minimo)
-on conflict (etapa_id, grupo, nombre) do update set
+on conflict (etapa_id, orden) do update set
+  grupo = excluded.grupo,
+  nombre = excluded.nombre,
   descripcion = excluded.descripcion,
   tipo = excluded.tipo,
   orden = excluded.orden,

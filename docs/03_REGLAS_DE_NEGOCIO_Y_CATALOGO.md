@@ -120,19 +120,22 @@ Reglas:
 Cada grupo muestra:
 
 ```text
-Básicos n/t        Opcionales n/t
+Total n/t        Básicas n/t        Opcionales n/requeridas
 ```
 
-- `n` = requisitos cumplidos del tipo.
-- `t` = total de requisitos del tipo en el grupo.
-- El check verde aparece cuando **todos los básicos** están cumplidos.
-- Los opcionales se muestran como información y no bloquean el check.
+- Cada prueba indica si es **Básica** u **Opcional**.
+- `grupo_minimo` define cuántas opcionales se requieren en el grupo.
+- `0` significa que el grupo solo exige las básicas.
+- En Scout de Bolívar, los grupos electivos exigen **2 opcionales**.
+- El total del grupo es `básicas + opcionales requeridas`.
+- El check verde aparece cuando están completas las básicas y las opcionales requeridas.
+- Las opcionales adicionales se muestran como disponibles, pero no aumentan el total requerido.
 
 ### Por etapa
 
-- Progreso general = básicos cumplidos / básicos totales.
-- Los opcionales se muestran aparte.
-- La etapa se considera completa cuando todos sus básicos están cumplidos.
+- Progreso general = pruebas requeridas cumplidas / pruebas requeridas totales.
+- La etapa se considera completa cuando todos sus grupos están completos.
+- Las pruebas opcionales que exceden el mínimo no inflan el progreso.
 
 ## 8. Catálogo de Tropa
 
@@ -149,7 +152,7 @@ El catálogo completo, texto por texto, está en [Adelanto Básico — Tropa](ad
 
 ### Aventurero
 
-Un solo grupo: **Requisitos de la etapa**.
+Un solo grupo: **Pruebas de la etapa**.
 
 9 requisitos básicos:
 

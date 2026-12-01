@@ -119,9 +119,10 @@
 - [x] `PageView` con 3 slides.
 - [x] Insignia y nombre de etapa.
 - [x] Progreso general.
-- [x] Grupos con `Básicos n/t` y `Opcionales n/t`.
-- [x] Check verde cuando los básicos están completos.
-- [x] Requisitos en gris o verde.
+- [x] Grupos con `Total n/t`, `Básicas n/t` y `Opcionales requeridas n/t`.
+- [x] Check verde cuando las básicas y las opcionales requeridas están completas.
+- [x] Pruebas en gris o verde.
+- [x] Cada prueba indica si es básica u opcional.
 - [x] Swipe estándar y flechas.
 - [x] Indicadores de página.
 
@@ -138,6 +139,8 @@
 - [x] Galería de evidencias.
 - [x] Eliminación individual de evidencia.
 - [x] Visor de media.
+- [x] Swipe vertical en el detalle para ir a la prueba anterior/siguiente.
+- [x] Terminología de “prueba” en la interfaz.
 - [x] Test unitario de cálculo de progreso.
 - [ ] Tests automatizados de subida con Storage.
 

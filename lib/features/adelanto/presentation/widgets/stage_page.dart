@@ -96,7 +96,7 @@ class StagePage extends StatelessWidget {
                     children: [
                       if (esMaxima) ...[
                         Text(
-                          'Requisitos ${progreso.requeridosCompletados}/${progreso.totalRequeridos}',
+                          'Pruebas ${progreso.requeridosCompletados}/${progreso.totalRequeridos}',
                           style: theme.textTheme.labelLarge,
                         ),
                         Text(
@@ -105,7 +105,7 @@ class StagePage extends StatelessWidget {
                         ),
                       ] else ...[
                         Text(
-                          'Básicos ${progreso.basicosCompletados}/${progreso.totalBasicos}',
+                          'Básicas ${progreso.basicosCompletados}/${progreso.totalBasicos}',
                           style: theme.textTheme.labelLarge,
                         ),
                         Text(
@@ -134,7 +134,7 @@ class StagePage extends StatelessWidget {
             (grupo) => GroupCard(
               grupo: grupo,
               onRequirementTap: (pruebaId) {
-                context.push('/joven/requisito/$pruebaId');
+                context.push('/joven/prueba/$pruebaId');
               },
             ),
           ),
@@ -166,7 +166,7 @@ class _ExternalRequirementsCard extends StatelessWidget {
                 const Icon(Icons.verified_outlined, color: AppColors.verde),
                 const SizedBox(width: 8),
                 Text(
-                  'Requisitos externos',
+                  'Pruebas externas',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -175,7 +175,7 @@ class _ExternalRequirementsCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Además de estos requisitos, la máxima insignia exige:',
+              'Además de estas pruebas, la máxima insignia exige:',
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 8),
@@ -184,7 +184,7 @@ class _ExternalRequirementsCard extends StatelessWidget {
             const _ExternalItem('Actividades preprogramadas y cursos REME'),
             const SizedBox(height: 8),
             Text(
-              'Estos requisitos se verifican fuera de Bitácora en esta versión.',
+              'Estas pruebas se verifican fuera de Bitácora en esta versión.',
               style: theme.textTheme.bodySmall,
             ),
           ],

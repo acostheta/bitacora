@@ -174,14 +174,14 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Evidencias del requisito')),
+      appBar: AppBar(title: const Text('Evidencias de la prueba')),
       body: pruebaAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error:
             (error, _) => Center(child: Text(AppException.from(error).message)),
         data: (prueba) {
           if (prueba == null || profile == null) {
-            return const Center(child: Text('No se encontró el requisito.'));
+            return const Center(child: Text('No se encontró la prueba.'));
           }
 
           final error =

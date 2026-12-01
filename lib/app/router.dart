@@ -174,14 +174,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ChangePasswordScreen(),
       ),
       GoRoute(
-        path: '/joven/requisito/:pruebaId/evidencia',
+        path: '/joven/prueba/:pruebaId/evidencia',
         builder:
             (context, state) => EvidenciaFormScreen(
               pruebaId: state.pathParameters['pruebaId']!,
             ),
       ),
       GoRoute(
-        path: '/joven/requisito/:pruebaId',
+        path: '/joven/prueba/:pruebaId',
         builder:
             (context, state) => PruebaDetalleScreen(
               pruebaId: state.pathParameters['pruebaId']!,

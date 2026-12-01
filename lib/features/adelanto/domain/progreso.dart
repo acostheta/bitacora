@@ -35,15 +35,20 @@ class ProgresoGrupo {
           )
           .length;
 
-  int get totalRequeridos => esElectivo ? minimo : totalBasicos;
+  int get totalRequeridos => totalBasicos + (esElectivo ? minimo : 0);
 
-  int get completadosRequeridos =>
-      esElectivo
-          ? pruebas.where((prueba) => completadas.contains(prueba.id)).length
-          : basicosCompletados;
+  int get completadosRequeridos {
+    if (!esElectivo) return basicosCompletados;
+    final opcionalesValidos =
+        opcionalesCompletados > minimo ? minimo : opcionalesCompletados;
+    return basicosCompletados + opcionalesValidos;
+  }
 
-  bool get completo =>
-      totalRequeridos > 0 && completadosRequeridos >= totalRequeridos;
+  bool get completo {
+    if (totalBasicos == 0 && minimo == 0) return false;
+    return basicosCompletados == totalBasicos &&
+        opcionalesCompletados >= minimo;
+  }
 }
 
 class ProgresoEtapa {

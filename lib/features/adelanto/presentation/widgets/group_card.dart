@@ -46,37 +46,38 @@ class GroupCard extends StatelessWidget {
             Wrap(
               spacing: 12,
               runSpacing: 4,
-              children:
-                  grupo.esElectivo
-                      ? [
-                        _Counter(
-                          label: 'Elegidos',
-                          completados: grupo.completadosRequeridos,
-                          total: grupo.totalRequeridos,
-                          color:
-                              grupo.completo ? AppColors.verde : AppColors.gris,
-                        ),
-                        _Counter(
-                          label: 'Opcionales',
-                          completados: grupo.opcionalesCompletados,
-                          total: grupo.totalOpcionales,
-                          color: AppColors.gris,
-                        ),
-                      ]
-                      : [
-                        _Counter(
-                          label: 'Básicos',
-                          completados: grupo.basicosCompletados,
-                          total: grupo.totalBasicos,
-                          color: AppColors.verde,
-                        ),
-                        _Counter(
-                          label: 'Opcionales',
-                          completados: grupo.opcionalesCompletados,
-                          total: grupo.totalOpcionales,
-                          color: AppColors.gris,
-                        ),
-                      ],
+              children: [
+                _Counter(
+                  label: 'Total',
+                  completados: grupo.completadosRequeridos,
+                  total: grupo.totalRequeridos,
+                  color: grupo.completo ? AppColors.verde : AppColors.gris,
+                ),
+                if (grupo.totalBasicos > 0)
+                  _Counter(
+                    label: 'Básicas',
+                    completados: grupo.basicosCompletados,
+                    total: grupo.totalBasicos,
+                    color: AppColors.verde,
+                  ),
+                if (grupo.totalOpcionales > 0)
+                  _Counter(
+                    label: grupo.esElectivo ? 'Opcionales req.' : 'Opcionales',
+                    completados:
+                        grupo.esElectivo
+                            ? (grupo.opcionalesCompletados > grupo.minimo
+                                ? grupo.minimo
+                                : grupo.opcionalesCompletados)
+                            : grupo.opcionalesCompletados,
+                    total:
+                        grupo.esElectivo ? grupo.minimo : grupo.totalOpcionales,
+                    color:
+                        grupo.esElectivo &&
+                                grupo.opcionalesCompletados >= grupo.minimo
+                            ? AppColors.verde
+                            : AppColors.gris,
+                  ),
+              ],
             ),
             const Divider(height: 18),
             ...grupo.pruebas.map(

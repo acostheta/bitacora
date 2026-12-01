@@ -13,26 +13,96 @@ import '../../../adelanto/presentation/providers/adelanto_providers.dart';
 import '../providers/evidencia_providers.dart';
 import '../widgets/media_widgets.dart';
 
-class PruebaDetalleScreen extends ConsumerWidget {
+class PruebaDetalleScreen extends ConsumerStatefulWidget {
   const PruebaDetalleScreen({super.key, required this.pruebaId});
 
   final String pruebaId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pruebaAsync = ref.watch(pruebaByIdProvider(pruebaId));
+  ConsumerState<PruebaDetalleScreen> createState() =>
+      _PruebaDetalleScreenState();
+}
+
+class _PruebaDetalleScreenState extends ConsumerState<PruebaDetalleScreen> {
+  bool _navigating = false;
+
+  List<PruebaModel> _hermanas(PruebaModel prueba) {
+    final todas = ref.read(pruebasTropaProvider).value ?? [];
+    return todas.where((item) => item.etapaId == prueba.etapaId).toList()
+      ..sort((a, b) => a.orden.compareTo(b.orden));
+  }
+
+  bool _canGo(PruebaModel prueba, int delta) {
+    final hermanas = _hermanas(prueba);
+    final index = hermanas.indexWhere((item) => item.id == prueba.id);
+    if (index < 0) return false;
+    final target = index + delta;
+    return target >= 0 && target < hermanas.length;
+  }
+
+  void _go(PruebaModel prueba, int delta) {
+    if (_navigating) return;
+
+    final hermanas = _hermanas(prueba);
+    final index = hermanas.indexWhere((item) => item.id == prueba.id);
+    if (index < 0) return;
+
+    final target = index + delta;
+    if (target < 0 || target >= hermanas.length) {
+      _navigating = true;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            delta > 0
+                ? 'No hay más pruebas en esta etapa.'
+                : 'No hay pruebas anteriores en esta etapa.',
+          ),
+        ),
+      );
+      Future<void>.delayed(const Duration(milliseconds: 900), () {
+        if (mounted) _navigating = false;
+      });
+      return;
+    }
+
+    _navigating = true;
+    context.replace('/joven/prueba/${hermanas[target].id}');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pruebaAsync = ref.watch(pruebaByIdProvider(widget.pruebaId));
     final etapas = ref.watch(etapasTropaProvider).value ?? [];
     final profile = ref.watch(currentProfileProvider).value;
+    final pruebaActual = pruebaAsync.value;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Requisito')),
+      appBar: AppBar(
+        title: const Text('Prueba'),
+        actions: [
+          if (pruebaActual != null)
+            IconButton(
+              tooltip: 'Prueba anterior',
+              onPressed:
+                  _canGo(pruebaActual, -1) ? () => _go(pruebaActual, -1) : null,
+              icon: const Icon(Icons.keyboard_arrow_up),
+            ),
+          if (pruebaActual != null)
+            IconButton(
+              tooltip: 'Prueba siguiente',
+              onPressed:
+                  _canGo(pruebaActual, 1) ? () => _go(pruebaActual, 1) : null,
+              icon: const Icon(Icons.keyboard_arrow_down),
+            ),
+        ],
+      ),
       body: pruebaAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error:
             (error, _) => Center(child: Text(AppException.from(error).message)),
         data: (prueba) {
           if (prueba == null) {
-            return const Center(child: Text('Requisito no encontrado.'));
+            return const Center(child: Text('Prueba no encontrada.'));
           }
 
           EtapaModel? etapa;
@@ -53,51 +123,78 @@ class PruebaDetalleScreen extends ConsumerWidget {
                     )),
                   );
 
-          return ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  if (etapa != null) Chip(label: Text(etapa.nombre)),
-                  Chip(label: Text(prueba.tipo.label)),
-                ],
+          return NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification is OverscrollNotification) {
+                if (notification.overscroll > 8) {
+                  _go(prueba, 1);
+                } else if (notification.overscroll < -8) {
+                  _go(prueba, -1);
+                }
+              }
+              return false;
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: ClampingScrollPhysics(),
               ),
-              const SizedBox(height: 6),
-              Text(
-                prueba.grupo,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.verde,
-                  fontWeight: FontWeight.w700,
+              padding: const EdgeInsets.all(20),
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (etapa != null) Chip(label: Text(etapa.nombre)),
+                    Chip(label: Text(prueba.tipo.label)),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                prueba.nombre,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                prueba.descripcion,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              const SizedBox(height: 24),
-              if (evidenciasAsync == null)
-                const Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('No se encontró el perfil del joven.'),
+                const SizedBox(height: 6),
+                Text(
+                  prueba.grupo,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: AppColors.verde,
+                    fontWeight: FontWeight.w700,
                   ),
-                )
-              else
-                _EvidenceSection(
-                  prueba: prueba,
-                  evidenciasAsync: evidenciasAsync,
                 ),
-            ],
+                const SizedBox(height: 6),
+                Text(
+                  prueba.nombre,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  prueba.descripcion,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+                const SizedBox(height: 24),
+                if (evidenciasAsync == null)
+                  const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text('No se encontró el perfil del joven.'),
+                    ),
+                  )
+                else
+                  _EvidenceSection(
+                    prueba: prueba,
+                    evidenciasAsync: evidenciasAsync,
+                  ),
+                if (_hermanas(prueba).length > 1) ...[
+                  const SizedBox(height: 8),
+                  const Card(
+                    child: ListTile(
+                      leading: Icon(Icons.swipe_vertical),
+                      title: Text('Desliza para cambiar de prueba'),
+                      subtitle: Text(
+                        'Hacia arriba: siguiente. Hacia abajo: anterior.',
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           );
         },
       ),
@@ -142,7 +239,7 @@ class _EvidenceSection extends ConsumerWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Aún no has subido evidencia para este requisito.',
+                    'Aún no has subido evidencia para esta prueba.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
@@ -273,7 +370,7 @@ class _EvidenceSection extends ConsumerWidget {
         descripcion == null
             ? ''
             : '?descripcion=${Uri.encodeComponent(descripcion)}';
-    context.push('/joven/requisito/${prueba.id}/evidencia$query');
+    context.push('/joven/prueba/${prueba.id}/evidencia$query');
   }
 
   Future<void> _delete(

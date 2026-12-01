@@ -33,7 +33,7 @@ El joven que ingresa debe adaptarse a la Patrulla, familiarizarse con el lenguaj
 
 > **Todos los requisitos de esta etapa son obligatorios.** La fuente no los agrupa en pruebas; se listan completos a continuación.
 
-### Requisitos de la etapa
+### Pruebas de la etapa
 
 - Verbalizar la Ley Scout, los Principios, las Virtudes, la Promesa, el Lema y la Oración Scout. En grupo de personas, indicar qué entiende por cada uno de estos valores.
 - Describir cada una de las partes del uniforme Scout y la razón de ser de su inclusión. Verbalizar lo que se espera de él al ser portador del uniforme.

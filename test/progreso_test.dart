@@ -132,4 +132,68 @@ void main() {
     expect(conDos.completa, isTrue);
     expect(conDos.porcentaje, 1);
   });
+
+  test('El total cuenta básicas y solo los opcionales requeridos', () {
+    final etapa = EtapaModel(
+      id: 'e3',
+      rama: RamaScout.tropa,
+      codigo: 'tropa_prueba',
+      nombre: 'Prueba',
+      orden: 1,
+      esMaximaInsignia: false,
+    );
+
+    final pruebas = [
+      PruebaModel(
+        id: 'b1',
+        etapaId: 'e3',
+        grupo: 'Grupo mixto',
+        nombre: 'Básica 1',
+        descripcion: '...',
+        tipo: TipoPrueba.basico,
+        orden: 1,
+        grupoOrden: 1,
+        grupoMinimo: 2,
+      ),
+      PruebaModel(
+        id: 'b2',
+        etapaId: 'e3',
+        grupo: 'Grupo mixto',
+        nombre: 'Básica 2',
+        descripcion: '...',
+        tipo: TipoPrueba.basico,
+        orden: 2,
+        grupoOrden: 1,
+        grupoMinimo: 2,
+      ),
+      ...List.generate(
+        3,
+        (index) => PruebaModel(
+          id: 'o$index',
+          etapaId: 'e3',
+          grupo: 'Grupo mixto',
+          nombre: 'Opcional $index',
+          descripcion: '...',
+          tipo: TipoPrueba.opcional,
+          orden: index + 3,
+          grupoOrden: 1,
+          grupoMinimo: 2,
+        ),
+      ),
+    ];
+
+    final progreso =
+        construirProgreso(
+          etapas: [etapa],
+          pruebas: pruebas,
+          completadas: {'b1', 'b2', 'o0', 'o1', 'o2'},
+        ).single;
+
+    final grupo = progreso.grupos.single;
+    expect(grupo.totalBasicos, 2);
+    expect(grupo.totalOpcionales, 3);
+    expect(grupo.totalRequeridos, 4);
+    expect(grupo.completadosRequeridos, 4);
+    expect(grupo.completo, isTrue);
+  });
 }
