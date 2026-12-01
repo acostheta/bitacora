@@ -42,7 +42,8 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
   - Progreso por etapa con básicas, opcionales y personales.
   - Actividades personales para Fundador y Rover Ciudadano.
 - Ruta de jóvenes habilitada para Manada, Tropa y Clan.
-- La rama se toma del perfil del joven; no hay selector para cambiar de rama.
+- Selector de rama conectado a Inicio y Mi ruta para Tropa, Manada y Clan.
+- Vista de solo lectura para ramas que no son la del perfil.
 - Tema por unidad: Manada amarillo, Tropa verde, Comunidad azul, Clan rojo, Adultos vinotinto.
 - Insignias de Manada extraídas del PDF y cargadas en `assets/insignias/manada/`.
 - Evidencias con varias fotos y videos por prueba.
