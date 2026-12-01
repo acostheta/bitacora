@@ -78,6 +78,16 @@ El catálogo de Adelanto solo existe para `manada`, `tropa` y `clan`. **Comunida
 /rama-no-disponible
 ```
 
+## Selector de rama en el dashboard
+
+El Inicio tiene tres tarjetas en una fila:
+
+- Manada
+- Tropa
+- Clan
+
+Al tocarlas cambia la **rama seleccionada en la vista previa**. Por ahora **Mi ruta sigue mostrando Tropa**; la conexión con el catálogo por rama queda para el próximo paso.
+
 ## Mi ruta (Tropa)
 
 Cuatro slides:

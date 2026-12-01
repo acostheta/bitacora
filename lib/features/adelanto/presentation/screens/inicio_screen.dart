@@ -7,6 +7,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../auth/presentation/widgets/profile_avatar.dart';
 import '../providers/adelanto_providers.dart';
+import '../widgets/rama_selector.dart';
 import '../widgets/stage_insignia.dart';
 
 class InicioScreen extends ConsumerWidget {
@@ -76,6 +77,8 @@ class InicioScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 20),
+                const RamaSelector(),
+                const SizedBox(height: 16),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),

@@ -142,6 +142,8 @@
 - [x] Swipe vertical en el detalle para ir a la prueba anterior/siguiente.
 - [x] Terminología de “prueba” en la interfaz.
 - [x] Test unitario de cálculo de progreso.
+- [x] Selector de rama Manada/Tropa/Clan en el dashboard (solo vista previa).
+- [ ] Conectar el selector con el catálogo de Mi ruta.
 - [ ] Tests automatizados de subida con Storage.
 
 ### Criterio de aceptación
