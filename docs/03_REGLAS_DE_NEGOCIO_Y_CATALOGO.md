@@ -262,10 +262,12 @@ El Clan usa un **catálogo compartido** de actividades: las mismas actividades a
 
 ## 11. Autenticación y acceso
 
-- Solo email y contraseña.
-- Registro público deshabilitado.
-- Recuperación de contraseña fuera del MVP.
+- Email y contraseña.
+- Registro público habilitado con confirmación por código de 6 dígitos.
+- Recuperación de contraseña por código de 6 dígitos.
 - Cambio de contraseña desde el perfil.
+- Los códigos usan un SMTP propio; el correo por defecto de Supabase Free no permite editar plantillas.
+- Los usuarios nuevos quedan inactivos y sin rama hasta que un admin los active y asigne.
 - Usuarios demo creados por script.
 - Adulto y admin ven “en construcción” en esta iteración.
 

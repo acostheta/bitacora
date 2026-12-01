@@ -72,7 +72,7 @@ def main() -> None:
     base = env.get("SUPABASE_URL", "").rstrip("/")
     token = env.get("SUPABASE_ACCESS_TOKEN", "")
     smtp_host = env.get("SMTP_HOST", "").strip()
-    smtp_port = env.get("SMTP_PORT", "").strip()
+    smtp_port = env.get("SMTP_PORT", "").strip() or "587"
     smtp_user = env.get("SMTP_USER", "").strip()
     smtp_pass = env.get("SMTP_PASS", "").strip()
     sender_email = env.get("SMTP_SENDER_EMAIL", "").strip()
@@ -126,6 +126,7 @@ def main() -> None:
         "smtp_admin_email": sender_email,
         "smtp_sender_name": sender_name,
         "smtp_max_frequency": 30,
+        "rate_limit_email_sent": 30,
     }
 
     request = urllib.request.Request(

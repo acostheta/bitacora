@@ -53,6 +53,9 @@ app.*.map.json
 supabase/.temp/
 supabase/.branches/
 
+# APK para compartir
+/dist/
+
 # Source PDFs
 /binarios/
 
