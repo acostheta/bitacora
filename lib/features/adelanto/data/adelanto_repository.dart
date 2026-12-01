@@ -134,6 +134,11 @@ class AdelantoRepository {
       );
     } on PostgrestException catch (error) {
       throw AppException(message, code: error.code, cause: error);
+    } on Exception catch (error) {
+      throw AppException(
+        'No pudimos conectar con el servidor. Revisa tu internet e intenta de nuevo.',
+        cause: error,
+      );
     }
   }
 }

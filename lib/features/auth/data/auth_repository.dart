@@ -112,12 +112,19 @@ class AuthRepository {
   Future<T> _run<T>(Future<T> Function() action) async {
     try {
       return await action().timeout(_timeout);
+    } on AppException {
+      rethrow;
     } on TimeoutException {
       throw const AppException(
         'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.',
       );
     } on AuthException catch (error) {
       throw AppException(_messageFor(error), code: error.code, cause: error);
+    } on Exception catch (error) {
+      throw AppException(
+        'No pudimos conectar con el servidor. Revisa tu internet e intenta de nuevo.',
+        cause: error,
+      );
     }
   }
 

@@ -47,6 +47,11 @@ class EvidenciaRepository {
         code: error.code,
         cause: error,
       );
+    } on Exception catch (error) {
+      throw AppException(
+        'No pudimos conectar con el servidor. Revisa tu internet e intenta de nuevo.',
+        cause: error,
+      );
     }
   }
 
@@ -72,6 +77,11 @@ class EvidenciaRepository {
         code: error.code,
         cause: error,
       );
+    } on Exception catch (error) {
+      throw AppException(
+        'No pudimos conectar con el servidor. Revisa tu internet e intenta de nuevo.',
+        cause: error,
+      );
     }
   }
 
@@ -92,6 +102,11 @@ class EvidenciaRepository {
       throw AppException(
         'No se pudo cargar la evidencia.',
         code: error.code,
+        cause: error,
+      );
+    } on Exception catch (error) {
+      throw AppException(
+        'No pudimos conectar con el servidor. Revisa tu internet e intenta de nuevo.',
         cause: error,
       );
     }
