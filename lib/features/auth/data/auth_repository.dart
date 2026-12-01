@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/constants/enums.dart';
 import '../../../core/errors/app_exception.dart';
 
 class AuthRepository {
@@ -27,12 +28,17 @@ class AuthRepository {
     required String password,
     required String nombres,
     required String apellidos,
+    required RamaScout rama,
   }) async {
     try {
       return await _client.auth.signUp(
         email: email.trim(),
         password: password,
-        data: {'nombres': nombres.trim(), 'apellidos': apellidos.trim()},
+        data: {
+          'nombres': nombres.trim(),
+          'apellidos': apellidos.trim(),
+          'rama': rama.dbValue,
+        },
       );
     } on AuthException catch (error) {
       throw AppException(_messageFor(error), code: error.code, cause: error);

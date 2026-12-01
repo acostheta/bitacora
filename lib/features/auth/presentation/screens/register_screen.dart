@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../providers/auth_providers.dart';
 import '../widgets/auth_error_banner.dart';
@@ -22,6 +23,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _confirmController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  RamaScout? _rama;
+  bool _ramaError = false;
 
   @override
   void dispose() {
@@ -35,6 +38,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (_rama == null) {
+      setState(() => _ramaError = true);
+      return;
+    }
 
     final response = await ref
         .read(authControllerProvider.notifier)
@@ -43,10 +50,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           password: _passwordController.text,
           nombres: _nombresController.text,
           apellidos: _apellidosController.text,
+          rama: _rama!,
         );
 
     if (!mounted) return;
     if (response == null) return;
+
+    final identities = response.user?.identities;
+    if (identities != null && identities.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Ese correo ya tiene una cuenta. Iniciá sesión o recuperá tu contraseña.',
+          ),
+        ),
+      );
+      context.go('/login');
+      return;
+    }
 
     final email = Uri.encodeQueryComponent(_emailController.text.trim());
     if (response.session == null) {
@@ -91,7 +112,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Registrate con tu correo. Después un dirigente activará tu cuenta y te asignará una rama.',
+                      'Registrate con tu correo, elegí tu rama y confirmá el código. '
+                      'Tu cuenta se activa automáticamente.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
                     ),
@@ -129,6 +151,51 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         return null;
                       },
                     ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Elegí tu rama',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children:
+                          RamaScout.values
+                              .where((rama) => rama.tieneCatalogo)
+                              .map((rama) {
+                                final seleccionada = _rama == rama;
+                                return ChoiceChip(
+                                  avatar: Text(switch (rama) {
+                                    RamaScout.manada => '🐺',
+                                    RamaScout.tropa => '⚜️',
+                                    RamaScout.clan => '🚣',
+                                    RamaScout.comunidad => '',
+                                  }),
+                                  label: Text(rama.label),
+                                  selected: seleccionada,
+                                  onSelected: (_) {
+                                    setState(() {
+                                      _rama = rama;
+                                      _ramaError = false;
+                                    });
+                                  },
+                                );
+                              })
+                              .toList(),
+                    ),
+                    if (_ramaError) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'Elegí tu rama para continuar.',
+                        style: TextStyle(
+                          color: theme.colorScheme.error,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _emailController,

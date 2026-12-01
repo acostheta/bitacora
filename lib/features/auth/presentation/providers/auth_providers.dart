@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/constants/enums.dart';
 import '../../../../core/supabase/supabase_providers.dart';
 import '../../../../data/models/user_profile_model.dart';
 import '../../data/auth_repository.dart';
@@ -51,6 +52,7 @@ class AuthController extends AsyncNotifier<void> {
     required String password,
     required String nombres,
     required String apellidos,
+    required RamaScout rama,
   }) async {
     state = const AsyncLoading();
     AuthResponse? response;
@@ -62,6 +64,7 @@ class AuthController extends AsyncNotifier<void> {
             password: password,
             nombres: nombres,
             apellidos: apellidos,
+            rama: rama,
           );
     });
     return state.hasError ? null : response;

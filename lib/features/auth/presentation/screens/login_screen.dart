@@ -165,7 +165,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Si tu cuenta es nueva, un dirigente debe activarla y asignarte una rama.',
+                        'Creá tu cuenta, elegí tu rama y confirmá el código. Acceso inmediato.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodySmall,
                       ),
