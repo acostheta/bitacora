@@ -5,196 +5,66 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/errors/app_exception.dart';
-import '../../../../data/models/etapa_model.dart';
 import '../../../../data/models/evidencia_model.dart';
 import '../../../../data/models/prueba_model.dart';
+import '../../../../data/models/user_profile_model.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../adelanto/presentation/providers/adelanto_providers.dart';
 import '../providers/evidencia_providers.dart';
 import '../widgets/media_widgets.dart';
 
-class PruebaDetalleScreen extends ConsumerStatefulWidget {
+class PruebaDetalleScreen extends ConsumerWidget {
   const PruebaDetalleScreen({super.key, required this.pruebaId});
 
   final String pruebaId;
 
   @override
-  ConsumerState<PruebaDetalleScreen> createState() =>
-      _PruebaDetalleScreenState();
-}
-
-class _PruebaDetalleScreenState extends ConsumerState<PruebaDetalleScreen> {
-  bool _navigating = false;
-
-  List<PruebaModel> _hermanas(PruebaModel prueba) {
-    final todas = ref.read(pruebasTropaProvider).value ?? [];
-    return todas.where((item) => item.etapaId == prueba.etapaId).toList()
-      ..sort((a, b) => a.orden.compareTo(b.orden));
-  }
-
-  bool _canGo(PruebaModel prueba, int delta) {
-    final hermanas = _hermanas(prueba);
-    final index = hermanas.indexWhere((item) => item.id == prueba.id);
-    if (index < 0) return false;
-    final target = index + delta;
-    return target >= 0 && target < hermanas.length;
-  }
-
-  void _go(PruebaModel prueba, int delta) {
-    if (_navigating) return;
-
-    final hermanas = _hermanas(prueba);
-    final index = hermanas.indexWhere((item) => item.id == prueba.id);
-    if (index < 0) return;
-
-    final target = index + delta;
-    if (target < 0 || target >= hermanas.length) {
-      _navigating = true;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            delta > 0
-                ? 'No hay más pruebas en esta etapa.'
-                : 'No hay pruebas anteriores en esta etapa.',
-          ),
-        ),
-      );
-      Future<void>.delayed(const Duration(milliseconds: 900), () {
-        if (mounted) _navigating = false;
-      });
-      return;
-    }
-
-    _navigating = true;
-    context.replace('/joven/prueba/${hermanas[target].id}');
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final pruebaAsync = ref.watch(pruebaByIdProvider(widget.pruebaId));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pruebasAsync = ref.watch(pruebasTropaProvider);
     final etapas = ref.watch(etapasTropaProvider).value ?? [];
-    final profile = ref.watch(currentProfileProvider).value;
-    final pruebaActual = pruebaAsync.value;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Prueba'),
-        actions: [
-          if (pruebaActual != null)
-            IconButton(
-              tooltip: 'Prueba anterior',
-              onPressed:
-                  _canGo(pruebaActual, -1) ? () => _go(pruebaActual, -1) : null,
-              icon: const Icon(Icons.keyboard_arrow_up),
-            ),
-          if (pruebaActual != null)
-            IconButton(
-              tooltip: 'Prueba siguiente',
-              onPressed:
-                  _canGo(pruebaActual, 1) ? () => _go(pruebaActual, 1) : null,
-              icon: const Icon(Icons.keyboard_arrow_down),
-            ),
-        ],
-      ),
-      body: pruebaAsync.when(
+      appBar: AppBar(title: const Text('Prueba')),
+      body: pruebasAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error:
             (error, _) => Center(child: Text(AppException.from(error).message)),
-        data: (prueba) {
-          if (prueba == null) {
-            return const Center(child: Text('Prueba no encontrada.'));
-          }
-
-          EtapaModel? etapa;
-          for (final item in etapas) {
-            if (item.id == prueba.etapaId) {
-              etapa = item;
+        data: (pruebas) {
+          PruebaModel? actual;
+          for (final prueba in pruebas) {
+            if (prueba.id == pruebaId) {
+              actual = prueba;
               break;
             }
           }
 
-          final evidenciasAsync =
-              profile == null
-                  ? null
-                  : ref.watch(
-                    evidenciaPorPruebaProvider((
-                      jovenId: profile.id,
-                      pruebaId: prueba.id,
-                    )),
-                  );
+          if (actual == null) {
+            return const Center(child: Text('Prueba no encontrada.'));
+          }
 
-          return NotificationListener<ScrollNotification>(
-            onNotification: (notification) {
-              if (notification is OverscrollNotification) {
-                if (notification.overscroll > 8) {
-                  _go(prueba, 1);
-                } else if (notification.overscroll < -8) {
-                  _go(prueba, -1);
-                }
-              }
-              return false;
-            },
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(
-                parent: ClampingScrollPhysics(),
-              ),
-              padding: const EdgeInsets.all(20),
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    if (etapa != null) Chip(label: Text(etapa.nombre)),
-                    Chip(label: Text(prueba.tipo.label)),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  prueba.grupo,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: AppColors.verde,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  prueba.nombre,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  prueba.descripcion,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-                const SizedBox(height: 24),
-                if (evidenciasAsync == null)
-                  const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text('No se encontró el perfil del joven.'),
-                    ),
-                  )
-                else
-                  _EvidenceSection(
-                    prueba: prueba,
-                    evidenciasAsync: evidenciasAsync,
-                  ),
-                if (_hermanas(prueba).length > 1) ...[
-                  const SizedBox(height: 8),
-                  const Card(
-                    child: ListTile(
-                      leading: Icon(Icons.swipe_vertical),
-                      title: Text('Desliza para cambiar de prueba'),
-                      subtitle: Text(
-                        'Hacia arriba: siguiente. Hacia abajo: anterior.',
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+          final hermanas =
+              pruebas
+                  .where((prueba) => prueba.etapaId == actual!.etapaId)
+                  .toList()
+                ..sort((a, b) => a.orden.compareTo(b.orden));
+
+          var initialIndex = hermanas.indexWhere(
+            (prueba) => prueba.id == actual!.id,
+          );
+          if (initialIndex < 0) initialIndex = 0;
+
+          String? etapaNombre;
+          for (final etapa in etapas) {
+            if (etapa.id == actual.etapaId) {
+              etapaNombre = etapa.nombre;
+              break;
+            }
+          }
+
+          return _PruebaPager(
+            pruebas: hermanas,
+            initialIndex: initialIndex,
+            etapaNombre: etapaNombre,
           );
         },
       ),
@@ -202,8 +72,197 @@ class _PruebaDetalleScreenState extends ConsumerState<PruebaDetalleScreen> {
   }
 }
 
-class _EvidenceSection extends ConsumerWidget {
-  const _EvidenceSection({required this.prueba, required this.evidenciasAsync});
+class _PruebaPager extends ConsumerStatefulWidget {
+  const _PruebaPager({
+    required this.pruebas,
+    required this.initialIndex,
+    required this.etapaNombre,
+  });
+
+  final List<PruebaModel> pruebas;
+  final int initialIndex;
+  final String? etapaNombre;
+
+  @override
+  ConsumerState<_PruebaPager> createState() => _PruebaPagerState();
+}
+
+class _PruebaPagerState extends ConsumerState<_PruebaPager> {
+  late final PageController _controller;
+  late int _index;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.initialIndex;
+    _controller = PageController(initialPage: _index);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _go(int delta) {
+    final target = _index + delta;
+    if (target < 0 || target >= widget.pruebas.length) return;
+    _controller.animateToPage(
+      target,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = ref.watch(currentProfileProvider).value;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Prueba ${_index + 1} de ${widget.pruebas.length}'),
+        actions: [
+          IconButton(
+            tooltip: 'Prueba anterior',
+            onPressed: _index > 0 ? () => _go(-1) : null,
+            icon: const Icon(Icons.keyboard_arrow_up),
+          ),
+          IconButton(
+            tooltip: 'Prueba siguiente',
+            onPressed: _index < widget.pruebas.length - 1 ? () => _go(1) : null,
+            icon: const Icon(Icons.keyboard_arrow_down),
+          ),
+        ],
+      ),
+      body: PageView.builder(
+        controller: _controller,
+        scrollDirection: Axis.vertical,
+        itemCount: widget.pruebas.length,
+        onPageChanged: (index) => setState(() => _index = index),
+        itemBuilder: (context, index) {
+          return _PruebaPage(
+            prueba: widget.pruebas[index],
+            etapaNombre: widget.etapaNombre,
+            profile: profile,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PruebaPage extends ConsumerWidget {
+  const _PruebaPage({
+    required this.prueba,
+    required this.etapaNombre,
+    required this.profile,
+  });
+
+  final PruebaModel prueba;
+  final String? etapaNombre;
+  final UserProfileModel? profile;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final evidenciasAsync =
+        profile == null
+            ? null
+            : ref.watch(
+              evidenciaPorPruebaProvider((
+                jovenId: profile!.id,
+                pruebaId: prueba.id,
+              )),
+            );
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                if (etapaNombre != null) Chip(label: Text(etapaNombre!)),
+                Chip(label: Text(prueba.tipo.label)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              prueba.grupo,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: AppColors.verde,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              prueba.nombre,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            InkWell(
+              onTap: () => _showDescription(context, prueba.descripcion),
+              child: Text(
+                prueba.descripcion,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child:
+                  evidenciasAsync == null
+                      ? const Card(
+                        child: Center(
+                          child: Text('No se encontró el perfil del joven.'),
+                        ),
+                      )
+                      : _EvidencePanel(
+                        prueba: prueba,
+                        evidenciasAsync: evidenciasAsync,
+                      ),
+            ),
+            const SizedBox(height: 8),
+            const Card(
+              child: ListTile(
+                dense: true,
+                leading: Icon(Icons.swipe_vertical),
+                title: Text('Desliza ↑ / ↓ para cambiar de prueba'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showDescription(BuildContext context, String text) {
+    showDialog<void>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Descripción de la prueba'),
+            content: SingleChildScrollView(child: Text(text)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cerrar'),
+              ),
+            ],
+          ),
+    );
+  }
+}
+
+class _EvidencePanel extends ConsumerWidget {
+  const _EvidencePanel({required this.prueba, required this.evidenciasAsync});
 
   final PruebaModel prueba;
   final AsyncValue<List<EvidenciaModel>> evidenciasAsync;
@@ -214,42 +273,44 @@ class _EvidenceSection extends ConsumerWidget {
 
     return evidenciasAsync.when(
       loading:
-          () => const Padding(
-            padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
-          ),
+          () => const Card(child: Center(child: CircularProgressIndicator())),
       error:
           (error, _) => Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(AppException.from(error).message),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(AppException.from(error).message),
+              ),
             ),
           ),
       data: (evidencias) {
         if (evidencias.isEmpty) {
           return Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.photo_camera_outlined,
-                    size: 44,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Aún no has subido evidencia para esta prueba.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    onPressed: () => _openForm(context, null),
-                    icon: const Icon(Icons.add_a_photo_outlined),
-                    label: const Text('Subir evidencia'),
-                  ),
-                ],
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.photo_camera_outlined,
+                      size: 44,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Aún no has subido evidencia para esta prueba.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: () => _openForm(context, null),
+                      icon: const Icon(Icons.add_a_photo_outlined),
+                      label: const Text('Subir evidencia'),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -260,7 +321,7 @@ class _EvidenceSection extends ConsumerWidget {
 
         return Card(
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -286,76 +347,79 @@ class _EvidenceSection extends ConsumerWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  descripcion,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 12),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: evidencias.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
-                    childAspectRatio: 1,
+                const SizedBox(height: 6),
+                InkWell(
+                  onTap: () => _showDescription(context, descripcion),
+                  child: Text(
+                    descripcion,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  itemBuilder: (context, index) {
-                    final evidencia = evidencias[index];
-                    return Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        EvidenceThumbnail(
-                          evidencia: evidencia,
-                          onTap:
-                              () => context.push(
-                                '/joven/evidencia/${evidencia.id}',
-                              ),
-                        ),
-                        Positioned(
-                          top: 4,
-                          right: 4,
-                          child: Material(
-                            color: Colors.black54,
-                            shape: const CircleBorder(),
-                            child: SizedBox(
-                              width: 30,
-                              height: 30,
-                              child: IconButton(
-                                padding: EdgeInsets.zero,
-                                tooltip: 'Eliminar esta evidencia',
-                                onPressed:
-                                    controllerState.isLoading
-                                        ? null
-                                        : () =>
-                                            _delete(context, ref, evidencia),
-                                icon: const Icon(
-                                  Icons.close,
-                                  size: 18,
-                                  color: Colors.white,
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: evidencias.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final evidencia = evidencias[index];
+                      return SizedBox(
+                        width: 140,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            EvidenceThumbnail(
+                              evidencia: evidencia,
+                              onTap:
+                                  () => context.push(
+                                    '/joven/evidencia/${evidencia.id}',
+                                  ),
+                            ),
+                            Positioned(
+                              top: 4,
+                              right: 4,
+                              child: Material(
+                                color: Colors.black54,
+                                shape: const CircleBorder(),
+                                child: SizedBox(
+                                  width: 30,
+                                  height: 30,
+                                  child: IconButton(
+                                    padding: EdgeInsets.zero,
+                                    tooltip: 'Eliminar esta evidencia',
+                                    onPressed:
+                                        controllerState.isLoading
+                                            ? null
+                                            : () => _delete(
+                                              context,
+                                              ref,
+                                              evidencia,
+                                            ),
+                                    icon: const Icon(
+                                      Icons.close,
+                                      size: 18,
+                                      color: Colors.white,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    FilledButton.icon(
-                      onPressed:
-                          controllerState.isLoading
-                              ? null
-                              : () => _openForm(context, descripcion),
-                      icon: const Icon(Icons.add_photo_alternate_outlined),
-                      label: const Text('Agregar más fotos'),
-                    ),
-                  ],
+                const SizedBox(height: 8),
+                FilledButton.icon(
+                  onPressed:
+                      controllerState.isLoading
+                          ? null
+                          : () => _openForm(context, descripcion),
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: const Text('Agregar más fotos'),
                 ),
               ],
             ),
@@ -371,6 +435,23 @@ class _EvidenceSection extends ConsumerWidget {
             ? ''
             : '?descripcion=${Uri.encodeComponent(descripcion)}';
     context.push('/joven/prueba/${prueba.id}/evidencia$query');
+  }
+
+  void _showDescription(BuildContext context, String text) {
+    showDialog<void>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Descripción de la evidencia'),
+            content: SingleChildScrollView(child: Text(text)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cerrar'),
+              ),
+            ],
+          ),
+    );
   }
 
   Future<void> _delete(

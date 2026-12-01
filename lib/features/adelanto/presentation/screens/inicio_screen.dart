@@ -50,16 +50,6 @@ class InicioScreen extends ConsumerWidget {
               0,
               (total, etapa) => total + etapa.requeridosCompletados,
             );
-            final gruposCompletos = etapas.fold<int>(
-              0,
-              (total, etapa) =>
-                  total + etapa.grupos.where((grupo) => grupo.completo).length,
-            );
-            final totalGrupos = etapas.fold<int>(
-              0,
-              (total, etapa) => total + etapa.grupos.length,
-            );
-
             return ListView(
               padding: const EdgeInsets.all(20),
               children: [
@@ -157,14 +147,6 @@ class InicioScreen extends ConsumerWidget {
                         label: 'Pruebas',
                         value: '$requeridosCompletados/$totalRequeridos',
                         icon: Icons.checklist_outlined,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _StatCard(
-                        label: 'Grupos',
-                        value: '$gruposCompletos/$totalGrupos',
-                        icon: Icons.groups_outlined,
                       ),
                     ),
                     const SizedBox(width: 10),
