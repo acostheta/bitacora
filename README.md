@@ -71,6 +71,16 @@ O con el helper que lee `.env`:
 
 Requiere `SUPABASE_ACCESS_TOKEN` o `SUPABASE_DB_PASSWORD` en `.env`.
 
+### Alternativa sin token
+
+Si no querés crear un token ni pasar la contraseña de la base:
+
+```powershell
+.\scripts\copy_apply_sql.ps1
+```
+
+Copia `supabase/apply_all.sql` al portapapeles y abre el SQL Editor del proyecto. Pegá el SQL, ejecutá **Run** y listo.
+
 ## Usuarios demo
 
 | Rol | Email | Contraseña |
