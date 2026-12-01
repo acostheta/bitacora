@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -9,11 +11,21 @@ class ProfileRepository {
 
   final SupabaseClient _client;
 
+  static const _timeout = Duration(seconds: 15);
+
   Future<UserProfileModel?> getById(String id) async {
     try {
-      final data =
-          await _client.from('profiles').select().eq('id', id).maybeSingle();
+      final data = await _client
+          .from('profiles')
+          .select()
+          .eq('id', id)
+          .maybeSingle()
+          .timeout(_timeout);
       return data == null ? null : UserProfileModel.fromJson(data);
+    } on TimeoutException {
+      throw const AppException(
+        'No pudimos cargar tu perfil. Revisa tu internet e intenta de nuevo.',
+      );
     } on PostgrestException catch (error) {
       throw AppException(
         'No se pudo cargar el perfil.',

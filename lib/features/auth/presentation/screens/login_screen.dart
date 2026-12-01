@@ -39,7 +39,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final email = _emailController.text.trim();
     if (email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Escribí tu correo primero.')),
+        const SnackBar(content: Text('Escribe tu correo primero.')),
       );
       return;
     }
@@ -195,7 +195,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Creá tu cuenta, elegí tu rama y entrá directo. Sin espera.',
+                        'Crea tu cuenta, elige tu rama y entra directo. Sin espera.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodySmall,
                       ),

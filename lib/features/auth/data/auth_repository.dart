@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/enums.dart';
@@ -8,19 +10,19 @@ class AuthRepository {
 
   final SupabaseClient _client;
 
+  static const _timeout = Duration(seconds: 20);
+
   Session? get currentSession => _client.auth.currentSession;
 
   Stream<AuthState> get authStateChanges => _client.auth.onAuthStateChange;
 
-  Future<void> signIn({required String email, required String password}) async {
-    try {
+  Future<void> signIn({required String email, required String password}) {
+    return _run(() async {
       await _client.auth.signInWithPassword(
         email: email.trim(),
         password: password,
       );
-    } on AuthException catch (error) {
-      throw AppException(_messageFor(error), code: error.code, cause: error);
-    }
+    });
   }
 
   Future<AuthResponse> signUp({
@@ -29,9 +31,9 @@ class AuthRepository {
     required String nombres,
     required String apellidos,
     required RamaScout rama,
-  }) async {
-    try {
-      return await _client.auth.signUp(
+  }) {
+    return _run(
+      () => _client.auth.signUp(
         email: email.trim(),
         password: password,
         data: {
@@ -39,25 +41,21 @@ class AuthRepository {
           'apellidos': apellidos.trim(),
           'rama': rama.dbValue,
         },
-      );
-    } on AuthException catch (error) {
-      throw AppException(_messageFor(error), code: error.code, cause: error);
-    }
+      ),
+    );
   }
 
-  Future<void> resendSignupCode({required String email}) async {
-    try {
-      await _client.auth.resend(email: email.trim(), type: OtpType.signup);
-    } on AuthException catch (error) {
-      throw AppException(_messageFor(error), code: error.code, cause: error);
-    }
+  Future<void> resendSignupCode({required String email}) {
+    return _run(
+      () => _client.auth.resend(email: email.trim(), type: OtpType.signup),
+    );
   }
 
   Future<void> verifySignupCode({
     required String email,
     required String token,
-  }) async {
-    try {
+  }) {
+    return _run(() async {
       final response = await _client.auth.verifyOTP(
         email: email.trim(),
         token: token.trim(),
@@ -66,25 +64,19 @@ class AuthRepository {
       if (response.session == null) {
         throw const AppException('El código no es válido o expiró.');
       }
-    } on AuthException catch (error) {
-      throw AppException(_messageFor(error), code: error.code, cause: error);
-    }
+    });
   }
 
-  Future<void> requestPasswordReset({required String email}) async {
-    try {
-      await _client.auth.resetPasswordForEmail(email.trim());
-    } on AuthException catch (error) {
-      throw AppException(_messageFor(error), code: error.code, cause: error);
-    }
+  Future<void> requestPasswordReset({required String email}) {
+    return _run(() => _client.auth.resetPasswordForEmail(email.trim()));
   }
 
   Future<void> resetPassword({
     required String email,
     required String token,
     required String newPassword,
-  }) async {
-    try {
+  }) {
+    return _run(() async {
       final response = await _client.auth.verifyOTP(
         email: email.trim(),
         token: token.trim(),
@@ -95,35 +87,35 @@ class AuthRepository {
       }
       await _client.auth.updateUser(UserAttributes(password: newPassword));
       await _client.auth.signOut();
-    } on AuthException catch (error) {
-      throw AppException(_messageFor(error), code: error.code, cause: error);
-    }
+    });
   }
 
-  Future<void> signOut() async {
-    try {
-      await _client.auth.signOut();
-    } on AuthException catch (error) {
-      throw AppException(
-        'No se pudo cerrar sesión. Intenta de nuevo.',
-        code: error.code,
-        cause: error,
-      );
-    }
+  Future<void> signOut() {
+    return _run(() => _client.auth.signOut());
   }
 
   Future<void> changePassword({
     required String email,
     required String currentPassword,
     required String newPassword,
-  }) async {
-    try {
+  }) {
+    return _run(() async {
       // Reautenticar para verificar la contraseña actual.
       await _client.auth.signInWithPassword(
         email: email.trim(),
         password: currentPassword,
       );
       await _client.auth.updateUser(UserAttributes(password: newPassword));
+    });
+  }
+
+  Future<T> _run<T>(Future<T> Function() action) async {
+    try {
+      return await action().timeout(_timeout);
+    } on TimeoutException {
+      throw const AppException(
+        'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.',
+      );
     } on AuthException catch (error) {
       throw AppException(_messageFor(error), code: error.code, cause: error);
     }
@@ -149,12 +141,12 @@ class AuthRepository {
       case 'over_email_send_rate_limit':
         return 'Se enviaron demasiados correos. Espera unos minutos e intenta de nuevo.';
       case 'otp_expired':
-        return 'El código expiró. Pedí uno nuevo.';
+        return 'El código expiró. Pide uno nuevo.';
       case 'invalid_otp':
       case 'otp_disabled':
-        return 'El código no es válido. Revisalo e intenta de nuevo.';
+        return 'El código no es válido. Revísalo e intenta de nuevo.';
       case 'validation_failed':
-        return 'Revisá los datos ingresados.';
+        return 'Revisa los datos ingresados.';
       default:
         return error.message;
     }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/enums.dart';
@@ -13,8 +15,10 @@ class AdelantoRepository {
 
   final SupabaseClient _client;
 
-  Future<List<EtapaModel>> getEtapas(RamaScout rama) async {
-    try {
+  static const _timeout = Duration(seconds: 15);
+
+  Future<List<EtapaModel>> getEtapas(RamaScout rama) {
+    return _guard(() async {
       final data = await _client
           .from('etapas')
           .select()
@@ -23,17 +27,11 @@ class AdelantoRepository {
       return (data as List)
           .map((json) => EtapaModel.fromJson(json as Map<String, dynamic>))
           .toList();
-    } on PostgrestException catch (error) {
-      throw AppException(
-        'No se pudieron cargar las etapas.',
-        code: error.code,
-        cause: error,
-      );
-    }
+    }, 'No se pudieron cargar las etapas.');
   }
 
-  Future<List<PruebaModel>> getPruebas(RamaScout rama) async {
-    try {
+  Future<List<PruebaModel>> getPruebas(RamaScout rama) {
+    return _guard(() async {
       final data = await _client
           .from('pruebas')
           .select('*, etapas!inner(rama)')
@@ -42,17 +40,11 @@ class AdelantoRepository {
       return (data as List)
           .map((json) => PruebaModel.fromJson(json as Map<String, dynamic>))
           .toList();
-    } on PostgrestException catch (error) {
-      throw AppException(
-        'No se pudieron cargar las pruebas.',
-        code: error.code,
-        cause: error,
-      );
-    }
+    }, 'No se pudieron cargar las pruebas.');
   }
 
-  Future<List<ClanActividadModel>> getClanActividades() async {
-    try {
+  Future<List<ClanActividadModel>> getClanActividades() {
+    return _guard(() async {
       final data = await _client
           .from('clan_actividades')
           .select()
@@ -64,19 +56,11 @@ class AdelantoRepository {
             (json) => ClanActividadModel.fromJson(json as Map<String, dynamic>),
           )
           .toList();
-    } on PostgrestException catch (error) {
-      throw AppException(
-        'No se pudo cargar el catálogo de Clan.',
-        code: error.code,
-        cause: error,
-      );
-    }
+    }, 'No se pudo cargar el catálogo de Clan.');
   }
 
-  Future<List<ClanActividadPersonalModel>> getClanPersonales(
-    String jovenId,
-  ) async {
-    try {
+  Future<List<ClanActividadPersonalModel>> getClanPersonales(String jovenId) {
+    return _guard(() async {
       final data = await _client
           .from('clan_actividades_personales')
           .select()
@@ -89,13 +73,7 @@ class AdelantoRepository {
             ),
           )
           .toList();
-    } on PostgrestException catch (error) {
-      throw AppException(
-        'No se pudieron cargar las actividades personales.',
-        code: error.code,
-        cause: error,
-      );
-    }
+    }, 'No se pudieron cargar las actividades personales.');
   }
 
   Future<ClanActividadPersonalModel> createClanPersonal({
@@ -103,8 +81,8 @@ class AdelantoRepository {
     required String etapaId,
     required String nombre,
     required String descripcion,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final data =
           await _client
               .from('clan_actividades_personales')
@@ -117,43 +95,26 @@ class AdelantoRepository {
               .select()
               .single();
       return ClanActividadPersonalModel.fromJson(data);
-    } on PostgrestException catch (error) {
-      throw AppException(
-        'No se pudo crear la actividad personal.',
-        code: error.code,
-        cause: error,
-      );
-    }
+    }, 'No se pudo crear la actividad personal.');
   }
 
-  Future<void> deleteClanPersonal(String id) async {
-    try {
-      await _client.from('clan_actividades_personales').delete().eq('id', id);
-    } on PostgrestException catch (error) {
-      throw AppException(
-        'No se pudo eliminar la actividad personal.',
-        code: error.code,
-        cause: error,
-      );
-    }
+  Future<void> deleteClanPersonal(String id) {
+    return _guard(
+      () => _client.from('clan_actividades_personales').delete().eq('id', id),
+      'No se pudo eliminar la actividad personal.',
+    );
   }
 
-  Future<PruebaModel?> getPruebaById(String id) async {
-    try {
+  Future<PruebaModel?> getPruebaById(String id) {
+    return _guard(() async {
       final data =
           await _client.from('pruebas').select().eq('id', id).maybeSingle();
       return data == null ? null : PruebaModel.fromJson(data);
-    } on PostgrestException catch (error) {
-      throw AppException(
-        'No se pudo cargar la prueba.',
-        code: error.code,
-        cause: error,
-      );
-    }
+    }, 'No se pudo cargar la prueba.');
   }
 
-  Future<List<EvidenciaModel>> getEvidenciasJoven(String jovenId) async {
-    try {
+  Future<List<EvidenciaModel>> getEvidenciasJoven(String jovenId) {
+    return _guard(() async {
       final data = await _client
           .from('evidencias')
           .select()
@@ -161,12 +122,18 @@ class AdelantoRepository {
       return (data as List)
           .map((json) => EvidenciaModel.fromJson(json as Map<String, dynamic>))
           .toList();
-    } on PostgrestException catch (error) {
-      throw AppException(
-        'No se pudieron cargar las evidencias.',
-        code: error.code,
-        cause: error,
+    }, 'No se pudieron cargar las evidencias.');
+  }
+
+  Future<T> _guard<T>(Future<T> Function() action, String message) async {
+    try {
+      return await action().timeout(_timeout);
+    } on TimeoutException {
+      throw const AppException(
+        'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.',
       );
+    } on PostgrestException catch (error) {
+      throw AppException(message, code: error.code, cause: error);
     }
   }
 }

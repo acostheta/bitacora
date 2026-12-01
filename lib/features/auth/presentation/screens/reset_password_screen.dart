@@ -66,7 +66,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Contraseña actualizada. Ya podés iniciar sesión.'),
+        content: Text('Contraseña actualizada. Ya puedes iniciar sesión.'),
       ),
     );
     context.go('/login');
@@ -112,7 +112,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Elegí una nueva contraseña',
+                    'Elige una nueva contraseña',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -144,7 +144,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     validator: (value) {
                       final code = value?.trim() ?? '';
                       if (code.length != 6) {
-                        return 'Ingresá los 6 dígitos del código.';
+                        return 'Ingresa los 6 dígitos del código.';
                       }
                       return null;
                     },
@@ -176,7 +176,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Ingresá una contraseña.';
+                        return 'Ingresa una contraseña.';
                       }
                       if (value.length < 8) {
                         return 'Usá al menos 8 caracteres.';

@@ -70,7 +70,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Escribí el correo de tu cuenta. Te enviaremos un código para elegir una nueva contraseña.',
+                    'Escribe el correo de tu cuenta. Te enviaremos un código para elegir una nueva contraseña.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium,
                   ),
@@ -86,11 +86,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     ),
                     validator: (value) {
                       final email = value?.trim() ?? '';
-                      if (email.isEmpty) return 'Ingresá tu correo.';
+                      if (email.isEmpty) return 'Ingresa tu correo.';
                       if (!RegExp(
                         r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
                       ).hasMatch(email)) {
-                        return 'Ingresá un correo válido.';
+                        return 'Ingresa un correo válido.';
                       }
                       return null;
                     },

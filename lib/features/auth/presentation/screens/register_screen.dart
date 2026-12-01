@@ -112,7 +112,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Registrate con tu correo, elegí tu rama y entrá directo. '
+                      'Regístrate con tu correo, elige tu rama y entra directo. '
                       'Tu cuenta se activa al instante.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
@@ -129,7 +129,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Ingresá tus nombres.';
+                          return 'Ingresa tus nombres.';
                         }
                         return null;
                       },
@@ -146,14 +146,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Ingresá tus apellidos.';
+                          return 'Ingresa tus apellidos.';
                         }
                         return null;
                       },
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Elegí tu rama',
+                      'Elige tu rama',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -189,7 +189,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     if (_ramaError) ...[
                       const SizedBox(height: 6),
                       Text(
-                        'Elegí tu rama para continuar.',
+                        'Elige tu rama para continuar.',
                         style: TextStyle(
                           color: theme.colorScheme.error,
                           fontSize: 12,
@@ -208,11 +208,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       validator: (value) {
                         final email = value?.trim() ?? '';
-                        if (email.isEmpty) return 'Ingresá tu correo.';
+                        if (email.isEmpty) return 'Ingresa tu correo.';
                         if (!RegExp(
                           r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
                         ).hasMatch(email)) {
-                          return 'Ingresá un correo válido.';
+                          return 'Ingresa un correo válido.';
                         }
                         return null;
                       },
@@ -244,7 +244,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Ingresá una contraseña.';
+                          return 'Ingresa una contraseña.';
                         }
                         if (value.length < 8) {
                           return 'Usá al menos 8 caracteres.';

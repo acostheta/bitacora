@@ -14,6 +14,7 @@ import '../features/adelanto/presentation/screens/mi_ruta_screen.dart';
 import '../features/auth/presentation/providers/auth_providers.dart';
 import '../features/auth/presentation/screens/account_notice_screen.dart';
 import '../features/auth/presentation/screens/change_password_screen.dart';
+import '../features/auth/presentation/screens/connection_error_screen.dart';
 import '../features/auth/presentation/screens/edit_profile_screen.dart';
 import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
@@ -52,6 +53,7 @@ class RouterNotifier extends ChangeNotifier {
     final isPending = location == '/cuenta-pendiente';
     final isConstruction = location == '/en-construccion';
     final isRamaUnavailable = location == '/rama-no-disponible';
+    final isConnectionError = location == '/error-conexion';
     final isRegistro = location == '/registro';
     final isRegistroVerificar = location == '/registro/verificar';
     final isRecuperar = location == '/recuperar';
@@ -76,7 +78,7 @@ class RouterNotifier extends ChangeNotifier {
     }
 
     if (profileAsync.hasError) {
-      return isPending ? null : '/cuenta-pendiente';
+      return isConnectionError ? null : '/error-conexion';
     }
 
     final profile = profileAsync.value;
@@ -173,6 +175,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   'Manada, Tropa y Clan ya están disponibles.',
               icon: Icons.info_outline,
             ),
+      ),
+      GoRoute(
+        path: '/error-conexion',
+        builder: (context, state) => const ConnectionErrorScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

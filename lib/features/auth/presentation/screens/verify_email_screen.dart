@@ -95,7 +95,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Revisá tu correo',
+                    'Revisa tu correo',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -104,7 +104,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                   const SizedBox(height: 6),
                   Text(
                     'Enviamos un código de 6 dígitos a ${widget.email}. '
-                    'Escribilo acá para confirmar tu cuenta.',
+                    'Escríbelo aquí para confirmar tu cuenta.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium,
                   ),
@@ -127,7 +127,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                     validator: (value) {
                       final code = value?.trim() ?? '';
                       if (code.length != 6) {
-                        return 'Ingresá los 6 dígitos del código.';
+                        return 'Ingresa los 6 dígitos del código.';
                       }
                       return null;
                     },

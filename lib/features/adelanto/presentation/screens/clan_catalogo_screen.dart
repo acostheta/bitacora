@@ -302,7 +302,7 @@ class _IntroCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     '$etapas etapas · $subareas subáreas · $actividades actividades. '
-                    'Elegí una etapa para ver tu progreso y las actividades.',
+                    'Elige una etapa para ver tu progreso y las actividades.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],

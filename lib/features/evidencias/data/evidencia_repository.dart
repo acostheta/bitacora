@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -18,6 +20,7 @@ class EvidenciaRepository {
   final SupabaseClient _client;
 
   static const String bucket = 'evidencias-media';
+  static const _timeout = Duration(seconds: 15);
 
   Future<List<EvidenciaModel>> getByPrueba({
     required String jovenId,
@@ -29,10 +32,15 @@ class EvidenciaRepository {
           .select()
           .eq('joven_id', jovenId)
           .eq('prueba_id', pruebaId)
-          .order('created_at');
+          .order('created_at')
+          .timeout(_timeout);
       return (data as List)
           .map((json) => EvidenciaModel.fromJson(json as Map<String, dynamic>))
           .toList();
+    } on TimeoutException {
+      throw const AppException(
+        'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.',
+      );
     } on PostgrestException catch (error) {
       throw AppException(
         'No se pudieron cargar las evidencias.',
@@ -49,10 +57,15 @@ class EvidenciaRepository {
           .select()
           .eq('joven_id', jovenId)
           .not('clan_etapa_id', 'is', null)
-          .order('created_at');
+          .order('created_at')
+          .timeout(_timeout);
       return (data as List)
           .map((json) => EvidenciaModel.fromJson(json as Map<String, dynamic>))
           .toList();
+    } on TimeoutException {
+      throw const AppException(
+        'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.',
+      );
     } on PostgrestException catch (error) {
       throw AppException(
         'No se pudieron cargar las evidencias de Clan.',
@@ -64,9 +77,17 @@ class EvidenciaRepository {
 
   Future<EvidenciaModel?> getById(String id) async {
     try {
-      final data =
-          await _client.from('evidencias').select().eq('id', id).maybeSingle();
+      final data = await _client
+          .from('evidencias')
+          .select()
+          .eq('id', id)
+          .maybeSingle()
+          .timeout(_timeout);
       return data == null ? null : EvidenciaModel.fromJson(data);
+    } on TimeoutException {
+      throw const AppException(
+        'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.',
+      );
     } on PostgrestException catch (error) {
       throw AppException(
         'No se pudo cargar la evidencia.',
