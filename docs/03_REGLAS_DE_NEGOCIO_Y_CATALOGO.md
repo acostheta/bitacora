@@ -263,12 +263,12 @@ El Clan usa un **catálogo compartido** de actividades: las mismas actividades a
 ## 11. Autenticación y acceso
 
 - Email y contraseña.
-- Registro público habilitado con confirmación por código de 6 dígitos.
+- Registro público habilitado sin confirmación de correo.
 - El joven elige su rama al registrarse: Manada, Tropa o Clan.
-- La cuenta se activa automáticamente al confirmar el correo.
+- La cuenta se activa automáticamente y entra directo a la app.
 - Recuperación de contraseña por código de 6 dígitos.
 - Cambio de contraseña desde el perfil.
-- Los códigos usan un SMTP propio; el correo por defecto de Supabase Free no permite editar plantillas.
+- Los códigos de recuperación usan un SMTP propio; el correo por defecto de Supabase Free no permite editar plantillas.
 - Usuarios demo creados por script.
 - Adulto y admin ven “en construcción” en esta iteración.
 

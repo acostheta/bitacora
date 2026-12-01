@@ -112,7 +112,7 @@ def main() -> None:
 
     payload = {
         "disable_signup": False,
-        "mailer_autoconfirm": False,
+        "mailer_autoconfirm": True,
         "mailer_otp_length": 6,
         "mailer_otp_exp": 900,
         "mailer_subjects_confirmation": CONFIRMATION_SUBJECT,

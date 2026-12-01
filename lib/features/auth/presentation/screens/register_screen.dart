@@ -112,8 +112,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Registrate con tu correo, elegí tu rama y confirmá el código. '
-                      'Tu cuenta se activa automáticamente.',
+                      'Registrate con tu correo, elegí tu rama y entrá directo. '
+                      'Tu cuenta se activa al instante.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
                     ),

@@ -195,7 +195,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Creá tu cuenta, elegí tu rama y confirmá el código. Acceso inmediato.',
+                        'Creá tu cuenta, elegí tu rama y entrá directo. Sin espera.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodySmall,
                       ),
