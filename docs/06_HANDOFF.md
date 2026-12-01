@@ -35,6 +35,9 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
   - Manada: 6 etapas / 100 pruebas.
 - Selector de rama conectado a Inicio y Mi ruta para Tropa y Manada.
 - Vista de solo lectura para ramas que no son la del perfil.
+- Dashboard de Clan disponible con estado vacío (“catálogo pendiente”).
+- Tema por unidad: Manada amarillo, Tropa verde, Comunidad azul, Clan rojo, Adultos vinotinto.
+- Insignias de Manada extraídas del PDF y cargadas en `assets/insignias/manada/`.
 - Evidencias con varias fotos y videos por prueba.
 - Galería, visor, eliminación individual y reemplazo.
 - Swipe vertical en el detalle de prueba:

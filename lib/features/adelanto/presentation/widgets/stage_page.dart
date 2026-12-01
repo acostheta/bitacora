@@ -56,10 +56,10 @@ class StagePage extends StatelessWidget {
                             if (esMaxima) ...[
                               const SizedBox(height: 4),
                               Chip(
-                                avatar: const Icon(
+                                avatar: Icon(
                                   Icons.military_tech_outlined,
                                   size: 18,
-                                  color: AppColors.verde,
+                                  color: theme.colorScheme.primary,
                                 ),
                                 label: const Text('Máxima insignia'),
                                 visualDensity: VisualDensity.compact,
@@ -85,7 +85,7 @@ class StagePage extends StatelessWidget {
                       minHeight: 8,
                       backgroundColor:
                           theme.colorScheme.surfaceContainerHighest,
-                      color: AppColors.verde,
+                      color: theme.colorScheme.primary,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -155,7 +155,7 @@ class _ExternalRequirementsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      color: AppColors.verdeClaro,
+      color: theme.colorScheme.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -163,7 +163,7 @@ class _ExternalRequirementsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.verified_outlined, color: AppColors.verde),
+                Icon(Icons.verified_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
                   'Pruebas externas',
@@ -206,7 +206,11 @@ class _ExternalItem extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.check, size: 16, color: AppColors.verde),
+          Icon(
+            Icons.check,
+            size: 16,
+            color: Theme.of(context).colorScheme.primary,
+          ),
           const SizedBox(width: 6),
           Expanded(child: Text(text)),
         ],

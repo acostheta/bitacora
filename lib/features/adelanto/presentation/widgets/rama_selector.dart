@@ -77,7 +77,10 @@ class _RamaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.verde : AppColors.gris;
+    final unitColor = AppColors.colorForRama(rama);
+    final softColor = AppColors.softForRama(rama);
+    final accent =
+        rama == RamaScout.manada ? const Color(0xFF7A4F00) : unitColor;
     final emoji = switch (rama) {
       RamaScout.manada => '🐺',
       RamaScout.tropa => '⚜️',
@@ -86,7 +89,7 @@ class _RamaCard extends StatelessWidget {
     };
 
     return Material(
-      color: selected ? AppColors.verdeClaro : Colors.white,
+      color: selected ? softColor : Colors.white,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -96,7 +99,7 @@ class _RamaCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? AppColors.verde : const Color(0xFFE6E6E0),
+              color: selected ? unitColor : const Color(0xFFE6E6E0),
               width: selected ? 2 : 1,
             ),
           ),
@@ -108,7 +111,7 @@ class _RamaCard extends StatelessWidget {
                 rama.label,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: selected ? AppColors.verde : null,
+                  color: selected ? accent : null,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
@@ -116,7 +119,7 @@ class _RamaCard extends StatelessWidget {
               Icon(
                 selected ? Icons.check_circle : Icons.circle_outlined,
                 size: 16,
-                color: color,
+                color: selected ? accent : AppColors.gris,
               ),
             ],
           ),

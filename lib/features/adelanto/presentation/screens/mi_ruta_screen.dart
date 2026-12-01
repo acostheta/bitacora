@@ -60,7 +60,28 @@ class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
             ),
         data: (etapas) {
           if (etapas.isEmpty) {
-            return const Center(child: Text('No hay etapas disponibles.'));
+            final rama = ref.read(ramaSeleccionadaProvider);
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.hourglass_empty,
+                      size: 48,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      '${rama.label} todavía no tiene catálogo cargado.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ],
+                ),
+              ),
+            );
           }
 
           final current = _currentPage.clamp(0, etapas.length - 1);

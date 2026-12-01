@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/env.dart';
+import '../core/constants/enums.dart';
 import '../core/widgets/config_error_screen.dart';
+import '../features/adelanto/presentation/providers/rama_seleccionada_provider.dart';
+import '../features/auth/presentation/providers/auth_providers.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -15,10 +18,21 @@ class BitacoraApp extends ConsumerWidget {
       return const ConfigErrorScreen();
     }
 
+    final profile = ref.watch(currentProfileProvider).value;
+    final rama = ref.watch(ramaSeleccionadaProvider);
+
+    final theme =
+        profile == null
+            ? AppTheme.forRama(RamaScout.manada)
+            : (profile.rol == RolUsuario.adulto ||
+                profile.rol == RolUsuario.admin)
+            ? AppTheme.forAdult()
+            : AppTheme.forRama(rama);
+
     return MaterialApp.router(
       title: 'Bitácora',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: theme,
       routerConfig: ref.watch(routerProvider),
     );
   }

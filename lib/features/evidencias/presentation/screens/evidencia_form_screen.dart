@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../../app/theme.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -212,7 +211,7 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
                 Text(
                   prueba.grupo,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: AppColors.verde,
+                    color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

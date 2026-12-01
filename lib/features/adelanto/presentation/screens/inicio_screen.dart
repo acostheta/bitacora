@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/theme.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../auth/presentation/widgets/profile_avatar.dart';
@@ -36,14 +35,13 @@ class InicioScreen extends ConsumerWidget {
                 onRetry: () => ref.invalidate(progresoRamaProvider),
               ),
           data: (etapas) {
-            if (etapas.isEmpty) {
-              return const Center(child: Text('No hay etapas disponibles.'));
-            }
-
-            final actual = etapas.firstWhere(
-              (etapa) => !etapa.completa,
-              orElse: () => etapas.last,
-            );
+            final actual =
+                etapas.isEmpty
+                    ? null
+                    : etapas.firstWhere(
+                      (etapa) => !etapa.completa,
+                      orElse: () => etapas.last,
+                    );
 
             final totalRequeridos = etapas.fold<int>(
               0,
@@ -81,69 +79,77 @@ class InicioScreen extends ConsumerWidget {
                 const SizedBox(height: 20),
                 const RamaSelector(),
                 const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            StageInsignia(etapa: actual.etapa, size: 72),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Etapa actual',
-                                    style:
-                                        Theme.of(context).textTheme.labelMedium,
-                                  ),
-                                  Text(
-                                    actual.etapa.nombre,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge
-                                        ?.copyWith(fontWeight: FontWeight.w700),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    actual.etapa.esMaximaInsignia
-                                        ? 'Pruebas ${actual.requeridosCompletados}/${actual.totalRequeridos}'
-                                        : 'Básicas ${actual.basicosCompletados}/${actual.totalBasicos}',
-                                    style:
-                                        Theme.of(context).textTheme.bodyMedium,
-                                  ),
-                                ],
+                if (actual == null)
+                  _EmptyRamaCard(rama: ramaSeleccionada.label)
+                else
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              StageInsignia(etapa: actual.etapa, size: 72),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Etapa actual',
+                                      style:
+                                          Theme.of(
+                                            context,
+                                          ).textTheme.labelMedium,
+                                    ),
+                                    Text(
+                                      actual.etapa.nombre,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleLarge?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      actual.etapa.esMaximaInsignia
+                                          ? 'Pruebas ${actual.requeridosCompletados}/${actual.totalRequeridos}'
+                                          : 'Básicas ${actual.basicosCompletados}/${actual.totalBasicos}',
+                                      style:
+                                          Theme.of(
+                                            context,
+                                          ).textTheme.bodyMedium,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
-                            value: actual.porcentaje,
-                            minHeight: 8,
-                            backgroundColor:
-                                Theme.of(
-                                  context,
-                                ).colorScheme.surfaceContainerHighest,
-                            color: AppColors.verde,
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: 14),
-                        FilledButton.icon(
-                          onPressed: () => context.go('/joven/ruta'),
-                          icon: const Icon(Icons.route_outlined),
-                          label: const Text('Continuar mi ruta'),
-                        ),
-                      ],
+                          const SizedBox(height: 14),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: LinearProgressIndicator(
+                              value: actual.porcentaje,
+                              minHeight: 8,
+                              backgroundColor:
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.surfaceContainerHighest,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          FilledButton.icon(
+                            onPressed: () => context.go('/joven/ruta'),
+                            icon: const Icon(Icons.route_outlined),
+                            label: const Text('Continuar mi ruta'),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
@@ -174,6 +180,42 @@ class InicioScreen extends ConsumerWidget {
   }
 }
 
+class _EmptyRamaCard extends StatelessWidget {
+  const _EmptyRamaCard({required this.rama});
+
+  final String rama;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Icon(
+              Icons.hourglass_empty,
+              size: 44,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              '$rama todavía no tiene catálogo cargado.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Cuando se cargue, aquí verás la etapa actual y el progreso.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _StatCard extends StatelessWidget {
   const _StatCard({
     required this.label,
@@ -193,7 +235,7 @@ class _StatCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
         child: Column(
           children: [
-            Icon(icon, size: 22, color: AppColors.verde),
+            Icon(icon, size: 22, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 6),
             Text(
               value,

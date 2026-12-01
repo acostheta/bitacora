@@ -46,7 +46,24 @@ La arquitectura está pensada para:
 - `StatefulShellRoute` para el bottom navigation.
 - Deep links para el callback de Auth.
 
-## 3. Arquitectura Feature-First
+## 3. Tema por unidad
+
+El `MaterialApp` cambia el `ColorScheme` según la rama seleccionada o el rol:
+
+| Unidad | Color |
+|---|---|
+| Manada | Amarillo |
+| Tropa | Verde |
+| Comunidad | Azul |
+| Clan | Rojo |
+| Adultos | Vinotinto |
+
+- El tema por defecto (login) usa el amarillo de Manada.
+- Al cambiar de rama en el dashboard, cambian botones, progreso, foco de inputs y selección.
+- Los estados “completado” conservan el verde semántico.
+- Los íconos de Manada se extrajeron de `binarios/adelanto-progresivo-manada.pdf` y viven en `assets/insignias/manada/`.
+
+## 4. Arquitectura Feature-First
 
 ```text
 lib/

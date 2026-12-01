@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../app/theme.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../data/models/evidencia_model.dart';
 import '../../../../data/models/prueba_model.dart';
@@ -200,7 +199,7 @@ class _PruebaPage extends ConsumerWidget {
             Text(
               prueba.grupo,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: AppColors.verde,
+                color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w700,
               ),
             ),
