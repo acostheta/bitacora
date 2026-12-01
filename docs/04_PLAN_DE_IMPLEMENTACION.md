@@ -41,7 +41,9 @@
 - [x] Tests pgTAP de RLS.
 - [x] Aplicar migraciones al proyecto Supabase `bitacora`.
   - Aplicado mediante la Management API con `scripts/apply_supabase_api.py`.
-  - 4 etapas, 117 pruebas (70 básicas + 47 opcionales), 1 patrulla.
+  - Tropa: 4 etapas, 117 pruebas.
+  - Manada: 6 etapas, 100 pruebas.
+  - 1 patrulla.
   - RLS verificado con usuarios reales.
   - pgTAP local queda pendiente de un entorno con Docker; la matriz se validó por API.
 
@@ -91,7 +93,8 @@
 - [x] Verificación de repositorios contra Supabase.
   - Login de joven, adulto y admin.
   - Perfil propio y visibilidad por rama.
-  - Catálogo de 4 etapas y 117 pruebas.
+  - Catálogo de Tropa: 4 etapas y 117 pruebas.
+  - Catálogo de Manada: 6 etapas y 100 pruebas.
   - Inserción/eliminación de evidencia por el joven.
   - Adulto ve evidencias de su rama; admin no ve evidencias.
   - Trigger bloquea evidencia para otro joven.
@@ -143,7 +146,8 @@
 - [x] Terminología de “prueba” en la interfaz.
 - [x] Test unitario de cálculo de progreso.
 - [x] Selector de rama Manada/Tropa/Clan en el dashboard (solo vista previa).
-- [ ] Conectar el selector con el catálogo de Mi ruta.
+- [x] Catálogo de Manada cargado en Supabase.
+- [ ] Conectar el selector con el catálogo de Mi ruta (empezando por Manada).
 - [ ] Tests automatizados de subida con Storage.
 
 ### Criterio de aceptación

@@ -213,11 +213,27 @@ Además exige, fuera de Bitácora:
 - 1 Línea Institucional de Servicio (LIS).
 - Actividades preprogramadas y cursos REME.
 
-## 9. Máxima insignia
+## 9. Catálogo de Manada
+
+Cargado en Supabase. La app todavía no lo muestra en Mi ruta.
+
+| Etapa | Grupos | Pruebas |
+|---|---:|---:|
+| Lobato o Lobezna | 11 | 13 |
+| Huella Fresca | 12 | 24 |
+| Huella Alerta | 12 | 25 |
+| Huella Ágil | 10 | 21 |
+| Huella Libre | 7 | 11 |
+| Lobo Saltarín (máxima insignia + desvinculación) | 3 | 6 |
+| **Total** | **55** | **100** |
+
+> En esta carga inicial todas las pruebas de Manada quedaron como `basico` con `grupo_minimo = 0`. El 20 % opcional que menciona el documento debe validarse con un dirigente antes de marcarlo.
+
+## 10. Máxima insignia
 
 **Scout de Bolívar** se muestra como la **cuarta slide** de Mi ruta y está marcada como máxima insignia. Sus grupos electivos usan `grupo_minimo = 2`: el total cuenta solo 2 opcionales requeridas, aunque haya 5 o 6 disponibles.
 
-## 10. Autenticación y acceso
+## 11. Autenticación y acceso
 
 - Solo email y contraseña.
 - Registro público deshabilitado.
@@ -226,7 +242,7 @@ Además exige, fuera de Bitácora:
 - Usuarios demo creados por script.
 - Adulto y admin ven “en construcción” en esta iteración.
 
-## 11. Validaciones de negocio
+## 12. Validaciones de negocio
 
 | Regla | Dónde se aplica |
 |---|---|

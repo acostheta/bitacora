@@ -8,7 +8,7 @@ El MVP está enfocado en **jóvenes de la rama Tropa**: consulta de etapas, grup
 
 - Sprint 1 completado: documentación, esquema SQL/RLS, seed de Tropa, estructura Flutter y modelos base.
 - Sprint 2 completado: login, sesión, perfil, cambio de contraseña y guardas por rol.
-- Supabase aplicado: 4 etapas, 117 pruebas, usuarios demo y RLS verificado.
+- Supabase aplicado: 10 etapas y 217 pruebas (Tropa 4/117 + Manada 6/100), usuarios demo y RLS verificado.
 - Sprint 3 completado: Inicio, Mi ruta con Scout de Bolívar, swipe entre pruebas y evidencias con varias fotos/videos.
 - Próximo: Sprint 4, pulido, panel adulto y build.
 
@@ -22,7 +22,9 @@ El MVP está enfocado en **jóvenes de la rama Tropa**: consulta de etapas, grup
 
 - Roles: `admin`, `adulto`, `joven`.
 - Rama activa: `tropa`.
-- Catálogo: Aventurero, Explorador, Pionero y Scout de Bolívar.
+- Catálogo visible en la app: Aventurero, Explorador, Pionero y Scout de Bolívar.
+- Catálogo de Manada: cargado en Supabase, pendiente de conectar a Mi ruta.
+- Catálogo de Clan: pendiente de modelo y carga.
 - Subir evidencia = prueba cumplida.
 - Sin aprobación de evidencias.
 - Sin feed social.

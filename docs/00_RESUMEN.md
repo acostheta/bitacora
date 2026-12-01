@@ -12,7 +12,7 @@ El MVP actual está enfocado en **jóvenes de la rama Tropa**. La app permite ve
 
 - **Sprint 1:** completado. Documentación, esquema SQL/RLS, seed de Tropa, estructura Flutter, modelos y assets.
 - **Sprint 2:** completado. Login, sesión, perfil, cambio de contraseña y guardas por rol.
-- **Supabase:** esquema aplicado, seed de Tropa cargado y usuarios demo creados. RLS verificado con usuarios reales.
+- **Supabase:** esquema aplicado. Catálogos cargados: **Tropa (4 etapas / 117 pruebas)** y **Manada (6 etapas / 100 pruebas)**. Usuarios demo creados y RLS verificado.
 - **Sprint 3:** completado. Inicio, Mi ruta, detalle de requisito, varias fotos/videos por requisito, galería y visor de media.
 - **Sprint 4:** pruebas, pulido y build. El panel del adulto sigue diferido.
 
@@ -25,7 +25,7 @@ El MVP actual está enfocado en **jóvenes de la rama Tropa**. La app permite ve
 | Login con email y contraseña | Registro público |
 | Jóvenes de Tropa | Manada, Comunidad y Clan |
 | Inicio / Dashboard | Feed social |
-| Mi ruta con 4 etapas de Tropa (incluye Scout de Bolívar) | Posts, likes y comentarios |
+| Mi ruta de Tropa (4 etapas, incluye Scout de Bolívar) | Mi ruta de Manada/Clan en la UI |
 | Perfil editable | Panel completo del adulto |
 | Varias fotos y videos por prueba | Panel completo del admin |
 | Progreso por grupo | Notificaciones push |

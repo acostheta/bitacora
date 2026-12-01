@@ -30,7 +30,9 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
   - Explorador.
   - Pionero.
   - **Scout de Bolívar** como cuarta slide de máxima insignia.
-- 4 etapas y 117 pruebas.
+- 10 etapas y 217 pruebas:
+  - Tropa: 4 etapas / 117 pruebas.
+  - Manada: 6 etapas / 100 pruebas.
 - Evidencias con varias fotos y videos por prueba.
 - Galería, visor, eliminación individual y reemplazo.
 - Swipe vertical en el detalle de prueba:
@@ -48,7 +50,7 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
 - Panel completo del adulto.
 - Panel completo del admin.
 - Feed social y posts.
-- Catálogo de Manada y Clan.
+- Catálogo de Clan y su modelo de cuotas por etapa.
 - Recuperación de contraseña.
 - Notificaciones push.
 
@@ -67,6 +69,7 @@ supabase/migrations/0002_seed_tropa.sql
 supabase/migrations/0003_seed_scout_bolivar.sql
 supabase/migrations/0004_allow_multiple_evidencias.sql
 supabase/migrations/0005_rename_pruebas_group.sql
+supabase/migrations/0006_seed_manada.sql
 ```
 
 Aplicar cambios:
@@ -153,9 +156,7 @@ Repo: <https://github.com/acostheta/bitacora>
 
 ## Próximo paso sugerido
 
-1. Reinstalar la APK en el teléfono.
-2. Probar login, las 4 slides, el swipe vertical y la subida de varias fotos.
-3. Decidir si el siguiente sprint es:
-   - Panel del adulto en solo lectura.
-   - Panel de administración.
-   - Pulido y build de release.
+1. Conectar el selector de rama con Mi ruta, empezando por Manada.
+2. Validar el catálogo de Manada en la app.
+3. Modelar Clan (actividades compartidas + cuotas por etapa).
+4. Después: panel del adulto, panel de administración o pulido/release.
