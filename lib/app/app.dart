@@ -21,14 +21,6 @@ class BitacoraApp extends ConsumerWidget {
     final profile = ref.watch(currentProfileProvider).value;
     final ramaSeleccionada = ref.watch(ramaSeleccionadaProvider);
 
-    ref.listen(currentProfileProvider, (previous, next) {
-      final perfil = next.value;
-      final ramaPerfil = perfil?.rama;
-      if (perfil?.rol == RolUsuario.joven && ramaPerfil != null) {
-        ref.read(ramaSeleccionadaProvider.notifier).seleccionar(ramaPerfil);
-      }
-    });
-
     final theme =
         profile == null
             ? AppTheme.forRama(RamaScout.manada)

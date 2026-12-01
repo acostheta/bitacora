@@ -59,7 +59,8 @@ El `MaterialApp` cambia el `ColorScheme` según la rama seleccionada o el rol:
 | Adultos | Vinotinto |
 
 - El tema por defecto (login) usa el amarillo de Manada.
-- Al cambiar de rama en el dashboard, cambian botones, progreso, foco de inputs y selección.
+- El tema se aplica según la rama del perfil del joven o el rol adulto/admin.
+- La app no permite que un joven cambie de rama desde la interfaz.
 - Los estados “completado” conservan el verde semántico.
 - Los íconos de Manada se extrajeron de `binarios/adelanto-progresivo-manada.pdf` y viven en `assets/insignias/manada/`.
 

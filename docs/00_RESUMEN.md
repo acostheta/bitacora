@@ -78,20 +78,15 @@ El catálogo de Adelanto solo existe para `manada`, `tropa` y `clan`. **Comunida
 /rama-no-disponible
 ```
 
-## Selector de rama en el dashboard
+## Rama del joven en el dashboard
 
-El Inicio tiene tres tarjetas en una fila:
-
-- Manada
-- Tropa
-- Clan
-
-Al tocarlas cambia el catálogo que muestran **Inicio** y **Mi ruta**.
+El Inicio no permite cambiar de rama. Cada joven ve únicamente el catálogo de la rama asignada a su perfil:
 
 - Manada: catálogo cargado y conectado.
 - Tropa: catálogo actual.
-- Clan: pendiente de modelo y carga.
-- Si la rama seleccionada no es la rama del perfil, las pruebas se muestran en **solo lectura**.
+- Clan: catálogo compartido con cuotas por etapa y evidencias.
+
+El tema de la app cambia según esa rama. Un joven no puede seleccionar otra rama desde la interfaz.
 
 ## Mi ruta
 

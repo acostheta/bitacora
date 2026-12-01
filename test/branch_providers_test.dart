@@ -7,6 +7,7 @@ import 'package:bitacora/data/models/prueba_model.dart';
 import 'package:bitacora/features/adelanto/data/adelanto_repository.dart';
 import 'package:bitacora/features/adelanto/presentation/providers/adelanto_providers.dart';
 import 'package:bitacora/features/adelanto/presentation/providers/rama_seleccionada_provider.dart';
+import 'package:bitacora/features/auth/presentation/providers/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -84,6 +85,7 @@ void main() {
           adelantoRepositoryProvider.overrideWithValue(
             _FakeAdelantoRepository(),
           ),
+          currentProfileProvider.overrideWith((ref) async => null),
         ],
       );
       addTearDown(container.dispose);

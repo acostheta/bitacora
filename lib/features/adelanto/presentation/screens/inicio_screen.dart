@@ -10,7 +10,6 @@ import '../../domain/clan_progreso.dart';
 import '../providers/adelanto_providers.dart';
 import '../providers/clan_providers.dart';
 import '../providers/rama_seleccionada_provider.dart';
-import '../widgets/rama_selector.dart';
 import '../widgets/stage_insignia.dart';
 
 class InicioScreen extends ConsumerWidget {
@@ -88,8 +87,6 @@ class InicioScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 20),
-                const RamaSelector(),
-                const SizedBox(height: 16),
                 if (esClan)
                   _ClanOverviewCard(
                     etapas: etapas.length,
