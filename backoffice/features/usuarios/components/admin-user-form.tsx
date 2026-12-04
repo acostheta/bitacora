@@ -15,39 +15,99 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import {
-  RAMAS,
   RAMA_LABEL,
   ROLES,
   ROL_LABEL,
+  liderLabel,
+  puedeSerLider,
   type Profile,
   type Rama,
   type Subgrupo,
+  type Unidad,
 } from "@/lib/types";
 
-type SubgrupoOption = Pick<Subgrupo, "id" | "nombre" | "tipo" | "rama">;
+type UnidadOption = Pick<Unidad, "id" | "nombre" | "tipo" | "es_staff">;
+type EquipoOption = Pick<
+  Subgrupo,
+  "id" | "nombre" | "unidad_id" | "es_sin_asignar"
+>;
 
 export function AdminUserForm({
   mode,
   user,
-  subgrupos,
+  unidades,
+  equipos,
 }: {
   mode: "create" | "edit";
   user?: Profile;
-  subgrupos: SubgrupoOption[];
+  unidades: UnidadOption[];
+  equipos: EquipoOption[];
 }) {
   const [state, formAction] = useActionState<UserFormState, FormData>(
     mode === "create" ? createUserAction : updateUserAction,
     { error: null },
   );
 
-  const [rol, setRol] = useState(user?.rol ?? "joven");
-  const [rama, setRama] = useState<Rama | "">(user?.rama ?? "");
-  const [subgrupoId, setSubgrupoId] = useState(user?.subgrupo_id ?? "");
+  const [rol, setRol] = useState<Profile["rol"]>(user?.rol ?? "joven");
+  const [unidadId, setUnidadId] = useState(
+    user?.unidad_id ??
+      unidades.find((unidad) => !unidad.es_staff)?.id ??
+      unidades[0]?.id ??
+      "",
+  );
+  const [equipoId, setEquipoId] = useState(user?.subgrupo_id ?? "");
+  const [esLider, setEsLider] = useState(user?.es_lider ?? false);
 
-  const showRama = rol !== "admin";
-  const showSubgrupo =
-    rol === "joven" && (rama === "tropa" || rama === "comunidad");
-  const ramaSubgrupos = subgrupos.filter((item) => item.rama === rama);
+  const unidad = unidades.find((item) => item.id === unidadId) ?? null;
+  const equiposUnidad = equipos.filter(
+    (equipo) => equipo.unidad_id === unidadId,
+  );
+  const equipoPorDefecto =
+    equiposUnidad.find((equipo) => equipo.es_sin_asignar)?.id ?? "";
+  const muestraEquipo = rol === "joven";
+  const muestraLider =
+    rol === "joven" && unidad != null && puedeSerLider(unidad.tipo);
+
+  function cambiarRol(next: Profile["rol"]) {
+    setRol(next);
+    setEsLider(false);
+
+    if (next === "admin") {
+      const staff = unidades.find((item) => item.es_staff);
+      setUnidadId(staff?.id ?? "");
+      setEquipoId("");
+      return;
+    }
+
+    if (unidad?.es_staff) {
+      const primera = unidades.find((item) => !item.es_staff);
+      setUnidadId(primera?.id ?? "");
+      setEquipoId("");
+      return;
+    }
+
+    if (next !== "joven") setEquipoId("");
+  }
+
+  function cambiarUnidad(nextId: string) {
+    setUnidadId(nextId);
+    setEsLider(false);
+    const siguiente = unidades.find((item) => item.id === nextId);
+    if (rol === "admin" && !siguiente?.es_staff) {
+      const staff = unidades.find((item) => item.es_staff);
+      setUnidadId(staff?.id ?? "");
+      setEquipoId("");
+      return;
+    }
+    if (rol === "joven") {
+      const defecto =
+        equipos.find(
+          (equipo) =>
+            equipo.unidad_id === nextId && equipo.es_sin_asignar,
+        )?.id ?? "";
+      setEquipoId(defecto);
+    }
+  }
 
   return (
     <form action={formAction} className="space-y-5">
@@ -120,17 +180,9 @@ export function AdminUserForm({
             id="rol"
             name="rol"
             value={rol}
-            onChange={(event) => {
-              const next = event.target.value as typeof rol;
-              setRol(next);
-              if (next === "admin") {
-                setRama("");
-                setSubgrupoId("");
-              }
-              if (next === "adulto") {
-                setSubgrupoId("");
-              }
-            }}
+            onChange={(event) =>
+              cambiarRol(event.target.value as Profile["rol"])
+            }
           >
             {ROLES.map((value) => (
               <option key={value} value={value}>
@@ -140,16 +192,7 @@ export function AdminUserForm({
           </Select>
         </Field>
 
-        <Field
-          label="Estado"
-          htmlFor="activo"
-          error={state.fieldErrors?.activo}
-          hint={
-            rol === "joven"
-              ? "Un joven inactivo no puede subir evidencias."
-              : undefined
-          }
-        >
+        <Field label="Estado" htmlFor="activo" error={state.fieldErrors?.activo}>
           <Select
             id="activo"
             name="activo"
@@ -161,71 +204,83 @@ export function AdminUserForm({
         </Field>
       </div>
 
-      {showRama ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="Unidad"
+          htmlFor="unidad_id"
+          error={state.fieldErrors?.unidad_id}
+          hint={
+            rol === "admin"
+              ? "Los administradores viven en Staff."
+              : undefined
+          }
+        >
+          <Select
+            id="unidad_id"
+            name="unidad_id"
+            value={unidadId}
+            onChange={(event) => cambiarUnidad(event.target.value)}
+          >
+            <option value="">Elegí una unidad</option>
+            {unidades.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.es_staff
+                  ? "Staff (privada)"
+                  : `${item.nombre} · ${item.tipo ? RAMA_LABEL[item.tipo] : "Sin rama"}`}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        {muestraEquipo ? (
           <Field
-            label="Rama"
-            htmlFor="rama"
-            error={state.fieldErrors?.rama}
+            label="Pequeño equipo"
+            htmlFor="subgrupo_id"
+            error={state.fieldErrors?.subgrupo_id}
             hint={
-              rol === "adulto"
-                ? "El adulto solo ve jóvenes y evidencias de esta rama."
-                : "Podés dejarla vacía si el joven todavía no tiene rama."
+              unidad?.tipo === "tropa"
+                ? "Patrulla del joven."
+                : "Equipo del joven."
             }
           >
             <Select
-              id="rama"
-              name="rama"
-              value={rama}
-              onChange={(event) => {
-                const next = event.target.value as Rama | "";
-                setRama(next);
-                setSubgrupoId("");
-              }}
+              id="subgrupo_id"
+              name="subgrupo_id"
+              value={equipoId || equipoPorDefecto}
+              onChange={(event) => setEquipoId(event.target.value)}
             >
-              <option value="">Sin rama</option>
-              {RAMAS.map((value) => (
-                <option key={value} value={value}>
-                  {RAMA_LABEL[value]}
+              {equiposUnidad.map((equipo) => (
+                <option key={equipo.id} value={equipo.id}>
+                  {equipo.nombre}
+                  {equipo.es_sin_asignar ? " (por defecto)" : ""}
                 </option>
               ))}
             </Select>
           </Field>
-
-          {showSubgrupo ? (
-            <Field
-              label="Subgrupo"
-              htmlFor="subgrupo_id"
-              error={state.fieldErrors?.subgrupo_id}
-              hint={
-                rama === "tropa"
-                  ? "Patrulla del joven."
-                  : "Equipo del joven."
-              }
-            >
-              <Select
-                id="subgrupo_id"
-                name="subgrupo_id"
-                value={subgrupoId}
-                onChange={(event) => setSubgrupoId(event.target.value)}
-              >
-                <option value="">Sin asignar</option>
-                {ramaSubgrupos.map((subgrupo) => (
-                  <option key={subgrupo.id} value={subgrupo.id}>
-                    {subgrupo.nombre}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          ) : (
-            <input type="hidden" name="subgrupo_id" value="" />
-          )}
-        </div>
-      ) : (
-        <>
-          <input type="hidden" name="rama" value="" />
+        ) : (
           <input type="hidden" name="subgrupo_id" value="" />
-        </>
+        )}
+      </div>
+
+      {muestraLider ? (
+        <Field
+          label={`Liderazgo · ${liderLabel(unidad?.tipo)}`}
+          htmlFor="es_lider"
+          error={state.fieldErrors?.es_lider}
+          hint={`Un joven de ${unidad?.tipo ? RAMA_LABEL[unidad.tipo] : ""} con liderazgo puede ver su pequeño equipo en el backoffice.`}
+        >
+          <Select
+            id="es_lider"
+            name="es_lider"
+            value={String(esLider)}
+            onChange={(event) => setEsLider(event.target.value === "true")}
+          >
+            <option value="false">No</option>
+            <option value="true">Sí, {liderLabel(unidad?.tipo as Rama)}</option>
+          </Select>
+        </Field>
+      ) : (
+        <input type="hidden" name="es_lider" value="false" />
       )}
 
       {mode === "create" ? (
@@ -247,14 +302,12 @@ export function AdminUserForm({
 
       <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
         <Link
-          href={
-            mode === "edit" && user ? `/usuarios/${user.id}` : "/usuarios"
-          }
+          href={mode === "edit" && user ? `/usuarios/${user.id}` : "/usuarios"}
           className={buttonClasses({ variant: "ghost" })}
         >
           Cancelar
         </Link>
-        <SubmitButton pendingLabel="Guardando…">
+        <SubmitButton>
           {mode === "create" ? "Crear usuario" : "Guardar cambios"}
         </SubmitButton>
       </div>

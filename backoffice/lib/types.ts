@@ -44,11 +44,22 @@ export const TIPO_MEDIA_LABEL: Record<TipoMedia, string> = {
   video: "Video",
 };
 
+export type Unidad = {
+  id: string;
+  nombre: string;
+  tipo: Rama | null;
+  es_staff: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Subgrupo = {
   id: string;
   nombre: string;
   tipo: TipoSubgrupo;
-  rama: Rama;
+  rama: Rama | null;
+  unidad_id: string;
+  es_sin_asignar: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -62,12 +73,36 @@ export type Profile = {
   avatar_url: string | null;
   rol: Rol;
   rama: Rama | null;
+  unidad_id: string;
   subgrupo_id: string | null;
+  es_lider: boolean;
   activo: boolean;
   created_at: string;
   updated_at: string;
-  subgrupo?: Pick<Subgrupo, "id" | "nombre" | "tipo" | "rama"> | null;
+  unidad?: Pick<Unidad, "id" | "nombre" | "tipo" | "es_staff"> | null;
+  subgrupo?: Pick<
+    Subgrupo,
+    "id" | "nombre" | "tipo" | "rama" | "unidad_id" | "es_sin_asignar"
+  > | null;
 };
+
+export function puedeSerLider(rama: Rama | null | undefined) {
+  return rama === "tropa" || rama === "comunidad";
+}
+
+export function liderLabel(rama: Rama | null | undefined) {
+  if (rama === "tropa") return "Guía";
+  if (rama === "comunidad") return "Coordinador";
+  return "Líder";
+}
+
+export function unidadLabel(unidad: {
+  nombre: string;
+  es_staff: boolean;
+} | null | undefined) {
+  if (!unidad) return "Sin unidad";
+  return unidad.es_staff ? "Staff" : unidad.nombre;
+}
 
 export type Etapa = {
   id: string;
@@ -100,6 +135,18 @@ export type Prueba = {
   updated_at: string;
 };
 
+export type IndicadorLogro = {
+  id: string;
+  etapa_id: string;
+  rama: Rama;
+  area: string;
+  area_orden: number;
+  orden: number;
+  descripcion: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type ClanActividad = {
   id: string;
   area: string;
@@ -125,9 +172,15 @@ export type Evidencia = {
   created_at: string;
   updated_at: string;
   joven?: {
+    id: string;
     nombres: string;
     apellidos: string;
     rama: Rama | null;
+    unidad_id: string;
+    subgrupo_id: string | null;
+    es_lider: boolean;
+    unidad?: { nombre: string; es_staff: boolean } | null;
+    equipo?: { nombre: string } | null;
   } | null;
   prueba?: {
     nombre: string;

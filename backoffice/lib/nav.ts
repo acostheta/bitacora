@@ -1,9 +1,9 @@
-import type { Rol } from "@/lib/types";
+import type { Profile } from "@/lib/types";
 
 export type NavIcon =
   | "home"
   | "users"
-  | "subgrupos"
+  | "unidades"
   | "catalogo"
   | "evidencias"
   | "auditoria";
@@ -14,21 +14,32 @@ export type NavItem = {
   icon: NavIcon;
 };
 
-export function navItemsFor(rol: Rol): NavItem[] {
-  const items: NavItem[] = [
-    { href: "/", label: "Inicio", icon: "home" },
-    {
-      href: "/usuarios",
-      label: rol === "adulto" ? "Jóvenes" : "Usuarios",
-      icon: "users",
-    },
-    { href: "/subgrupos", label: "Subgrupos", icon: "subgrupos" },
-    { href: "/catalogo", label: "Catálogo", icon: "catalogo" },
-    { href: "/evidencias", label: "Evidencias", icon: "evidencias" },
-  ];
+export function navItemsFor(
+  profile: Pick<Profile, "rol" | "es_lider">,
+): NavItem[] {
+  const esLider = profile.rol === "joven" && profile.es_lider;
+  const items: NavItem[] = [{ href: "/", label: "Inicio", icon: "home" }];
 
-  if (rol === "admin") {
+  if (profile.rol === "admin") {
+    items.push({ href: "/unidades", label: "Unidades", icon: "unidades" });
+    items.push({ href: "/usuarios", label: "Usuarios", icon: "users" });
+    items.push({ href: "/catalogo", label: "Catálogo", icon: "catalogo" });
+    items.push({ href: "/evidencias", label: "Evidencias", icon: "evidencias" });
     items.push({ href: "/auditoria", label: "Auditoría", icon: "auditoria" });
+    return items;
+  }
+
+  if (profile.rol === "adulto") {
+    items.push({ href: "/unidades", label: "Mi unidad", icon: "unidades" });
+    items.push({ href: "/usuarios", label: "Jóvenes", icon: "users" });
+    items.push({ href: "/catalogo", label: "Catálogo", icon: "catalogo" });
+    items.push({ href: "/evidencias", label: "Evidencias", icon: "evidencias" });
+    return items;
+  }
+
+  if (esLider) {
+    items.push({ href: "/usuarios", label: "Mi equipo", icon: "users" });
+    items.push({ href: "/evidencias", label: "Evidencias", icon: "evidencias" });
   }
 
   return items;

@@ -6,6 +6,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Button } from "@/components/ui/button";
 import { requireStaff } from "@/lib/auth/session";
 import { navItemsFor } from "@/lib/nav";
+import { liderLabel } from "@/lib/types";
 
 export default async function PanelLayout({
   children,
@@ -13,7 +14,7 @@ export default async function PanelLayout({
   children: React.ReactNode;
 }) {
   const { profile } = await requireStaff();
-  const items = navItemsFor(profile.rol);
+  const items = navItemsFor(profile);
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
@@ -29,7 +30,11 @@ export default async function PanelLayout({
               <div>
                 <p className="text-sm font-semibold leading-tight">Bitácora</p>
                 <p className="text-[11px] text-muted-foreground">
-                  {profile.rol === "admin" ? "Administración" : "Adultos"}
+                  {profile.rol === "admin"
+                    ? "Administración"
+                    : profile.rol === "joven"
+                      ? liderLabel(profile.unidad?.tipo)
+                      : "Adultos"}
                 </p>
               </div>
             </div>

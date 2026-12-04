@@ -1,21 +1,21 @@
 # Bitácora — Resumen del proyecto
 
-> Documento de orientación rápida. Última actualización: 2026-12-01.
+> Documento de orientación rápida. Última actualización: 2026-12-04.
 
 ## Qué es Bitácora
 
 Aplicación móvil Flutter para el seguimiento del **Adelanto Progresivo Scout** de la Asociación de Scouts de Venezuela (ASV).
 
-El MVP actual está enfocado en **jóvenes de la rama Tropa**. La app permite ver las etapas, los grupos de requisitos, subir evidencias y consultar el progreso. El adulto y el administrador usan un **backoffice web** (`backoffice/`) para gestionar usuarios, subgrupos, catálogo y evidencias.
+La app permite ver etapas, pruebas e indicadores de logro, subir evidencias y consultar el progreso. Los administradores, adultos y jóvenes líderes usan un **backoffice web** (`backoffice/`) para gestionar unidades, pequeños equipos, usuarios, catálogo y evidencias, y monitorear la ficha de cada joven.
 
 ## Estado actual
 
 - **Sprint 1:** completado. Documentación, esquema SQL/RLS, seed de Tropa, estructura Flutter, modelos y assets.
 - **Sprint 2:** completado. Login, sesión, perfil, cambio de contraseña y guardas por rol.
-- **Supabase:** esquema aplicado. Catálogos cargados: **Tropa (4 etapas / 117 pruebas)** y **Manada (6 etapas / 100 pruebas)**. Usuarios demo creados y RLS verificado.
+- **Supabase:** esquema aplicado. 19 etapas, 217 pruebas y más de 500 indicadores de logro. Usuarios demo creados y RLS verificado.
 - **Sprint 3:** completado. Inicio, Mi ruta, detalle de requisito, varias fotos/videos por requisito, galería y visor de media.
 - **Sprint 4:** pruebas, pulido y build. El panel del adulto sigue diferido en Flutter.
-- **Backoffice web:** completado. Next.js + TypeScript conectado al mismo Supabase, con usuarios, subgrupos, catálogo, evidencias en lectura, ficha unificada por joven y auditoría. Ver [07 — Backoffice](07_BACKOFFICE.md).
+- **Backoffice web:** completado. Next.js + TypeScript con unidades, pequeños equipos, usuarios, líderes, catálogo, evidencias en lectura, ficha unificada con progreso y logros, Staff privada y auditoría. Ver [07 — Backoffice](07_BACKOFFICE.md).
 
 > El proyecto usa la Management API de Supabase para aplicar migraciones porque la red bloquea la conexión directa a PostgreSQL. El token de administración vive en `.env`, ignorado por Git.
 
@@ -23,44 +23,48 @@ El MVP actual está enfocado en **jóvenes de la rama Tropa**. La app permite ve
 
 | Incluido | Fuera de alcance |
 |---|---|
-| Login con email y contraseña | Registro público |
-| Jóvenes de Tropa | Manada, Comunidad y Clan |
-| Inicio / Dashboard | Feed social |
-| Mi ruta de Tropa (4 etapas, incluye Scout de Bolívar) | Mi ruta de Manada/Clan en la UI |
-| Perfil editable | Panel completo del adulto en Flutter |
-| Varias fotos y videos por prueba | Panel completo del admin en Flutter |
-| Progreso por grupo | Notificaciones push |
-| Adulto y admin leen evidencias | Aprobación/rechazo de evidencias |
-| Backoffice web (incluye ficha unificada del joven) | Exportación de reportes |
+| Login con email y contraseña | Feed social |
+| Jóvenes de Manada, Tropa, Comunidad y Clan | Aprobación/rechazo de evidencias |
+| Auto-registro con unidad y equipo | Panel completo del adulto en Flutter |
+| Inicio / Dashboard | Panel completo del admin en Flutter |
+| Mi ruta y Mis logros | Notificaciones push |
+| Perfil editable | Exportación de reportes |
+| Varias fotos y videos por prueba | |
+| Adulto, admin y líder leen evidencias | |
+| Backoffice de unidades, equipos, usuarios y ficha | |
 
 ## Roles
 
-- `admin`: gestiona catálogo, usuarios y subgrupos desde el backoffice. Lee evidencias de todas las ramas, sin editarlas.
-- `adulto`: gestiona jóvenes y subgrupos de su rama desde el backoffice. Ve evidencias de su rama en solo lectura.
+- `admin`: gestiona unidades, catálogo, usuarios y equipos. Lee evidencias de todas las unidades, sin editarlas.
+- `adulto`: gestiona jóvenes y equipos de su unidad. Ve evidencias y fichas de su unidad en solo lectura.
 - `joven`: sube evidencias de sus pruebas y ve su propio progreso en la app.
+- `joven líder`: guía (Tropa) o coordinador (Comunidad). Entra al backoffice en solo lectura para ver su pequeño equipo.
 
-El backoffice es solo para `admin` y `adulto`. Una cuenta de joven no puede ingresar.
+El backoffice es solo para `admin`, `adulto` y jóvenes con liderazgo. Un joven sin liderazgo no puede ingresar.
 
 > El rol `scouter` fue reemplazado por `adulto`.
 
-## Ramas y subgrupos
+## Unidades y pequeños equipos
 
-| Rol / rama | Subgrupo permitido |
-|---|---|
-| Joven de Tropa | Patrulla |
-| Joven de Comunidad | Equipo |
-| Joven de Manada o Clan | Ninguno |
-| Adulto | Ninguno |
-| Admin | Ninguno |
+| Perfil | Unidad | Pequeño equipo |
+|---|---|---|
+| Admin | Staff (privada) | Ninguno |
+| Adulto | Obligatoria | Ninguno |
+| Joven | Obligatoria | Obligatorio |
+| Joven líder | Obligatoria | Obligatorio |
 
-El catálogo de Adelanto de Manada, Tropa y Clan usa etapas y pruebas. **Comunidad tiene etapas e indicadores de logro, pero no pruebas de Adelanto**; su avance se gestiona en **Mis logros**.
+- Puede haber varias unidades del mismo tipo.
+- Cada unidad tiene un equipo “Sin asignar” protegido.
+- Staff agrupa perfiles sin rama y solo la ve el admin.
+- Al eliminar un equipo, sus jóvenes pasan a “Sin asignar”.
+- Manada, Tropa, Comunidad y Clan usan etapas. Manada/Tropa/Clan usan pruebas; Comunidad usa indicadores de logro. Todos usan logros.
 
 ## Flujo de evidencia
 
 1. El joven entra a una prueba de su etapa.
 2. Sube una o varias fotos o videos y escribe una descripción obligatoria.
 3. La prueba queda **cumplida** automáticamente.
-4. El joven, el adulto de su rama y el admin pueden ver las evidencias.
+4. El joven, el adulto de su unidad, el líder de su equipo y el admin pueden ver las evidencias.
 5. No hay aprobación, rechazo ni estados de evidencia.
 
 ## Vistas principales
@@ -90,8 +94,9 @@ Backoffice web (`backoffice/`):
 /usuarios
 /usuarios/nuevo
 /usuarios/:id
-/subgrupos
-/subgrupos/:id
+/usuarios/:id/ficha
+/unidades
+/unidades/:id
 /catalogo
 /catalogo/:rama
 /catalogo/:rama/:etapaId
@@ -101,6 +106,8 @@ Backoffice web (`backoffice/`):
 /evidencias/:id
 /auditoria
 ```
+
+`/subgrupos` redirige a `/unidades`; `/usuarios/:id/progreso` redirige a la ficha.
 
 ## Selector de rama en el dashboard
 
@@ -164,10 +171,13 @@ En el detalle de una prueba:
 
 ## Modelo de datos
 
-- `subgrupos`
+- `unidades`
+- `subgrupos` (pequeños equipos)
 - `profiles`
 - `etapas`
 - `pruebas`
+- `indicadores_logro`
+- `logros_joven`
 - `evidencias`
 - `admin_audit_log` (auditoría del backoffice)
 
@@ -175,18 +185,18 @@ No existe `posts` en el MVP.
 
 ## Decisiones clave
 
-1. Solo Tropa en la primera iteración.
-2. El joven es el protagonista: no hay aprobación de evidencias.
-3. Subir evidencia = prueba cumplida.
-4. El adulto solo lee.
-5. El admin lee evidencias de todas las ramas, pero no las edita.
-6. Sin feed social.
-7. Auth solo con email y contraseña.
-8. Registro y recuperación de contraseña fuera del MVP.
-9. Insignias extraídas de los PDFs de la ASV.
-10. Repositorio público `acostheta/bitacora`, licencia MIT.
-11. El backoffice vive en `backoffice/`, en el mismo repo y contra el mismo Supabase.
-12. `service_role` solo se usa en el servidor del backoffice, nunca en el navegador.
+1. El joven es el protagonista: no hay aprobación de evidencias.
+2. Subir evidencia = prueba cumplida.
+3. Adulto y líder leen; no editan evidencias.
+4. El admin lee evidencias de todas las unidades, pero no las edita.
+5. Sin feed social.
+6. Auth con email y contraseña, con auto-registro por unidad/equipo.
+7. Insignias extraídas de los PDFs de la ASV.
+8. Repositorio público `acostheta/bitacora`, licencia MIT.
+9. El backoffice vive en `backoffice/`, en el mismo repo y contra el mismo Supabase.
+10. `service_role` solo se usa en el servidor del backoffice, nunca en el navegador.
+11. Los jóvenes pertenecen a una unidad y a un pequeño equipo; los adultos, a una unidad.
+12. Staff es una unidad privada para perfiles sin rama; solo la ve el admin.
 
 ## Usuarios demo
 
@@ -215,6 +225,7 @@ Se crean con un script local usando `service_role`. Nunca se incluyen claves en 
 - Agregar tests automatizados de repositorios contra Supabase.
 - Ejecutar pgTAP en un entorno local con Docker.
 - Definir `applicationId` de Android y bundle ID de iOS antes de publicar.
-- Agregar exportación de progreso y reportes por rama.
-- Evaluar despliegue del backoffice (Vercel u otro) con variables de servidor.
+- Agregar exportación de progreso y reportes por unidad.
+- CRUD de indicadores de logro en el catálogo.
+- Evaluar protección del deploy del backoffice (Vercel Authentication o allowlist).
 - Configurar el feed social solo en Fase 2, si se retoma.

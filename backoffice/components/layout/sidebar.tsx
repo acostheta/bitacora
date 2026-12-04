@@ -8,6 +8,7 @@ import type { NavItem } from "@/lib/nav";
 import {
   RAMA_LABEL,
   ROL_LABEL,
+  liderLabel,
   type Profile,
 } from "@/lib/types";
 import { fullName, initials } from "@/lib/utils";
@@ -52,9 +53,18 @@ export function Sidebar({
         </div>
 
         <div className="flex flex-wrap gap-1">
-          <Badge tone="brand">{ROL_LABEL[profile.rol]}</Badge>
-          {profile.rama ? (
+          {profile.rol === "joven" && profile.es_lider ? (
+            <Badge tone="info">{liderLabel(profile.unidad?.tipo)}</Badge>
+          ) : (
+            <Badge tone="brand">{ROL_LABEL[profile.rol]}</Badge>
+          )}
+          {profile.unidad?.es_staff ? (
+            <Badge tone="warning">Staff</Badge>
+          ) : profile.rama ? (
             <Badge tone="neutral">{RAMA_LABEL[profile.rama]}</Badge>
+          ) : null}
+          {profile.unidad && !profile.unidad.es_staff ? (
+            <Badge tone="neutral">{profile.unidad.nombre}</Badge>
           ) : null}
         </div>
 

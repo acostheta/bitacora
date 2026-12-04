@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/constants/enums.dart';
 import '../../../core/errors/app_exception.dart';
 
 class AuthRepository {
@@ -30,7 +29,8 @@ class AuthRepository {
     required String password,
     required String nombres,
     required String apellidos,
-    required RamaScout rama,
+    required String unidadId,
+    required String subgrupoId,
   }) {
     return _run(
       () => _client.auth.signUp(
@@ -39,7 +39,8 @@ class AuthRepository {
         data: {
           'nombres': nombres.trim(),
           'apellidos': apellidos.trim(),
-          'rama': rama.dbValue,
+          'unidad_id': unidadId,
+          'subgrupo_id': subgrupoId,
         },
       ),
     );

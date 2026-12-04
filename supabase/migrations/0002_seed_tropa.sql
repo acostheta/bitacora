@@ -5,8 +5,13 @@
 begin;
 
 insert into public.subgrupos (nombre, tipo, rama)
-values ('Patrulla Águila', 'patrulla', 'tropa')
-on conflict (rama, tipo, nombre) do nothing;
+select 'Patrulla Águila', 'patrulla', 'tropa'
+where not exists (
+  select 1
+  from public.subgrupos
+  where nombre = 'Patrulla Águila'
+    and rama = 'tropa'
+);
 
 -- Etapa: Aventurero
 with etapa as (

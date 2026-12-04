@@ -5,43 +5,48 @@
 1. El joven es el protagonista de su Adelanto Progresivo.
 2. Subir una evidencia equivale a declarar la prueba como cumplida.
 3. El adulto acompaña y consulta; no aprueba ni rechaza.
-4. El admin administra el sistema; lee evidencias de todas las ramas, sin editarlas.
+4. El admin administra el sistema; lee evidencias de todas las unidades, sin editarlas.
 5. La seguridad se aplica en PostgreSQL, no solo en la interfaz.
-6. El catálogo de Adelanto existe solo para Manada, Tropa y Clan.
+6. El catálogo de Adelanto existe para Manada, Tropa, Comunidad y Clan.
+7. Adultos y jóvenes pertenecen a una unidad; los jóvenes también a un pequeño equipo.
+8. Staff es una unidad privada para perfiles sin rama; solo la ve el admin.
 
 ## 2. Roles
 
 | Rol | Descripción |
 |---|---|
-| `admin` | Administra catálogo, usuarios y subgrupos. Lee evidencias de todas las ramas, sin editarlas. |
-| `adulto` | Dirigente/adulto de una rama. Gestiona jóvenes y subgrupos de su rama y lee evidencias. |
+| `admin` | Administra catálogo, unidades, equipos y usuarios. Lee evidencias de todas las unidades, sin editarlas. |
+| `adulto` | Pertenece a una unidad. Gestiona jóvenes y equipos de su unidad y lee evidencias. |
 | `joven` | Consulta su ruta, sube evidencias y edita su perfil. |
+| `joven líder` | Guía (Tropa) o coordinador (Comunidad). Lee la ficha y evidencias de su pequeño equipo. |
 
 > El antiguo rol `scouter` fue renombrado a `adulto`.
 
 ## 3. Matriz de permisos
 
-| Acción | Admin | Adulto | Joven |
-|---|---|---|---|
-| Ver catálogo de su rama | Sí | Sí | Sí |
-| Crear/editar etapas y pruebas | Sí | No | No |
-| Ver perfiles | Todos | Su rama | Solo el propio |
-| Crear/editar usuarios | Sí | Su rama | No |
-| Gestionar patrullas/equipos | Sí | Su rama | No |
-| Subir evidencia | No | No | Sí, propias |
-| Ver evidencia | Todas, solo lectura | Su rama, solo lectura | Propias |
-| Editar/eliminar evidencia | No | No | Propias |
-| Aprobar/rechazar evidencia | No existe | No existe | No existe |
-| Ver feed social | No existe en MVP | No existe en MVP | No existe en MVP |
+| Acción | Admin | Adulto | Joven líder | Joven |
+|---|---|---|---|---|
+| Ver catálogo | Sí | Sí | Sí | Sí |
+| Crear/editar catálogo | Sí | No | No | No |
+| Crear/editar unidades | Sí | No | No | No |
+| Gestionar equipos | Sí | Su unidad | No | No |
+| Ver perfiles | Todos | Jóvenes de su unidad | Jóvenes de su equipo | Solo el propio |
+| Crear usuarios | Sí | No | No | No |
+| Editar jóvenes | Sí | Equipo/estado de su unidad | No | No |
+| Marcar líder | Sí | No | No | No |
+| Subir evidencia | No | No | No | Sí, propias |
+| Ver evidencia | Todas, solo lectura | Su unidad, solo lectura | Su equipo, solo lectura | Propias |
+| Editar/eliminar evidencia | No | No | No | Propias |
+| Aprobar/rechazar evidencia | No existe | No existe | No existe | No existe |
 
 ## 4. Ramas
 
-| Rama | Catálogo | Subgrupo de jóvenes |
+| Rama | Catálogo | Pequeño equipo de jóvenes |
 |---|---|---|
-| `manada` | Sí (pruebas e indicadores) | Ninguno |
-| `tropa` | Sí (pruebas e indicadores) | Patrulla |
-| `comunidad` | Sí (indicadores de logro) | Equipo |
-| `clan` | Sí (actividades e indicadores) | Ninguno |
+| `manada` | Sí (pruebas e indicadores) | Obligatorio |
+| `tropa` | Sí (pruebas e indicadores) | Obligatorio |
+| `comunidad` | Sí (indicadores de logro) | Obligatorio |
+| `clan` | Sí (actividades e indicadores) | Obligatorio |
 
 ### Regla de Comunidad
 
@@ -55,27 +60,33 @@
 - Su avance se gestiona con **Mis logros**.
 - El CHECK `etapas_solo_catalogo_check` permite `manada`, `tropa`, `comunidad` y `clan`.
 
-## 5. Subgrupos
+## 5. Unidades y pequeños equipos
 
-### Patrulla
+### Unidad
 
-- Solo para jóvenes de Tropa.
-- `tipo = 'patrulla'`.
-- `rama = 'tropa'`.
-- Un joven de Tropa solo puede pertenecer a una patrulla.
+- Tiene nombre y tipo (`manada`, `tropa`, `comunidad`, `clan`).
+- Puede haber varias unidades del mismo tipo.
+- El tipo no se cambia después de crear la unidad.
+- Admin, adulto y joven pertenecen a una unidad.
+- Staff es privada: solo la ve el admin.
 
-### Equipo
+### Pequeño equipo
 
-- Solo para jóvenes de Comunidad.
-- `tipo = 'equipo'`.
-- `rama = 'comunidad'`.
-- Un joven de Comunidad solo puede pertenecer a un equipo.
+- Pertenece a una unidad.
+- Todos los jóvenes tienen uno.
+- Manada, Tropa, Comunidad y Clan pueden tener equipos.
+- El nombre es único dentro de la unidad.
+- Cada unidad tiene un equipo “Sin asignar” protegido.
+- Al eliminar un equipo, sus jóvenes pasan a “Sin asignar”.
+- Los adultos no tienen equipo.
 
 ### Restricciones generales
 
-- Admin, adulto, manada y clan: `subgrupo_id = null`.
-- Un joven de Tropa o Comunidad puede estar sin subgrupo mientras se le asigna.
-- El trigger `validar_subgrupo_profile` verifica tipo y rama.
+- Admin: Staff, sin equipo.
+- Adulto: unidad, sin equipo.
+- Joven: unidad y equipo obligatorios.
+- Líder: solo joven de Tropa o Comunidad.
+- El trigger `validar_subgrupo_profile` verifica unidad, equipo, rama y liderazgo.
 
 ## 6. Flujo de evidencia
 
@@ -98,7 +109,9 @@ Inserta fila en evidencias
 Prueba queda cumplida
         │
         ├── Joven ve su evidencia
-        └── Adulto de su rama la ve en solo lectura
+        ├── Adulto de su unidad la ve en solo lectura
+        ├── Líder de su equipo la ve en solo lectura
+        └── Admin la ve desde cualquier unidad
 ```
 
 Reglas:
@@ -110,7 +123,7 @@ Reglas:
 - Puede eliminar una evidencia individual o todas.
 - No hay estado `pendiente`, `aprobada` o `rechazada`.
 - No hay comentario de revisión.
-- El adulto y el admin no pueden modificar la evidencia.
+- El adulto, el líder y el admin no pueden modificar la evidencia.
 
 ## 7. Progreso
 

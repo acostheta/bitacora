@@ -48,7 +48,7 @@ export type ProgresoJoven =
     };
 
 const PROFILE_SELECT =
-  "id, nombres, apellidos, email, fecha_nacimiento, avatar_url, rol, rama, subgrupo_id, activo, created_at, updated_at, subgrupo:subgrupos(id, nombre, tipo, rama)";
+  "id, nombres, apellidos, email, fecha_nacimiento, avatar_url, rol, rama, unidad_id, subgrupo_id, es_lider, activo, created_at, updated_at, unidad:unidades(id, nombre, tipo, es_staff), subgrupo:subgrupos(id, nombre, tipo, rama, unidad_id, es_sin_asignar)";
 
 export async function getProgresoJoven(
   jovenId: string,

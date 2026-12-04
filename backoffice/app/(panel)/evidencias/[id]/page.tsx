@@ -39,8 +39,14 @@ export default async function EvidenciaDetailPage({
 
   if (
     profile.rol === "adulto" &&
-    evidencia.joven?.rama &&
-    evidencia.joven.rama !== profile.rama
+    evidencia.joven?.unidad_id !== profile.unidad_id
+  ) {
+    notFound();
+  }
+
+  if (
+    profile.rol === "joven" &&
+    evidencia.joven?.subgrupo_id !== profile.subgrupo_id
   ) {
     notFound();
   }

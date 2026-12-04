@@ -167,11 +167,13 @@
 
 > El panel del adulto en Flutter queda diferido. La versión web está implementada en `backoffice/`; ver [07 — Backoffice](07_BACKOFFICE.md).
 
-- [x] Panel de jóvenes de la rama (backoffice web).
-- [x] Ficha unificada del joven con progreso y evidencias (backoffice web).
-- [x] Evidencias en solo lectura (backoffice web).
-- [x] Filtro por subgrupo en el listado (backoffice web).
-- [ ] Tests de RLS para adulto.
+- [x] Panel de jóvenes de la unidad (backoffice web).
+- [x] Ficha unificada del joven con progreso, logros y evidencias (backoffice web).
+- [x] Evidencias en solo lectura para admin, adulto y líder (backoffice web).
+- [x] Unidades, pequeños equipos y Staff privada (backoffice web).
+- [x] Auto-registro con unidad y equipo (Flutter + Supabase).
+- [x] Filtro por unidad y equipo en el listado (backoffice web).
+- [x] Tests de RLS con usuarios reales (API).
 - [ ] Revisión de accesibilidad.
 - [ ] Revisión de textos.
 - [ ] Build Android.
@@ -180,9 +182,11 @@
 
 ### Criterio de aceptación
 
-- El adulto solo ve jóvenes de su rama.
-- El adulto no puede editar evidencias.
+- El adulto solo ve jóvenes de su unidad.
+- El líder solo ve jóvenes de su equipo.
+- El adulto y el líder no pueden editar evidencias.
 - El admin ve todas las evidencias en solo lectura y no puede modificarlas.
+- Staff solo la ve el admin.
 - La app funciona en Android e iOS.
 
 ## Fase 2 — Diferida
@@ -190,10 +194,10 @@
 - [ ] Posts y feed social.
 - [ ] Likes y comentarios.
 - [ ] Notificaciones push.
-- [ ] Catálogo de Manada.
-- [ ] Catálogo de Clan.
+- [x] Catálogo de Manada.
+- [x] Catálogo de Clan.
 - [x] Panel completo de admin (backoffice web).
-- [ ] Recuperación de contraseña.
+- [x] Recuperación de contraseña.
 - [ ] Google Sign-In.
 
 ## Riesgos

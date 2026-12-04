@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Mail, ShieldCheck } from "lucide-react";
 
 import { Alert } from "@/components/ui/alert";
@@ -18,10 +18,15 @@ import { AdminUserForm } from "@/features/usuarios/components/admin-user-form";
 import { ResetPasswordForm } from "@/features/usuarios/components/reset-password-form";
 import {
   getProfileById,
-  listSubgrupoOptions,
+  listEquiposOptions,
+  listUnidadesOptions,
 } from "@/features/usuarios/queries";
 import { requireStaff } from "@/lib/auth/session";
-import { RAMA_LABEL, ROL_LABEL } from "@/lib/types";
+import {
+  ROL_LABEL,
+  liderLabel,
+  unidadLabel,
+} from "@/lib/types";
 import { formatDate, fullName, initials } from "@/lib/utils";
 
 export const metadata = { title: "Detalle de usuario" };
@@ -43,21 +48,34 @@ export default async function UsuarioDetailPage({
     notFound();
   }
 
+  if (actor.rol === "joven") {
+    redirect(`/usuarios/${user.id}/ficha`);
+  }
+
   if (
     actor.rol === "adulto" &&
-    (user.rol !== "joven" || user.rama !== actor.rama)
+    (user.rol !== "joven" || user.unidad_id !== actor.unidad_id)
   ) {
     notFound();
   }
 
-  const subgrupos = await listSubgrupoOptions(actor);
+  const [unidades, equipos] = await Promise.all([
+    listUnidadesOptions(actor),
+    listEquiposOptions(actor),
+  ]);
   const isAdmin = actor.rol === "admin";
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={fullName(user)}
-        description={user.email}
+        description={[
+          user.email,
+          unidadLabel(user.unidad),
+          user.subgrupo?.nombre,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {user.rol === "joven" ? (
@@ -105,8 +123,13 @@ export default async function UsuarioDetailPage({
               <Badge tone={user.rol === "admin" ? "brand" : "neutral"}>
                 {ROL_LABEL[user.rol]}
               </Badge>
-              {user.rama ? (
-                <Badge tone="info">{RAMA_LABEL[user.rama]}</Badge>
+              {user.rol === "joven" && user.es_lider ? (
+                <Badge tone="info">{liderLabel(user.unidad?.tipo)}</Badge>
+              ) : null}
+              {user.unidad ? (
+                <Badge tone={user.unidad.es_staff ? "warning" : "neutral"}>
+                  {unidadLabel(user.unidad)}
+                </Badge>
               ) : null}
               <Badge tone={user.activo ? "success" : "warning"}>
                 {user.activo ? "Activo" : "Inactivo"}
@@ -115,11 +138,25 @@ export default async function UsuarioDetailPage({
 
             <dl className="space-y-2 border-t border-border pt-4 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">Subgrupo</dt>
+                <dt className="text-muted-foreground">Unidad</dt>
+                <dd className="text-right font-medium">
+                  {unidadLabel(user.unidad)}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">Pequeño equipo</dt>
                 <dd className="text-right font-medium">
                   {user.subgrupo?.nombre ?? "—"}
                 </dd>
               </div>
+              {user.rol === "joven" ? (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Liderazgo</dt>
+                  <dd className="text-right font-medium">
+                    {user.es_lider ? liderLabel(user.unidad?.tipo) : "No"}
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">Nacimiento</dt>
                 <dd className="text-right font-medium">
@@ -137,8 +174,9 @@ export default async function UsuarioDetailPage({
             {!isAdmin ? (
               <p className="flex gap-2 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-                Como adulto podés activar al joven y asignarle subgrupo. El rol,
-                la rama y el email los administra el equipo de Bitácora.
+                Como adulto podés activar al joven y asignarle equipo dentro de
+                tu unidad. El rol, la unidad, el liderazgo y el email los
+                administra el equipo de Bitácora.
               </p>
             ) : null}
           </CardContent>
@@ -152,15 +190,20 @@ export default async function UsuarioDetailPage({
               </CardTitle>
               <CardDescription>
                 {isAdmin
-                  ? "Los cambios de rol y estado se registran en auditoría."
-                  : "Solo se pueden modificar el estado y el subgrupo."}
+                  ? "Los cambios de rol, unidad, equipo y liderazgo se registran en auditoría."
+                  : "Solo se pueden modificar el estado y el pequeño equipo."}
               </CardDescription>
             </CardHeader>
             <CardContent>
               {isAdmin ? (
-                <AdminUserForm mode="edit" user={user} subgrupos={subgrupos} />
+                <AdminUserForm
+                  mode="edit"
+                  user={user}
+                  unidades={unidades}
+                  equipos={equipos}
+                />
               ) : (
-                <AdultUserForm user={user} subgrupos={subgrupos} />
+                <AdultUserForm user={user} equipos={equipos} />
               )}
             </CardContent>
           </Card>

@@ -9,13 +9,16 @@ import { Select } from "@/components/ui/select";
 import {
   evidenciaTitulo,
   listEvidencias,
-  listJovenes,
+  listJovenesAlcance,
   parseEvidenciaFilters,
   type EvidenciaFilters,
 } from "@/features/evidencias/queries";
+import {
+  listEquiposOptions,
+  listUnidadesOptions,
+} from "@/features/usuarios/queries";
 import { requireStaff } from "@/lib/auth/session";
 import {
-  RAMAS,
   RAMA_LABEL,
   TIPO_MEDIA_LABEL,
   type Evidencia,
@@ -28,7 +31,8 @@ function pageHref(filters: EvidenciaFilters, page: number) {
   const params = new URLSearchParams();
   if (filters.joven) params.set("joven", filters.joven);
   if (filters.tipo !== "todos") params.set("tipo", filters.tipo);
-  if (filters.rama !== "todas") params.set("rama", filters.rama);
+  if (filters.unidad) params.set("unidad", filters.unidad);
+  if (filters.equipo) params.set("equipo", filters.equipo);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return query ? `/evidencias?${query}` : "/evidencias";
@@ -40,18 +44,22 @@ export default async function EvidenciasPage({
   searchParams: Promise<{
     joven?: string;
     tipo?: string;
-    rama?: string;
+    unidad?: string;
+    equipo?: string;
     page?: string;
   }>;
 }) {
   const { profile } = await requireStaff();
   const isAdmin = profile.rol === "admin";
+  const isLeader = profile.rol === "joven" && profile.es_lider;
   const params = await searchParams;
   const filters = parseEvidenciaFilters(params);
 
-  const [jovenes, result] = await Promise.all([
-    listJovenes(isAdmin ? null : profile.rama),
+  const [jovenes, result, unidades, equipos] = await Promise.all([
+    listJovenesAlcance(profile),
     listEvidencias(filters, profile),
+    isLeader ? Promise.resolve([]) : listUnidadesOptions(profile),
+    isLeader ? Promise.resolve([]) : listEquiposOptions(profile),
   ]);
 
   return (
@@ -60,8 +68,10 @@ export default async function EvidenciasPage({
         title="Evidencias"
         description={
           isAdmin
-            ? "Fotos y videos de todas las ramas. Solo lectura."
-            : `Fotos y videos de los jóvenes de ${profile.rama ? RAMA_LABEL[profile.rama] : "tu rama"}. Solo lectura.`
+            ? "Fotos y videos de todas las unidades. Solo lectura."
+            : isLeader
+              ? "Fotos y videos de los jóvenes de tu pequeño equipo. Solo lectura."
+              : "Fotos y videos de los jóvenes de tu unidad. Solo lectura."
         }
       />
 
@@ -70,11 +80,23 @@ export default async function EvidenciasPage({
         className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center"
       >
         {isAdmin ? (
-          <Select name="rama" defaultValue={filters.rama} className="sm:max-w-40">
-            <option value="todas">Todas las ramas</option>
-            {RAMAS.map((rama) => (
-              <option key={rama} value={rama}>
-                {RAMA_LABEL[rama]}
+          <Select name="unidad" defaultValue={filters.unidad} className="sm:max-w-48">
+            <option value="">Todas las unidades</option>
+            {unidades.map((unidad) => (
+              <option key={unidad.id} value={unidad.id}>
+                {unidad.es_staff ? "Staff (privada)" : unidad.nombre}
+              </option>
+            ))}
+          </Select>
+        ) : null}
+
+        {!isLeader ? (
+          <Select name="equipo" defaultValue={filters.equipo} className="sm:max-w-48">
+            <option value="">Todos los equipos</option>
+            {equipos.map((equipo) => (
+              <option key={equipo.id} value={equipo.id}>
+                {equipo.nombre}
+                {equipo.es_sin_asignar ? " (por defecto)" : ""}
               </option>
             ))}
           </Select>
@@ -85,7 +107,10 @@ export default async function EvidenciasPage({
           {jovenes.map((joven) => (
             <option key={joven.id} value={joven.id}>
               {fullName(joven)}
-              {isAdmin && joven.rama ? ` · ${RAMA_LABEL[joven.rama]}` : ""}
+              {joven.equipo?.nombre ? ` · ${joven.equipo.nombre}` : ""}
+              {isAdmin && joven.unidad?.nombre
+                ? ` · ${joven.unidad.nombre}`
+                : ""}
             </option>
           ))}
         </Select>
@@ -117,11 +142,14 @@ export default async function EvidenciasPage({
           description={
             filters.joven ||
             filters.tipo !== "todos" ||
-            filters.rama !== "todas"
+            filters.unidad ||
+            filters.equipo
               ? "Probá con otros filtros."
               : isAdmin
                 ? "Cuando los jóvenes suban fotos o videos, van a aparecer acá."
-                : "Cuando los jóvenes de tu rama suban fotos o videos, van a aparecer acá."
+                : isLeader
+                  ? "Cuando tu equipo suba fotos o videos, van a aparecer acá."
+                  : "Cuando los jóvenes de tu unidad suban fotos o videos, van a aparecer acá."
           }
         />
       ) : (
@@ -131,7 +159,7 @@ export default async function EvidenciasPage({
               key={evidencia.id}
               evidencia={evidencia}
               url={result.urls.get(evidencia.media_path) ?? null}
-              showRama={isAdmin}
+              showContext={isAdmin}
             />
           ))}
         </div>
@@ -169,11 +197,11 @@ export default async function EvidenciasPage({
 function EvidenciaCard({
   evidencia,
   url,
-  showRama = false,
+  showContext = false,
 }: {
   evidencia: Evidencia;
   url: string | null;
-  showRama?: boolean;
+  showContext?: boolean;
 }) {
   const joven = evidencia.joven;
 
@@ -219,8 +247,13 @@ function EvidenciaCard({
           </p>
           <p className="text-xs text-muted-foreground">
             {joven ? fullName(joven) : "Joven"}
-            {showRama && joven?.rama ? ` · ${RAMA_LABEL[joven.rama]}` : ""} ·{" "}
-            {formatDateTime(evidencia.created_at)}
+            {showContext && joven?.unidad?.nombre
+              ? ` · ${joven.unidad.nombre}`
+              : ""}
+            {showContext && joven?.equipo?.nombre
+              ? ` · ${joven.equipo.nombre}`
+              : ""}{" "}
+            · {formatDateTime(evidencia.created_at)}
           </p>
         </div>
         <p className="line-clamp-2 text-xs text-muted-foreground">

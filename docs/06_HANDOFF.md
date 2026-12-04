@@ -23,8 +23,9 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
 - Arquitectura de agentes en `.opencode/agents/`.
 - Supabase conectado y esquema aplicado.
 - Auth con email y contraseña.
-- Registro público directo con rama; sin confirmación de correo.
-- El joven elige su rama al registrarse y la cuenta se activa automáticamente.
+- Registro público directo con unidad y pequeño equipo; sin confirmación de correo.
+- El joven elige su unidad y equipo (incluido “Sin asignar”) al registrarse.
+- Si no hay unidad válida, cae en Staff inactivo.
 - Recuperación de contraseña por código de 6 dígitos.
 - Perfiles, edición y cambio de contraseña.
 - Guardas por rol y rama.
@@ -33,9 +34,10 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
   - Explorador.
   - Pionero.
   - **Scout de Bolívar** como cuarta slide de máxima insignia.
-- 15 etapas, 217 pruebas y 204 actividades de Clan:
+- 19 etapas, 217 pruebas, 204 actividades de Clan y más de 500 indicadores de logro:
   - Tropa: 4 etapas / 117 pruebas.
   - Manada: 6 etapas / 100 pruebas.
+  - Comunidad: 4 etapas / 198 indicadores.
   - Clan: 5 etapas / 204 actividades.
 - Clan:
   - 5 etapas con cuotas por etapa.
@@ -62,22 +64,25 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
 - Terminología “prueba” en la interfaz.
 - RLS verificado con usuarios reales.
 - Backoffice web en `backoffice/` (Next.js + TypeScript):
-  - Login para admin y adulto; rechazo de cuentas de joven.
-  - Usuarios: listado, filtros, alta, edición de rol/rama/subgrupo/estado, reset de contraseña.
-  - Adulto: jóvenes de su rama, activación y asignación de subgrupo.
-  - Subgrupos: CRUD por rol y rama.
-  - Catálogo: CRUD de etapas y pruebas, cuotas de Clan y actividades en solo lectura.
-  - Evidencias: solo lectura para admin y adulto, con URLs firmadas.
-  - Ficha unificada del joven: progreso, grupos, cuotas de Clan y evidencias agrupadas por prueba/actividad, con filtros por etapa, prueba y tipo de archivo.
-  - Filtro por subgrupo en usuarios.
+  - Login para admin, adulto y joven líder; rechazo de joven sin liderazgo.
+  - Unidades: varias por tipo, con nombre y tipo inmutable.
+  - Pequeños equipos: CRUD por admin y adulto de la unidad; “Sin asignar” protegido.
+  - Staff: unidad privada para perfiles sin rama, solo visible para admin.
+  - Usuarios: alta, rol, unidad, equipo, liderazgo, estado y reset de contraseña.
+  - Adulto: jóvenes de su unidad; líder: jóvenes de su equipo.
+  - Evidencias: solo lectura por unidad/equipo, con URLs firmadas.
+  - Ficha unificada: progreso, logros, evidencias agrupadas y filtros.
+  - Catálogo: etapas/pruebas de Manada/Tropa/Clan y actividades de Clan.
+  - Filtros por unidad, equipo, rol y estado.
   - Auditoría de acciones sensibles.
   - Tests de progreso con `node:test`.
-  - Migraciones `0011` a `0013` aplicadas.
+  - Migraciones `0011` a `0021` aplicadas.
 
 ### Diferido
 
 - Panel completo del adulto en Flutter (el backoffice web lo cubre).
 - Exportación de reportes del backoffice.
+- CRUD de indicadores de logro en el catálogo.
 - Feed social y posts.
 - Notificaciones push.
 
@@ -106,6 +111,12 @@ supabase/migrations/0012_adulto_gestion_jovenes.sql
 supabase/migrations/0013_catalogo_delete_guards.sql
 supabase/migrations/0014_self_signup_rama.sql
 supabase/migrations/0015_admin_evidencias.sql
+supabase/migrations/0016_indicadores_logro.sql
+supabase/migrations/0017_seed_indicadores_logro.sql
+supabase/migrations/0018_comunidad_etapas.sql
+supabase/migrations/0019_seed_comunidad_logros.sql
+supabase/migrations/0020_unidades_equipos.sql
+supabase/migrations/0021_self_signup_unidad.sql
 ```
 
 Aplicar cambios:
@@ -182,15 +193,20 @@ adb install -r build\app\outputs\flutter-apk\app-debug.apk
 - El joven es el protagonista: no hay aprobación de evidencias.
 - Subir una evidencia marca la prueba como cumplida.
 - Una prueba puede tener varias evidencias.
-- El adulto solo lee evidencias de su rama.
-- El admin lee evidencias de todas las ramas, sin editarlas.
-- Comunidad no tiene catálogo.
+- El adulto solo lee evidencias y fichas de su unidad.
+- El joven líder solo lee evidencias y fichas de su pequeño equipo.
+- El admin lee evidencias de todas las unidades, sin editarlas.
+- Comunidad tiene etapas e indicadores de logro; no pruebas.
+- Staff es privada y solo la ve el admin.
+- Todos los jóvenes tienen unidad y equipo; los adultos, unidad.
+- Al eliminar un equipo, sus jóvenes pasan a “Sin asignar”.
 - `scouter` se llama `adulto`.
 - El total de un grupo cuenta básicas + opcionales requeridas.
 - Scout de Bolívar usa `grupo_minimo = 2` en sus grupos electivos.
 - El feed social no está implementado.
-- El backoffice mantiene la regla: admin y adulto solo lectura de evidencias.
+- El backoffice mantiene la regla: admin, adulto y líder solo lectura de evidencias.
 - El backoffice usa el mismo Supabase y el mismo RLS.
+- El líder de Tropa se llama Guía; el de Comunidad, Coordinador.
 - `service_role` solo vive en el servidor del backoffice.
 
 ## Últimos commits
@@ -212,7 +228,8 @@ Repo: <https://github.com/acostheta/bitacora>
 
 ## Próximo paso sugerido
 
-1. Probar el backoffice en local con admin y adulto (`cd backoffice; npm run dev`).
-2. Agregar exportación de progreso por rama (CSV/PDF).
-3. Validar la carga de evidencias y el progreso de Clan en el teléfono.
-4. Después: despliegue del backoffice, notificaciones o pulido/release.
+1. Validar el backoffice desplegado con admin, adulto y guía.
+2. Agregar exportación de progreso por unidad (CSV/PDF).
+3. Agregar CRUD de indicadores de logro al catálogo.
+4. Validar el auto-registro con unidades/equipos en el teléfono.
+5. Después: notificaciones o pulido/release.

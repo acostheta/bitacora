@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../data/models/unidad_registro_model.dart';
 import '../providers/auth_providers.dart';
 import '../widgets/auth_error_banner.dart';
 
@@ -23,8 +24,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _confirmController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
-  RamaScout? _rama;
-  bool _ramaError = false;
+  UnidadRegistroModel? _unidad;
+  EquipoRegistroModel? _equipo;
+  bool _unidadError = false;
+  bool _equipoError = false;
 
   @override
   void dispose() {
@@ -38,8 +41,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_rama == null) {
-      setState(() => _ramaError = true);
+    if (_unidad == null) {
+      setState(() => _unidadError = true);
+      return;
+    }
+    final equipo = _equipo ?? _unidad!.equipoPorDefecto;
+    if (equipo == null) {
+      setState(() => _equipoError = true);
       return;
     }
 
@@ -50,7 +58,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           password: _passwordController.text,
           nombres: _nombresController.text,
           apellidos: _apellidosController.text,
-          rama: _rama!,
+          unidadId: _unidad!.id,
+          subgrupoId: equipo.id,
         );
 
     if (!mounted) return;
@@ -77,9 +86,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
   }
 
+  String _iconoRama(RamaScout rama) {
+    switch (rama) {
+      case RamaScout.manada:
+        return '🐺';
+      case RamaScout.tropa:
+        return '⚜️';
+      case RamaScout.comunidad:
+        return '🧭';
+      case RamaScout.clan:
+        return '🚣';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
+    final unidadesAsync = ref.watch(unidadesRegistroProvider);
     final theme = Theme.of(context);
     final error =
         authState.hasError ? AppException.from(authState.error!).message : null;
@@ -112,8 +135,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Regístrate con tu correo, elige tu rama y entra directo. '
-                      'Tu cuenta se activa al instante.',
+                      'Regístrate con tu correo, elegí tu unidad y tu pequeño '
+                      'equipo. Tu cuenta se activa al instante.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
                     ),
@@ -153,49 +176,131 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Elige tu rama',
+                      'Elige tu unidad',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children:
-                          RamaScout.values
-                              .where((rama) => rama.tieneCatalogo)
-                              .map((rama) {
-                                final seleccionada = _rama == rama;
-                                return ChoiceChip(
-                                  avatar: Text(switch (rama) {
-                                    RamaScout.manada => '🐺',
-                                    RamaScout.tropa => '⚜️',
-                                    RamaScout.clan => '🚣',
-                                    RamaScout.comunidad => '🧭',
-                                  }),
-                                  label: Text(rama.label),
-                                  selected: seleccionada,
-                                  onSelected: (_) {
-                                    setState(() {
-                                      _rama = rama;
-                                      _ramaError = false;
-                                    });
-                                  },
-                                );
-                              })
-                              .toList(),
+                    unidadesAsync.when(
+                      loading:
+                          () => const LinearProgressIndicator(minHeight: 2),
+                      error: (error, _) {
+                        final message =
+                            AppException.from(error).message;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AuthErrorBanner(message: message),
+                            const SizedBox(height: 4),
+                            TextButton(
+                              onPressed:
+                                  () => ref.invalidate(
+                                    unidadesRegistroProvider,
+                                  ),
+                              child: const Text('Reintentar'),
+                            ),
+                          ],
+                        );
+                      },
+                      data: (unidades) {
+                        if (unidades.isEmpty) {
+                          return Text(
+                            'No hay unidades disponibles. Contactá al administrador.',
+                            style: TextStyle(
+                              color: theme.colorScheme.error,
+                              fontSize: 12,
+                            ),
+                          );
+                        }
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children:
+                                  unidades.map((unidad) {
+                                    final seleccionada =
+                                        _unidad?.id == unidad.id;
+                                    return ChoiceChip(
+                                      avatar: Text(
+                                        _iconoRama(unidad.tipo),
+                                      ),
+                                      label: Text(
+                                        '${unidad.nombre} · ${unidad.tipo.label}',
+                                      ),
+                                      selected: seleccionada,
+                                      onSelected: (_) {
+                                        setState(() {
+                                          _unidad = unidad;
+                                          _equipo =
+                                              unidad.equipoPorDefecto;
+                                          _unidadError = false;
+                                          _equipoError = false;
+                                        });
+                                      },
+                                    );
+                                  }).toList(),
+                            ),
+                            if (_unidadError) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                'Elegí tu unidad para continuar.',
+                                style: TextStyle(
+                                  color: theme.colorScheme.error,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                            if (_unidad != null) ...[
+                              const SizedBox(height: 16),
+                              Text(
+                                'Elige tu pequeño equipo',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children:
+                                    _unidad!.equipos.map((equipo) {
+                                      final seleccionado =
+                                          _equipo?.id == equipo.id;
+                                      return ChoiceChip(
+                                        label: Text(
+                                          equipo.esSinAsignar
+                                              ? 'Sin asignar'
+                                              : equipo.nombre,
+                                        ),
+                                        selected: seleccionado,
+                                        onSelected: (_) {
+                                          setState(() {
+                                            _equipo = equipo;
+                                            _equipoError = false;
+                                          });
+                                        },
+                                      );
+                                    }).toList(),
+                              ),
+                              if (_equipoError) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Elegí tu pequeño equipo para continuar.',
+                                  style: TextStyle(
+                                    color: theme.colorScheme.error,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ],
+                        );
+                      },
                     ),
-                    if (_ramaError) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        'Elige tu rama para continuar.',
-                        style: TextStyle(
-                          color: theme.colorScheme.error,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _emailController,
@@ -294,7 +399,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ],
                     const SizedBox(height: 20),
                     FilledButton.icon(
-                      onPressed: authState.isLoading ? null : _submit,
+                      onPressed:
+                          authState.isLoading ||
+                                  unidadesAsync.isLoading ||
+                                  unidadesAsync.maybeWhen(
+                                    data: (unidades) => unidades.isEmpty,
+                                    orElse: () => true,
+                                  )
+                              ? null
+                              : _submit,
                       icon:
                           authState.isLoading
                               ? const SizedBox(

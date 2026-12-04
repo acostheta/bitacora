@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import { homeForRole, safeRedirect } from "@/lib/auth/redirects";
+import { safeRedirect } from "@/lib/auth/redirects";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { error: string | null };
@@ -41,9 +41,16 @@ export async function loginAction(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("rol, activo")
+    .select(
+      "rol, activo, es_lider, unidad:unidades(id, nombre, es_staff)",
+    )
     .eq("id", user.id)
-    .maybeSingle<{ rol: string; activo: boolean }>();
+    .maybeSingle<{
+      rol: string;
+      activo: boolean;
+      es_lider: boolean;
+      unidad: { id: string; nombre: string; es_staff: boolean } | null;
+    }>();
 
   if (!profile) {
     await supabase.auth.signOut();
@@ -59,13 +66,28 @@ export async function loginAction(
     };
   }
 
-  if (profile.rol !== "admin" && profile.rol !== "adulto") {
+  const esLider = profile.rol === "joven" && profile.es_lider;
+
+  if (profile.rol !== "admin" && profile.rol !== "adulto" && !esLider) {
     await supabase.auth.signOut();
     return {
       error:
-        "Esta cuenta es de joven. El backoffice es solo para adultos y administradores.",
+        "Esta cuenta no puede entrar al backoffice. Solo administradores, adultos y jóvenes líderes.",
     };
   }
 
-  redirect(redirectTo === "/" ? homeForRole(profile.rol) : redirectTo);
+  if (profile.rol !== "admin" && profile.unidad?.es_staff) {
+    await supabase.auth.signOut();
+    return {
+      error: "Esta cuenta pertenece a Staff y no tiene acceso al backoffice.",
+    };
+  }
+
+  redirect(
+    redirectTo === "/"
+      ? profile.rol === "adulto"
+        ? "/evidencias"
+        : "/"
+      : redirectTo,
+  );
 }

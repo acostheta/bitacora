@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   BookOpen,
+  Building2,
   Images,
   UserCheck,
   Users,
@@ -17,13 +18,11 @@ import {
 } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireStaff } from "@/lib/auth/session";
-import { RAMA_LABEL } from "@/lib/types";
+import { unidadLabel } from "@/lib/types";
 
 type CountResult = { count: number | null };
 
-async function countQuery(
-  query: PromiseLike<CountResult>,
-): Promise<number> {
+async function countQuery(query: PromiseLike<CountResult>): Promise<number> {
   const { count } = await query;
   return count ?? 0;
 }
@@ -31,13 +30,19 @@ async function countQuery(
 export default async function DashboardPage() {
   const { supabase, profile } = await requireStaff();
   const isAdmin = profile.rol === "admin";
+  const isLeader = profile.rol === "joven" && profile.es_lider;
 
   const usersQuery = supabase
     .from("profiles")
     .select("id", { count: "exact", head: true });
 
   if (!isAdmin) {
-    usersQuery.eq("rol", "joven").eq("rama", profile.rama ?? "tropa");
+    usersQuery.eq("rol", "joven");
+    if (isLeader) {
+      usersQuery.eq("subgrupo_id", profile.subgrupo_id ?? "");
+    } else {
+      usersQuery.eq("unidad_id", profile.unidad_id);
+    }
   }
 
   const activeQuery = supabase
@@ -46,25 +51,43 @@ export default async function DashboardPage() {
     .eq("activo", true);
 
   if (!isAdmin) {
-    activeQuery.eq("rol", "joven").eq("rama", profile.rama ?? "tropa");
+    activeQuery.eq("rol", "joven");
+    if (isLeader) {
+      activeQuery.eq("subgrupo_id", profile.subgrupo_id ?? "");
+    } else {
+      activeQuery.eq("unidad_id", profile.unidad_id);
+    }
   }
 
-  const subgruposQuery = supabase
+  const unidadesQuery = supabase
+    .from("unidades")
+    .select("id", { count: "exact", head: true });
+
+  if (!isAdmin) {
+    unidadesQuery.eq("id", profile.unidad_id);
+  }
+
+  const equiposQuery = supabase
     .from("subgrupos")
     .select("id", { count: "exact", head: true });
 
-  if (!isAdmin && profile.rama) {
-    subgruposQuery.eq("rama", profile.rama);
+  if (!isAdmin) {
+    if (isLeader) {
+      equiposQuery.eq("id", profile.subgrupo_id ?? "");
+    } else {
+      equiposQuery.eq("unidad_id", profile.unidad_id);
+    }
   }
 
   const evidenciasQuery = supabase
     .from("evidencias")
     .select("id", { count: "exact", head: true });
 
-  const [users, active, subgrupos, evidencias] = await Promise.all([
+  const [users, active, unidades, equipos, evidencias] = await Promise.all([
     countQuery(usersQuery),
     countQuery(activeQuery),
-    countQuery(subgruposQuery),
+    countQuery(unidadesQuery),
+    countQuery(equiposQuery),
     countQuery(evidenciasQuery),
   ]);
 
@@ -72,13 +95,17 @@ export default async function DashboardPage() {
     ? [
         { label: "Usuarios", value: users, icon: Users },
         { label: "Cuentas activas", value: active, icon: UserCheck },
-        { label: "Subgrupos", value: subgrupos, icon: UsersRound },
+        { label: "Unidades", value: unidades, icon: Building2 },
         { label: "Evidencias", value: evidencias, icon: Images },
       ]
     : [
-        { label: "Jóvenes de la rama", value: users, icon: Users },
+        {
+          label: isLeader ? "Jóvenes del equipo" : "Jóvenes de la unidad",
+          value: users,
+          icon: Users,
+        },
         { label: "Jóvenes activos", value: active, icon: UserCheck },
-        { label: "Subgrupos", value: subgrupos, icon: UsersRound },
+        { label: "Equipos", value: equipos, icon: UsersRound },
         { label: "Evidencias", value: evidencias, icon: Images },
       ];
 
@@ -88,8 +115,10 @@ export default async function DashboardPage() {
         title={`Hola, ${profile.nombres}`}
         description={
           isAdmin
-            ? "Administrá usuarios, subgrupos y catálogo. Revisá las evidencias en solo lectura."
-            : `Panel de la rama ${profile.rama ? RAMA_LABEL[profile.rama] : ""} para acompañar a los jóvenes y revisar sus evidencias.`
+            ? "Administrá unidades, usuarios y catálogo. Revisá evidencias y fichas en solo lectura."
+            : isLeader
+              ? `Panel de ${profile.subgrupo?.nombre ?? "tu equipo"} para acompañar a sus jóvenes.`
+              : `Panel de ${unidadLabel(profile.unidad)} para acompañar a los jóvenes y revisar sus evidencias.`
         }
         actions={
           isAdmin ? (
@@ -97,8 +126,8 @@ export default async function DashboardPage() {
               Nuevo usuario
             </Link>
           ) : (
-            <Link href="/evidencias" className={buttonClasses()}>
-              Ver evidencias
+            <Link href="/usuarios" className={buttonClasses()}>
+              {isLeader ? "Ver mi equipo" : "Ver jóvenes"}
             </Link>
           )
         }
@@ -128,38 +157,47 @@ export default async function DashboardPage() {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
+        {isAdmin ? (
+          <QuickCard
+            title="Unidades"
+            description="Unidades, pequeños equipos y miembros; Staff incluida."
+            href="/unidades"
+            cta="Gestionar unidades"
+          />
+        ) : (
+          <QuickCard
+            title={isLeader ? "Mi equipo" : "Mi unidad"}
+            description={
+              isLeader
+                ? "Jóvenes de tu pequeño equipo, con ficha y evidencias."
+                : "Jóvenes de tu unidad, equipos y fichas."
+            }
+            href="/usuarios"
+            cta={isLeader ? "Ver mi equipo" : "Ver jóvenes"}
+          />
+        )}
         <QuickCard
-          title="Usuarios y jóvenes"
+          title={isAdmin ? "Usuarios" : "Jóvenes"}
           description={
             isAdmin
-              ? "Altas, roles, ramas, subgrupos y estado de las cuentas."
-              : "Jóvenes de tu rama, su patrulla o equipo y su estado."
+              ? "Altas, roles, unidades, equipos y liderazgo."
+              : "Fichas, progreso y evidencias de tu alcance."
           }
           href="/usuarios"
           cta={isAdmin ? "Gestionar usuarios" : "Ver jóvenes"}
         />
         <QuickCard
           title="Catálogo"
-          description={
-            isAdmin
-              ? "Etapas y pruebas de Manada, Tropa y Clan."
-              : "Consulta de etapas y pruebas de la rama."
-          }
+          description="Etapas, pruebas y logros por unidad."
           href="/catalogo"
           cta="Abrir catálogo"
-        />
-        <QuickCard
-          title="Subgrupos"
-          description="Patrullas de Tropa y equipos de Comunidad."
-          href="/subgrupos"
-          cta="Ver subgrupos"
         />
         <QuickCard
           title="Evidencias"
           description={
             isAdmin
-              ? "Fotos y videos de todas las ramas, en solo lectura."
-              : "Fotos y videos que subieron los jóvenes de tu rama."
+              ? "Fotos y videos de todas las unidades, en solo lectura."
+              : "Fotos y videos de los jóvenes de tu alcance."
           }
           href="/evidencias"
           cta="Revisar evidencias"

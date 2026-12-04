@@ -10,29 +10,26 @@ import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { Profile, Subgrupo } from "@/lib/types";
 
-type SubgrupoOption = Pick<Subgrupo, "id" | "nombre" | "tipo" | "rama">;
+type EquipoOption = Pick<
+  Subgrupo,
+  "id" | "nombre" | "unidad_id" | "es_sin_asignar"
+>;
 
 export function AdultUserForm({
   user,
-  subgrupos,
+  equipos,
 }: {
   user: Profile;
-  subgrupos: SubgrupoOption[];
+  equipos: EquipoOption[];
 }) {
   const [state, formAction] = useActionState<UserFormState, FormData>(
     updateUserAction,
     { error: null },
   );
 
-  const admiteSubgrupo = user.rama === "tropa" || user.rama === "comunidad";
-  const options = subgrupos.filter((item) => item.rama === user.rama);
-
   return (
     <form action={formAction} className="space-y-5">
       <input type="hidden" name="id" value={user.id} />
-      {admiteSubgrupo ? null : (
-        <input type="hidden" name="subgrupo_id" value="" />
-      )}
 
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
@@ -43,32 +40,30 @@ export function AdultUserForm({
           htmlFor="activo"
           hint="Un joven inactivo no puede subir evidencias."
         >
-          <Select
-            id="activo"
-            name="activo"
-            defaultValue={String(user.activo)}
-          >
+          <Select id="activo" name="activo" defaultValue={String(user.activo)}>
             <option value="true">Activo</option>
             <option value="false">Inactivo</option>
           </Select>
         </Field>
 
-        {admiteSubgrupo ? (
-          <Field label="Subgrupo" htmlFor="subgrupo_id">
-            <Select
-              id="subgrupo_id"
-              name="subgrupo_id"
-              defaultValue={user.subgrupo_id ?? ""}
-            >
-              <option value="">Sin asignar</option>
-              {options.map((subgrupo) => (
-                <option key={subgrupo.id} value={subgrupo.id}>
-                  {subgrupo.nombre}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        ) : null}
+        <Field
+          label="Pequeño equipo"
+          htmlFor="subgrupo_id"
+          hint="Al eliminar un equipo, sus jóvenes pasan a Sin asignar."
+        >
+          <Select
+            id="subgrupo_id"
+            name="subgrupo_id"
+            defaultValue={user.subgrupo_id ?? equipos[0]?.id ?? ""}
+          >
+            {equipos.map((equipo) => (
+              <option key={equipo.id} value={equipo.id}>
+                {equipo.nombre}
+                {equipo.es_sin_asignar ? " (por defecto)" : ""}
+              </option>
+            ))}
+          </Select>
+        </Field>
       </div>
 
       <div className="flex items-center justify-end border-t border-border pt-4">

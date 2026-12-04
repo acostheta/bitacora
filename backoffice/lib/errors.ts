@@ -17,7 +17,23 @@ export function humanizeDbError(message: string | null | undefined): string {
   }
 
   if (m.includes("subgrupos_tipo_rama_check")) {
-    return "Las patrullas son de Tropa y los equipos de Comunidad.";
+    return "El tipo de equipo no coincide con la rama de la unidad.";
+  }
+
+  if (m.includes("unidades_nombre_unique")) {
+    return "Ya existe una unidad con ese nombre.";
+  }
+
+  if (m.includes("subgrupos_unidad_nombre_unique")) {
+    return "Ya existe un equipo con ese nombre en la unidad.";
+  }
+
+  if (m.includes("subgrupos_sin_asignar_unique")) {
+    return "La unidad ya tiene un equipo Sin asignar.";
+  }
+
+  if (m.includes("profiles_unidad_id_fkey")) {
+    return "No se puede eliminar la unidad porque tiene miembros.";
   }
 
   if (m.includes("etapas_rama_codigo_unique")) {

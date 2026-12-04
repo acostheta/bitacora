@@ -2,27 +2,23 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import {
-  RAMAS,
   ROLES,
   type Profile,
-  type Rama,
   type Subgrupo,
+  type Unidad,
 } from "@/lib/types";
-import {
-  pageRange,
-  totalPages,
-} from "@/lib/utils";
+import { pageRange, totalPages } from "@/lib/utils";
 
 export const USERS_PAGE_SIZE = 20;
 
 const PROFILE_SELECT =
-  "id, nombres, apellidos, email, fecha_nacimiento, avatar_url, rol, rama, subgrupo_id, activo, created_at, updated_at, subgrupo:subgrupos(id, nombre, tipo, rama)";
+  "id, nombres, apellidos, email, fecha_nacimiento, avatar_url, rol, rama, unidad_id, subgrupo_id, es_lider, activo, created_at, updated_at, unidad:unidades(id, nombre, tipo, es_staff), subgrupo:subgrupos(id, nombre, tipo, rama, unidad_id, es_sin_asignar)";
 
 export type UserFilters = {
   q: string;
   rol: string;
-  rama: string;
-  subgrupo: string;
+  unidad: string;
+  equipo: string;
   activo: string;
   page: number;
 };
@@ -41,16 +37,14 @@ const UUID_REGEX =
 export function parseUserFilters(params: {
   q?: string;
   rol?: string;
-  rama?: string;
-  subgrupo?: string;
+  unidad?: string;
+  equipo?: string;
   activo?: string;
   page?: string;
 }): UserFilters {
   const rol = ROLES.includes(params.rol as never) ? params.rol! : "todos";
-  const rama = RAMAS.includes(params.rama as never) ? params.rama! : "todas";
-  const subgrupo = UUID_REGEX.test(params.subgrupo ?? "")
-    ? params.subgrupo!
-    : "";
+  const unidad = UUID_REGEX.test(params.unidad ?? "") ? params.unidad! : "";
+  const equipo = UUID_REGEX.test(params.equipo ?? "") ? params.equipo! : "";
   const activo = ["activos", "inactivos"].includes(params.activo ?? "")
     ? params.activo!
     : "todos";
@@ -59,8 +53,8 @@ export function parseUserFilters(params: {
   return {
     q: (params.q ?? "").trim().slice(0, 80),
     rol,
-    rama,
-    subgrupo,
+    unidad,
+    equipo,
     activo,
     page,
   };
@@ -71,7 +65,10 @@ export function cleanSearch(value: string) {
 }
 
 export async function listProfiles(
-  viewer: Pick<Profile, "rol" | "rama">,
+  viewer: Pick<
+    Profile,
+    "rol" | "unidad_id" | "subgrupo_id" | "es_lider"
+  >,
   filters: UserFilters,
 ): Promise<UserListResult> {
   const supabase = await createClient();
@@ -81,14 +78,27 @@ export async function listProfiles(
     .from("profiles")
     .select(PROFILE_SELECT, { count: "exact" });
 
-  if (viewer.rol === "adulto") {
-    query = query.eq("rol", "joven").eq("rama", viewer.rama ?? "tropa");
-  } else {
+  if (viewer.rol === "admin") {
     if (filters.rol !== "todos") query = query.eq("rol", filters.rol);
-    if (filters.rama !== "todas") query = query.eq("rama", filters.rama);
+    if (filters.unidad) query = query.eq("unidad_id", filters.unidad);
+    if (filters.equipo) query = query.eq("subgrupo_id", filters.equipo);
+  } else if (viewer.rol === "adulto") {
+    query = query.eq("rol", "joven").eq("unidad_id", viewer.unidad_id);
+    if (filters.equipo) query = query.eq("subgrupo_id", filters.equipo);
+  } else if (viewer.rol === "joven" && viewer.es_lider) {
+    query = query
+      .eq("rol", "joven")
+      .eq("subgrupo_id", viewer.subgrupo_id ?? "");
+  } else {
+    return {
+      rows: [],
+      total: 0,
+      page: 1,
+      pageSize: USERS_PAGE_SIZE,
+      totalPages: 1,
+    };
   }
 
-  if (filters.subgrupo) query = query.eq("subgrupo_id", filters.subgrupo);
   if (filters.activo === "activos") query = query.eq("activo", true);
   if (filters.activo === "inactivos") query = query.eq("activo", false);
 
@@ -129,30 +139,59 @@ export async function getProfileById(id: string): Promise<Profile | null> {
   return (data as unknown as Profile | null) ?? null;
 }
 
-export async function listSubgrupoOptions(
-  viewer: Pick<Profile, "rol" | "rama">,
-): Promise<Pick<Subgrupo, "id" | "nombre" | "tipo" | "rama">[]> {
+export async function listUnidadesOptions(
+  viewer: Pick<Profile, "rol" | "unidad_id">,
+): Promise<Pick<Unidad, "id" | "nombre" | "tipo" | "es_staff">[]> {
   const supabase = await createClient();
   let query = supabase
-    .from("subgrupos")
-    .select("id, nombre, tipo, rama")
-    .order("rama")
+    .from("unidades")
+    .select("id, nombre, tipo, es_staff")
+    .order("es_staff")
+    .order("tipo")
     .order("nombre");
 
-  if (viewer.rol === "adulto" && viewer.rama) {
-    query = query.eq("rama", viewer.rama);
+  if (viewer.rol !== "admin") {
+    query = query.eq("id", viewer.unidad_id).eq("es_staff", false);
   }
 
   const { data, error } = await query;
   if (error) throw new Error(error.message);
 
-  return (data ?? []) as Pick<Subgrupo, "id" | "nombre" | "tipo" | "rama">[];
+  return (data ?? []) as Pick<Unidad, "id" | "nombre" | "tipo" | "es_staff">[];
 }
 
-export function subgruposForRama(
-  subgrupos: Pick<Subgrupo, "id" | "nombre" | "tipo" | "rama">[],
-  rama: Rama | "",
+export async function listEquiposOptions(
+  viewer: Pick<Profile, "rol" | "unidad_id" | "subgrupo_id">,
+): Promise<
+  Pick<Subgrupo, "id" | "nombre" | "unidad_id" | "es_sin_asignar">[]
+> {
+  const supabase = await createClient();
+  let query = supabase
+    .from("subgrupos")
+    .select("id, nombre, unidad_id, es_sin_asignar")
+    .order("es_sin_asignar", { ascending: false })
+    .order("nombre");
+
+  if (viewer.rol !== "admin") {
+    query = query.eq("unidad_id", viewer.unidad_id);
+  }
+
+  if (viewer.rol === "joven") {
+    query = query.eq("id", viewer.subgrupo_id ?? "");
+  }
+
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+
+  return (data ?? []) as Pick<
+    Subgrupo,
+    "id" | "nombre" | "unidad_id" | "es_sin_asignar"
+  >[];
+}
+
+export function equiposDeUnidad(
+  equipos: Pick<Subgrupo, "id" | "nombre" | "unidad_id" | "es_sin_asignar">[],
+  unidadId: string,
 ) {
-  if (!rama) return [];
-  return subgrupos.filter((subgrupo) => subgrupo.rama === rama);
+  return equipos.filter((equipo) => equipo.unidad_id === unidadId);
 }

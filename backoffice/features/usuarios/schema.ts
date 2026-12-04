@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { RAMAS, ROLES } from "@/lib/types";
+import { ROLES } from "@/lib/types";
 
 const emailSchema = z
   .string()
@@ -28,52 +28,36 @@ const baseUserSchema = z
     email: emailSchema,
     fecha_nacimiento: fechaSchema,
     rol: z.enum(ROLES, { message: "Elegí un rol válido." }),
-    rama: z.union([z.enum(RAMAS), z.literal("")]),
+    unidad_id: z.string().uuid("Elegí una unidad."),
     subgrupo_id: z.union([z.string().uuid(), z.literal("")]),
+    es_lider: z.enum(["true", "false"]).transform((value) => value === "true"),
     activo: z.enum(["true", "false"]).transform((value) => value === "true"),
   })
   .superRefine((value, ctx) => {
-    if (value.rol === "admin") {
-      if (value.rama !== "") {
-        ctx.addIssue({
-          code: "custom",
-          path: ["rama"],
-          message: "El administrador no tiene rama.",
-        });
-      }
-      if (value.subgrupo_id !== "") {
+    if (value.rol === "joven") {
+      if (value.subgrupo_id === "") {
         ctx.addIssue({
           code: "custom",
           path: ["subgrupo_id"],
-          message: "El administrador no tiene subgrupo.",
+          message: "El joven debe tener un pequeño equipo.",
         });
       }
       return;
     }
 
-    if (value.rol === "adulto") {
-      if (value.rama === "") {
-        ctx.addIssue({
-          code: "custom",
-          path: ["rama"],
-          message: "Elegí la rama del adulto.",
-        });
-      }
-      if (value.subgrupo_id !== "") {
-        ctx.addIssue({
-          code: "custom",
-          path: ["subgrupo_id"],
-          message: "El adulto no tiene subgrupo.",
-        });
-      }
-      return;
-    }
-
-    if (value.subgrupo_id !== "" && value.rama !== "tropa" && value.rama !== "comunidad") {
+    if (value.subgrupo_id !== "") {
       ctx.addIssue({
         code: "custom",
         path: ["subgrupo_id"],
-        message: "Solo Tropa y Comunidad admiten subgrupo.",
+        message: "Solo los jóvenes tienen pequeño equipo.",
+      });
+    }
+
+    if (value.es_lider) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["es_lider"],
+        message: "Solo los jóvenes pueden ser líderes.",
       });
     }
   });
@@ -92,7 +76,7 @@ export const updateUserSchema = baseUserSchema.extend({
 export const adultUpdateSchema = z.object({
   id: z.string().uuid("Usuario inválido."),
   activo: z.enum(["true", "false"]).transform((value) => value === "true"),
-  subgrupo_id: z.union([z.string().uuid(), z.literal("")]),
+  subgrupo_id: z.string().uuid("Elegí un equipo."),
 });
 
 export const passwordSchema = z.object({

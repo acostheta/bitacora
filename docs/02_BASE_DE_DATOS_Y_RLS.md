@@ -2,6 +2,8 @@
 
 ## 1. Diagrama entidad-relación
 
+> El diagrama base no incluye `unidades`, `indicadores_logro` ni `logros_joven`; ver las secciones 3 y 4.
+
 ```mermaid
 erDiagram
     auth_users ||--|| profiles : "1 a 1"
@@ -103,22 +105,37 @@ create type public.tipo_media as enum ('foto', 'video');
 
 ## 3. Tablas
 
-### `subgrupos`
+### `unidades`
 
 | Columna | Tipo | Regla |
 |---|---|---|
 | `id` | uuid | PK |
+| `nombre` | text | único por `lower(nombre)` |
+| `tipo` | rama_scout | `manada`, `tropa`, `comunidad` o `clan`; null en Staff |
+| `es_staff` | boolean | solo una unidad Staff, privada |
+| `created_at` / `updated_at` | timestamptz | auditoría |
+
+- Puede haber varias unidades del mismo tipo.
+- El tipo no se cambia después de crear la unidad.
+- Al crear una unidad se crea su equipo “Sin asignar”.
+
+### `subgrupos` (pequeños equipos)
+
+| Columna | Tipo | Regla |
+|---|---|---|
+| `id` | uuid | PK |
+| `unidad_id` | uuid | FK a `unidades`, obligatorio |
 | `nombre` | text | no vacío |
 | `tipo` | tipo_subgrupo | `patrulla` o `equipo` |
-| `rama` | rama_scout | `tropa` o `comunidad` según el tipo |
-| `created_at` | timestamptz | default now() |
-| `updated_at` | timestamptz | trigger |
+| `rama` | rama_scout | derivada de la unidad; null en Staff |
+| `es_sin_asignar` | boolean | uno por unidad, protegido |
+| `created_at` / `updated_at` | timestamptz | auditoría |
 
 Restricciones:
 
-- `patrulla` solo existe en `tropa`.
-- `equipo` solo existe en `comunidad`.
-- `unique (rama, tipo, nombre)`.
+- `unique (unidad_id, lower(nombre))`.
+- Un solo `es_sin_asignar` por unidad.
+- Al borrar un equipo, sus perfiles pasan al “Sin asignar” de la unidad.
 
 ### `profiles`
 
@@ -131,20 +148,21 @@ Restricciones:
 | `fecha_nacimiento` | date | opcional |
 | `avatar_url` | text | opcional |
 | `rol` | rol_usuario | default `joven` |
-| `rama` | rama_scout | null para admin; obligatoria para adulto |
-| `subgrupo_id` | uuid | FK a `subgrupos`, solo jóvenes de Tropa o Comunidad |
+| `rama` | rama_scout | sincronizada desde la unidad; null en Staff |
+| `unidad_id` | uuid | FK a `unidades`, obligatorio |
+| `subgrupo_id` | uuid | FK a `subgrupos`; obligatorio para jóvenes |
+| `es_lider` | boolean | solo jóvenes de Tropa/Comunidad |
 | `activo` | boolean | default `false` |
 | `created_at` / `updated_at` | timestamptz | auditoría |
 
 Reglas:
 
-- Admin: `rama = null`, `subgrupo_id = null`.
-- Adulto: `rama` obligatoria, `subgrupo_id = null`.
-- Joven: `rama` puede ser null mientras la cuenta está pendiente.
-- Joven de Manada o Clan: `subgrupo_id = null`.
-- Joven de Tropa: `subgrupo_id` debe ser una patrulla.
-- Joven de Comunidad: `subgrupo_id` debe ser un equipo.
-- Un joven de Tropa o Comunidad puede tener `subgrupo_id = null` mientras se le asigna.
+- Admin: pertenece a Staff, sin equipo, sin liderazgo.
+- Adulto: unidad obligatoria, sin equipo, sin liderazgo.
+- Joven: unidad y equipo obligatorios.
+- Joven líder: `es_lider = true` solo en Tropa o Comunidad.
+- Manada y Clan no admiten liderazgo.
+- Un joven en Staff existe solo para cuentas pendientes y queda inactivo.
 
 ### `etapas`
 
@@ -247,10 +265,15 @@ Restricciones:
 |---|---|---|
 | `current_rol()` | rol_usuario | Rol del usuario autenticado |
 | `current_rama()` | rama_scout | Rama del usuario autenticado |
+| `current_unidad()` | uuid | Unidad del perfil autenticado |
+| `current_equipo()` | uuid | Pequeño equipo del perfil autenticado |
 | `is_admin()` | boolean | Atajo de rol |
 | `is_adulto()` | boolean | Atajo de rol |
 | `is_joven()` | boolean | Atajo de rol |
-| `puede_ver_evidencia(uuid)` | boolean | Autor o adulto de la misma rama |
+| `is_lider()` | boolean | Joven con `es_lider` |
+| `puede_ver_joven(uuid)` | boolean | Autor, admin, adulto de la unidad o líder del equipo |
+| `puede_ver_evidencia(uuid)` | boolean | Delega en `puede_ver_joven` |
+| `unidades_registro()` | tabla | Unidades/equipos para auto-registro, sin Staff |
 | `prueba_pertenece_a_rama(uuid, rama_scout)` | boolean | Validación de catálogo |
 
 Todas son `security definer` y `stable` para evitar recursión de RLS.
@@ -262,8 +285,11 @@ Todas son `security definer` y `stable` para evitar recursión de RLS.
 | `on_auth_user_created` | `auth.users` | Crea el perfil al registrarse |
 | `on_auth_user_email_updated` | `auth.users` | Sincroniza el email |
 | `profiles_set_updated_at` | `profiles` | Actualiza `updated_at` |
-| `profiles_validar_subgrupo` | `profiles` | Valida patrulla/equipo |
-| `profiles_proteger_campos` | `profiles` | Protege rol, rama y email. El adulto puede cambiar subgrupo y activo de jóvenes de su rama |
+| `profiles_validar_subgrupo` | `profiles` | Valida unidad, equipo, rama y liderazgo |
+| `profiles_proteger_campos` | `profiles` | Protege rol, unidad, rama, liderazgo y email. El adulto puede cambiar equipo y estado de jóvenes de su unidad |
+| `unidades_set_updated_at` | `unidades` | Actualiza `updated_at` |
+| `unidades_crear_equipo_sin_asignar` | `unidades` | Crea el equipo “Sin asignar” |
+| `subgrupos_reasignar_antes_borrar` | `subgrupos` | Reasigna jóvenes a “Sin asignar” |
 | `subgrupos_set_updated_at` | `subgrupos` | Actualiza `updated_at` |
 | `etapas_set_updated_at` | `etapas` | Actualiza `updated_at` |
 | `pruebas_set_updated_at` | `pruebas` | Actualiza `updated_at` |
@@ -274,24 +300,28 @@ Todas son `security definer` y `stable` para evitar recursión de RLS.
 
 ## 5. Matriz RLS
 
-| Tabla | Admin | Adulto | Joven |
-|---|---|---|---|
-| `subgrupos` | CRUD total | CRUD de su rama | Lee |
-| `profiles` | CRUD total | Lee y edita datos básicos de su rama | Lee y edita sus datos básicos |
-| `etapas` | CRUD total | Lee catálogo de su rama | Lee catálogo de su rama |
-| `pruebas` | CRUD total | Lee catálogo de su rama | Lee catálogo de su rama |
-| `clan_actividades` | CRUD total | Lee catálogo | Lee catálogo |
-| `clan_actividades_personales` | Lee todas | Lee las de su rama | CRUD de las propias |
-| `evidencias` | Lee todas | Lee evidencias de su rama | CRUD de sus propias evidencias |
-| `admin_audit_log` | Lee | Sin acceso | Sin acceso |
+| Tabla | Admin | Adulto | Joven líder | Joven |
+|---|---|---|---|---|
+| `unidades` | CRUD total | Lee su unidad | Lee su unidad | Lee su unidad |
+| `subgrupos` | CRUD total | CRUD de su unidad | Lee su unidad | Lee su unidad |
+| `profiles` | CRUD total | Lee jóvenes de su unidad; edita equipo/estado | Lee jóvenes de su equipo | Lee y edita sus datos básicos |
+| `etapas` | CRUD total | Lee catálogo | Lee catálogo | Lee catálogo |
+| `pruebas` | CRUD total | Lee catálogo | Lee catálogo | Lee catálogo |
+| `indicadores_logro` | CRUD total | Lee catálogo | Lee catálogo | Lee catálogo |
+| `clan_actividades` | CRUD total | Lee catálogo | Lee catálogo | Lee catálogo |
+| `clan_actividades_personales` | Lee todas | Lee las de su unidad | Lee las de su equipo | CRUD de las propias |
+| `logros_joven` | Lee todos | Lee los de su unidad | Lee los de su equipo | CRUD de los propios |
+| `evidencias` | Lee todas | Lee las de su unidad | Lee las de su equipo | CRUD de las propias |
+| `admin_audit_log` | Lee | Sin acceso | Sin acceso | Sin acceso |
 
 Notas:
 
-- El admin lee evidencias de todas las ramas, pero no las crea, edita ni elimina.
-- El adulto no puede crear, editar ni eliminar evidencias.
+- El admin lee evidencias y logros de todas las unidades, pero no los crea, edita ni elimina.
+- El adulto y el líder no pueden crear, editar ni eliminar evidencias ajenas.
 - Un joven no puede crear evidencias para otro joven.
-- Un joven de Comunidad no puede leer etapas ni pruebas.
+- Staff queda fuera de la RLS de adultos y líderes.
 - La protección de columnas de `profiles` se hace con trigger, no solo con RLS.
+- El auto-registro usa `unidades_registro()` para listar unidades/equipos sin exponer miembros.
 
 ## 6. Storage
 
@@ -300,8 +330,10 @@ Notas:
 - Privado.
 - Ruta: `{joven_id}/{evidencia_id}.{ext}`.
 - El joven puede insertar, leer, actualizar y borrar sus propios objetos.
-- El adulto puede leer objetos de jóvenes de su rama.
+- El adulto puede leer objetos de jóvenes de su unidad.
+- El líder puede leer objetos de jóvenes de su equipo.
 - El admin puede leer todos los objetos de evidencias, sin escribir.
+- Staff queda fuera del alcance de adultos y líderes.
 - Las URLs se generan firmadas desde la app y el backoffice.
 
 ### Bucket `avatars`
@@ -318,14 +350,17 @@ Archivos:
 - `supabase/migrations/0002_seed_tropa.sql`: etapas, grupos y requisitos de Tropa.
 - `scripts/seed_demo_users.py`: usuarios demo con `service_role`.
 
-Los seeds de catálogo son idempotentes. Incluyen Tropa, Manada y Clan.
+Los seeds de catálogo son idempotentes. Incluyen Tropa, Manada, Comunidad y Clan, además de los indicadores de logro.
 
 ### Usuarios demo
 
 | Rol | Email | Contraseña |
 |---|---|---|
-| Joven Tropa | `joven.tropa@bitacora.dev` | `Bitacora123!` |
-| Adulto | `adulto@bitacora.dev` | `Bitacora123!` |
+| Joven Tropa (guía) | `joven.tropa@bitacora.dev` | `Bitacora123!` |
+| Joven Manada | `joven.manada@bitacora.dev` | `Bitacora123!` |
+| Joven Clan | `joven.clan@bitacora.dev` | `Bitacora123!` |
+| Adulto Tropa | `adulto@bitacora.dev` | `Bitacora123!` |
+| Adulto Clan | `adulto.clan@bitacora.dev` | `Bitacora123!` |
 | Admin | `admin@bitacora.dev` | `Bitacora123!` |
 
 El script crea el usuario en Auth y actualiza su perfil. Requiere `SUPABASE_SERVICE_ROLE_KEY` en `.env`, nunca en Flutter.
@@ -341,7 +376,13 @@ supabase/
 │   ├── 0012_adulto_gestion_jovenes.sql
 │   ├── 0013_catalogo_delete_guards.sql
 │   ├── 0014_self_signup_rama.sql
-│   └── 0015_admin_evidencias.sql
+│   ├── 0015_admin_evidencias.sql
+│   ├── 0016_indicadores_logro.sql
+│   ├── 0017_seed_indicadores_logro.sql
+│   ├── 0018_comunidad_etapas.sql
+│   ├── 0019_seed_comunidad_logros.sql
+│   ├── 0020_unidades_equipos.sql
+│   └── 0021_self_signup_unidad.sql
 └── tests/
     └── 0001_rls.test.sql
 ```

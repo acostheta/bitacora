@@ -17,7 +17,21 @@ import { requireAdmin, requireStaff } from "@/lib/auth/session";
 import { humanizeAuthError, humanizeDbError } from "@/lib/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile, Rol } from "@/lib/types";
+import { puedeSerLider, type Rama } from "@/lib/types";
+
+type UnidadInfo = {
+  id: string;
+  nombre: string;
+  tipo: Rama | null;
+  es_staff: boolean;
+};
+
+type EquipoInfo = {
+  id: string;
+  nombre: string;
+  unidad_id: string;
+  es_sin_asignar: boolean;
+};
 
 function readBaseFields(formData: FormData) {
   return {
@@ -26,10 +40,33 @@ function readBaseFields(formData: FormData) {
     email: String(formData.get("email") ?? ""),
     fecha_nacimiento: String(formData.get("fecha_nacimiento") ?? ""),
     rol: String(formData.get("rol") ?? "joven"),
-    rama: String(formData.get("rama") ?? ""),
+    unidad_id: String(formData.get("unidad_id") ?? ""),
     subgrupo_id: String(formData.get("subgrupo_id") ?? ""),
+    es_lider: String(formData.get("es_lider") ?? "false"),
     activo: String(formData.get("activo") ?? "false"),
   };
+}
+
+async function fetchUnidad(id: string): Promise<UnidadInfo | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("unidades")
+    .select("id, nombre, tipo, es_staff")
+    .eq("id", id)
+    .maybeSingle();
+
+  return (data as UnidadInfo | null) ?? null;
+}
+
+async function fetchEquipo(id: string): Promise<EquipoInfo | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("subgrupos")
+    .select("id, nombre, unidad_id, es_sin_asignar")
+    .eq("id", id)
+    .maybeSingle();
+
+  return (data as EquipoInfo | null) ?? null;
 }
 
 function profilePayload(values: {
@@ -37,9 +74,10 @@ function profilePayload(values: {
   apellidos: string;
   email: string;
   fecha_nacimiento: string;
-  rol: Rol;
-  rama: string;
+  rol: "admin" | "adulto" | "joven";
+  unidad_id: string;
   subgrupo_id: string;
+  es_lider: boolean;
   activo: boolean;
 }) {
   return {
@@ -48,10 +86,55 @@ function profilePayload(values: {
     email: values.email,
     fecha_nacimiento: values.fecha_nacimiento || null,
     rol: values.rol,
-    rama: values.rol === "admin" ? null : values.rama || null,
+    unidad_id: values.unidad_id,
     subgrupo_id: values.subgrupo_id || null,
+    es_lider: values.es_lider,
     activo: values.activo,
   };
+}
+
+async function validarUnidadEquipo(values: {
+  rol: "admin" | "adulto" | "joven";
+  unidad_id: string;
+  subgrupo_id: string;
+  es_lider: boolean;
+}): Promise<{ error?: string; unidad?: UnidadInfo; equipo?: EquipoInfo }> {
+  const unidad = await fetchUnidad(values.unidad_id);
+  if (!unidad) return { error: "La unidad no existe." };
+
+  if (values.rol === "admin" && !unidad.es_staff) {
+    return { error: "Los administradores pertenecen a la unidad Staff." };
+  }
+
+  if (values.rol !== "joven") {
+    if (values.subgrupo_id !== "") {
+      return { error: "Solo los jóvenes tienen pequeño equipo." };
+    }
+    if (values.es_lider) {
+      return { error: "Solo los jóvenes pueden ser líderes." };
+    }
+    return { unidad };
+  }
+
+  if (!values.subgrupo_id) {
+    return { error: "El joven debe tener un pequeño equipo." };
+  }
+
+  const equipo = await fetchEquipo(values.subgrupo_id);
+  if (!equipo || equipo.unidad_id !== unidad.id) {
+    return { error: "El equipo no pertenece a la unidad elegida." };
+  }
+
+  if (values.es_lider) {
+    if (unidad.es_staff || !puedeSerLider(unidad.tipo)) {
+      return {
+        error:
+          "Solo los jóvenes de Tropa y Comunidad pueden ser líderes.",
+      };
+    }
+  }
+
+  return { unidad, equipo };
 }
 
 export async function createUserAction(
@@ -73,6 +156,9 @@ export async function createUserAction(
   }
 
   const values = parsed.data;
+  const validacion = await validarUnidadEquipo(values);
+  if (validacion.error) return { error: validacion.error };
+
   const admin = createAdminClient();
 
   const { data: created, error: authError } = await admin.auth.admin.createUser({
@@ -113,12 +199,15 @@ export async function createUserAction(
     detalle: {
       email: values.email,
       rol: values.rol,
-      rama: values.rol === "admin" ? null : values.rama || null,
+      unidad_id: values.unidad_id,
+      subgrupo_id: values.subgrupo_id || null,
+      es_lider: values.es_lider,
       activo: values.activo,
     },
   });
 
   revalidatePath("/usuarios");
+  revalidatePath("/unidades");
   revalidatePath("/");
   redirect(`/usuarios/${created.user.id}?creado=1`);
 }
@@ -133,11 +222,15 @@ export async function updateUserAction(
     return updateUserAsAdult(session.profile, formData);
   }
 
+  if (session.profile.rol === "joven") {
+    return { error: "Los líderes no pueden editar usuarios." };
+  }
+
   return updateUserAsAdmin(session.profile, formData);
 }
 
 async function updateUserAsAdmin(
-  actor: Profile,
+  actor: NonNullable<Awaited<ReturnType<typeof requireStaff>>["profile"]>,
   formData: FormData,
 ): Promise<UserFormState> {
   if (actor.rol !== "admin") {
@@ -164,13 +257,21 @@ async function updateUserAsAdmin(
   }
 
   if (values.id === actor.id) {
-    if (values.rol !== "admin" || !values.activo) {
+    if (
+      values.rol !== "admin" ||
+      !values.activo ||
+      values.es_lider ||
+      values.subgrupo_id !== ""
+    ) {
       return {
         error:
           "No podés quitarte el rol de administrador ni desactivar tu propia cuenta.",
       };
     }
   }
+
+  const validacion = await validarUnidadEquipo(values);
+  if (validacion.error) return { error: validacion.error };
 
   if (values.email !== target.email) {
     const admin = createAdminClient();
@@ -202,15 +303,17 @@ async function updateUserAsAdmin(
     detalle: {
       antes: {
         rol: target.rol,
-        rama: target.rama,
+        unidad_id: target.unidad_id,
         subgrupo_id: target.subgrupo_id,
+        es_lider: target.es_lider,
         activo: target.activo,
         email: target.email,
       },
       despues: {
         rol: values.rol,
-        rama: values.rol === "admin" ? null : values.rama || null,
+        unidad_id: values.unidad_id,
         subgrupo_id: values.subgrupo_id || null,
+        es_lider: values.es_lider,
         activo: values.activo,
         email: values.email,
       },
@@ -219,13 +322,15 @@ async function updateUserAsAdmin(
 
   revalidatePath("/usuarios");
   revalidatePath(`/usuarios/${values.id}`);
+  revalidatePath("/unidades");
+  revalidatePath(`/unidades/${values.unidad_id}`);
   revalidatePath("/");
 
   return { error: null, success: "Cambios guardados." };
 }
 
 async function updateUserAsAdult(
-  actor: Profile,
+  actor: NonNullable<Awaited<ReturnType<typeof requireStaff>>["profile"]>,
   formData: FormData,
 ): Promise<UserFormState> {
   const parsed = adultUpdateSchema.safeParse({
@@ -244,16 +349,17 @@ async function updateUserAsAdult(
   const values = parsed.data;
   const target = await getProfileById(values.id);
 
-  if (!target || target.rol !== "joven" || target.rama !== actor.rama) {
-    return { error: "Ese joven no pertenece a tu rama." };
+  if (
+    !target ||
+    target.rol !== "joven" ||
+    target.unidad_id !== actor.unidad_id
+  ) {
+    return { error: "Ese joven no pertenece a tu unidad." };
   }
 
-  if (
-    values.subgrupo_id !== "" &&
-    target.rama !== "tropa" &&
-    target.rama !== "comunidad"
-  ) {
-    return { error: "Esta rama no admite subgrupo." };
+  const equipo = await fetchEquipo(values.subgrupo_id);
+  if (!equipo || equipo.unidad_id !== actor.unidad_id) {
+    return { error: "El equipo no pertenece a tu unidad." };
   }
 
   const supabase = await createClient();
@@ -261,7 +367,7 @@ async function updateUserAsAdult(
     .from("profiles")
     .update({
       activo: values.activo,
-      subgrupo_id: values.subgrupo_id || null,
+      subgrupo_id: equipo.id,
     })
     .eq("id", values.id);
 
@@ -276,15 +382,13 @@ async function updateUserAsAdult(
     entidadId: values.id,
     detalle: {
       antes: { activo: target.activo, subgrupo_id: target.subgrupo_id },
-      despues: {
-        activo: values.activo,
-        subgrupo_id: values.subgrupo_id || null,
-      },
+      despues: { activo: values.activo, subgrupo_id: equipo.id },
     },
   });
 
   revalidatePath("/usuarios");
   revalidatePath(`/usuarios/${values.id}`);
+  revalidatePath("/unidades");
   revalidatePath("/");
 
   return { error: null, success: "Cambios guardados." };

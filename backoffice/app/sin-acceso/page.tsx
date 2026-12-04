@@ -24,7 +24,12 @@ const MOTIVOS: Record<string, { titulo: string; detalle: string }> = {
   },
   permiso: {
     titulo: "No tenés permiso para esta sección",
-    detalle: "Esta pantalla está reservada para administradores.",
+    detalle: "Esta pantalla está reservada para administradores o adultos.",
+  },
+  staff: {
+    titulo: "Esta cuenta pertenece a Staff",
+    detalle:
+      "La unidad Staff es privada y solo la administra el equipo de Bitácora.",
   },
 };
 

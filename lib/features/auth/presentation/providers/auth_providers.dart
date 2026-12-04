@@ -4,11 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/constants/enums.dart';
 import '../../../../core/supabase/supabase_providers.dart';
+import '../../../../data/models/unidad_registro_model.dart';
 import '../../../../data/models/user_profile_model.dart';
 import '../../data/auth_repository.dart';
 import '../../data/profile_repository.dart';
+import '../../data/registro_repository.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(supabaseClientProvider)),
@@ -16,6 +17,14 @@ final authRepositoryProvider = Provider<AuthRepository>(
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => ProfileRepository(ref.watch(supabaseClientProvider)),
+);
+
+final registroRepositoryProvider = Provider<RegistroRepository>(
+  (ref) => RegistroRepository(ref.watch(supabaseClientProvider)),
+);
+
+final unidadesRegistroProvider = FutureProvider<List<UnidadRegistroModel>>(
+  (ref) => ref.watch(registroRepositoryProvider).getUnidades(),
 );
 
 final authStateChangesProvider = StreamProvider<AuthState>((ref) {
@@ -52,7 +61,8 @@ class AuthController extends AsyncNotifier<void> {
     required String password,
     required String nombres,
     required String apellidos,
-    required RamaScout rama,
+    required String unidadId,
+    required String subgrupoId,
   }) async {
     state = const AsyncLoading();
     AuthResponse? response;
@@ -64,7 +74,8 @@ class AuthController extends AsyncNotifier<void> {
             password: password,
             nombres: nombres,
             apellidos: apellidos,
-            rama: rama,
+            unidadId: unidadId,
+            subgrupoId: subgrupoId,
           );
     });
     return state.hasError ? null : response;

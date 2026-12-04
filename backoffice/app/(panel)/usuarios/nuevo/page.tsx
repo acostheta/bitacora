@@ -2,23 +2,35 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { buttonClasses } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { AdminUserForm } from "@/features/usuarios/components/admin-user-form";
-import { listSubgrupoOptions } from "@/features/usuarios/queries";
+import {
+  listEquiposOptions,
+  listUnidadesOptions,
+} from "@/features/usuarios/queries";
 import { requireAdmin } from "@/lib/auth/session";
 
 export const metadata = { title: "Nuevo usuario" };
 
 export default async function NuevoUsuarioPage() {
   const { profile } = await requireAdmin();
-  const subgrupos = await listSubgrupoOptions(profile);
+  const [unidades, equipos] = await Promise.all([
+    listUnidadesOptions(profile),
+    listEquiposOptions(profile),
+  ]);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Nuevo usuario"
-        description="Crea la cuenta en Supabase Auth y completa el perfil de Bitácora."
+        description="Crea la cuenta en Supabase Auth, asígnale unidad y pequeño equipo, y define su rol."
         actions={
           <Link
             href="/usuarios"
@@ -39,7 +51,11 @@ export default async function NuevoUsuarioPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <AdminUserForm mode="create" subgrupos={subgrupos} />
+          <AdminUserForm
+            mode="create"
+            unidades={unidades}
+            equipos={equipos}
+          />
         </CardContent>
       </Card>
     </div>

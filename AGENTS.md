@@ -2,9 +2,11 @@
 
 ## Contexto
 
-Bitácora es una app Flutter para el Adelanto Progresivo Scout de la ASV. El MVP actual cubre solo jóvenes de la rama **Tropa**, con auth por email/contraseña, catálogo de 3 etapas, subida de evidencias y perfil editable.
+Bitácora es una app Flutter para el Adelanto Progresivo Scout de la ASV. Cubre jóvenes de Manada, Tropa, Comunidad y Clan, con auth por email/contraseña, catálogo, indicadores de logro, subida de evidencias y perfil editable.
 
-El repo también incluye `backoffice/`: una app web Next.js + TypeScript para administradores y adultos, conectada al mismo proyecto Supabase.
+El repo también incluye `backoffice/`: una app web Next.js + TypeScript para administradores, adultos y jóvenes líderes, conectada al mismo proyecto Supabase.
+
+Modelo de pertenencia: `unidades` (varias por rama), `subgrupos` como pequeños equipos, `profiles.unidad_id` obligatorio, `profiles.subgrupo_id` obligatorio para jóvenes y `es_lider` para guías/coordinadores. Staff es una unidad privada para perfiles sin rama, visible solo para admin.
 
 ## Fuentes de verdad
 
@@ -63,7 +65,10 @@ npm run build
 - Permitir que un joven vea evidencias ajenas.
 - Permitir que un adulto edite evidencias.
 - Permitir que admin edite o elimine evidencias.
-- Crear catálogo para `comunidad`.
+- Permitir que un joven sin liderazgo entre al backoffice.
+- Exponer la unidad Staff a adultos o líderes.
+- Crear jóvenes sin unidad o sin pequeño equipo.
+- Permitir equipos sin unidad o equipos de otra unidad.
 - Modificar archivos de `binarios/`.
 - Commitear `.env`, `.env.local` o `backoffice/.env.local`.
 - Usar `service_role` fuera de `backoffice/lib/supabase/admin.ts`.

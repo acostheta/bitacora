@@ -72,8 +72,8 @@ export default async function LoginPage({
           <div className="space-y-2">
             <h2 className="text-2xl font-semibold tracking-tight">Ingresar</h2>
             <p className="text-sm text-muted-foreground">
-              Usá una cuenta de administrador o adulto. Las cuentas de jóvenes
-              no tienen acceso.
+              Usá una cuenta de administrador, adulto o joven líder (guía o
+              coordinador). Los jóvenes sin liderazgo no tienen acceso.
             </p>
           </div>
 

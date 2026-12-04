@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  Building2,
   Images,
   LayoutDashboard,
   ScrollText,
   Users,
-  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 const ICONS: Record<NavIcon, LucideIcon> = {
   home: LayoutDashboard,
   users: Users,
-  subgrupos: UsersRound,
+  unidades: Building2,
   catalogo: BookOpen,
   evidencias: Images,
   auditoria: ScrollText,

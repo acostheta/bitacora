@@ -17,6 +17,9 @@ import { Field } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
 import { EvidenciaGrid } from "@/features/ficha/components/evidencia-grid";
+import { LogrosSection } from "@/features/logros/components/logros-section";
+import { resumenLogros } from "@/features/logros/domain";
+import { getLogrosJoven } from "@/features/logros/queries";
 import {
   EtapaClanCard,
   EtapaEstandarCard,
@@ -37,7 +40,11 @@ import {
 import { signedUrls } from "@/features/evidencias/queries";
 import { getProfileById } from "@/features/usuarios/queries";
 import { requireStaff } from "@/lib/auth/session";
-import { RAMA_LABEL, TIPO_PRUEBA_LABEL } from "@/lib/types";
+import {
+  TIPO_PRUEBA_LABEL,
+  liderLabel,
+  unidadLabel,
+} from "@/lib/types";
 import { formatDateTime, fullName } from "@/lib/utils";
 
 export const metadata = { title: "Ficha del joven" };
@@ -68,19 +75,40 @@ export default async function FichaJovenPage({
 
   const joven = await getProfileById(id);
   if (!joven || joven.rol !== "joven") notFound();
-  if (actor.rol === "adulto" && joven.rama !== actor.rama) notFound();
+  if (actor.rol === "adulto" && joven.unidad_id !== actor.unidad_id) {
+    notFound();
+  }
+
+  if (actor.rol === "joven" && joven.subgrupo_id !== actor.subgrupo_id) {
+    notFound();
+  }
 
   let data: ProgresoJoven | null = null;
+  let logros = {
+    etapas: [] as Awaited<ReturnType<typeof getLogrosJoven>>["etapas"],
+    resumen: resumenLogros([]),
+  };
   let error: string | null = null;
 
   try {
-    data = await getProgresoJoven(id);
+    [data, logros] = await Promise.all([
+      getProgresoJoven(id),
+      getLogrosJoven(id, joven.rama),
+    ]);
   } catch (cause) {
     error =
       cause instanceof Error ? cause.message : "No se pudo cargar la ficha.";
   }
 
   if (!data && !error) notFound();
+
+  const esComunidad = joven.rama === "comunidad";
+  const logrosVisibles = query.etapa
+    ? logros.etapas.filter((etapa) => etapa.etapa.id === query.etapa)
+    : logros.etapas;
+  const resumenLogrosVisibles = query.etapa
+    ? resumenLogros(logrosVisibles)
+    : logros.resumen;
 
   const tipo =
     query.tipo === "foto" || query.tipo === "video" ? query.tipo : "todos";
@@ -151,8 +179,11 @@ export default async function FichaJovenPage({
       <PageHeader
         title={`Ficha de ${joven.nombres}`}
         description={[
-          joven.rama ? RAMA_LABEL[joven.rama] : "Sin rama",
+          unidadLabel(joven.unidad),
           joven.subgrupo?.nombre,
+          joven.rol === "joven" && joven.es_lider
+            ? liderLabel(joven.unidad?.tipo)
+            : null,
           joven.activo ? "Activo" : "Inactivo",
         ]
           .filter(Boolean)
@@ -178,10 +209,10 @@ export default async function FichaJovenPage({
 
       {error ? <Alert tone="error">{error}</Alert> : null}
 
-      {data?.tipo === "sin-catalogo" ? (
+      {data?.tipo === "sin-catalogo" && !esComunidad ? (
         <EmptyState
-          title="Este joven no tiene catálogo"
-          description="Su perfil no tiene rama o pertenece a Comunidad, que no tiene etapas ni pruebas de Adelanto Progresivo."
+          title="Este joven no tiene rama"
+          description="Su perfil pertenece a Staff o no tiene una unidad con catálogo asignada."
         />
       ) : null}
 
@@ -384,6 +415,20 @@ export default async function FichaJovenPage({
             filtros solo cambian la vista; el resumen siempre muestra el total.
           </p>
         </>
+      ) : null}
+
+      {logrosVisibles.length > 0 ? (
+        <LogrosSection
+          logros={logrosVisibles}
+          resumen={resumenLogrosVisibles}
+        />
+      ) : null}
+
+      {esComunidad ? (
+        <p className="rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
+          Comunidad avanza con indicadores de logro. No usa pruebas ni
+          evidencias para el Adelanto.
+        </p>
       ) : null}
     </div>
   );

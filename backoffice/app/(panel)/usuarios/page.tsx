@@ -17,17 +17,18 @@ import {
   TR,
 } from "@/components/ui/table";
 import {
+  listEquiposOptions,
   listProfiles,
-  listSubgrupoOptions,
+  listUnidadesOptions,
   parseUserFilters,
   type UserFilters,
 } from "@/features/usuarios/queries";
 import { requireStaff } from "@/lib/auth/session";
 import {
-  RAMAS,
-  RAMA_LABEL,
   ROLES,
   ROL_LABEL,
+  liderLabel,
+  unidadLabel,
   type Profile,
 } from "@/lib/types";
 import { formatDate, fullName, initials } from "@/lib/utils";
@@ -38,8 +39,8 @@ function pageHref(filters: UserFilters, page: number) {
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);
   if (filters.rol !== "todos") params.set("rol", filters.rol);
-  if (filters.rama !== "todas") params.set("rama", filters.rama);
-  if (filters.subgrupo) params.set("subgrupo", filters.subgrupo);
+  if (filters.unidad) params.set("unidad", filters.unidad);
+  if (filters.equipo) params.set("equipo", filters.equipo);
   if (filters.activo !== "todos") params.set("activo", filters.activo);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
@@ -52,25 +53,22 @@ export default async function UsuariosPage({
   searchParams: Promise<{
     q?: string;
     rol?: string;
-    rama?: string;
-    subgrupo?: string;
+    unidad?: string;
+    equipo?: string;
     activo?: string;
     page?: string;
   }>;
 }) {
   const { profile } = await requireStaff();
   const isAdmin = profile.rol === "admin";
+  const isLeader = profile.rol === "joven" && profile.es_lider;
   const params = await searchParams;
   const filters = parseUserFilters(params);
 
-  let subgrupoOptions: Awaited<
-    ReturnType<typeof listSubgrupoOptions>
-  > = [];
-  try {
-    subgrupoOptions = await listSubgrupoOptions(profile);
-  } catch {
-    subgrupoOptions = [];
-  }
+  const [unidades, equipos] = await Promise.all([
+    listUnidadesOptions(profile),
+    listEquiposOptions(profile),
+  ]);
 
   let result;
   let error: string | null = null;
@@ -91,11 +89,13 @@ export default async function UsuariosPage({
   return (
     <div className="space-y-6">
       <PageHeader
-        title={isAdmin ? "Usuarios" : "Jóvenes"}
+        title={isAdmin ? "Usuarios" : isLeader ? "Mi equipo" : "Jóvenes"}
         description={
           isAdmin
-            ? "Altas, roles, ramas, subgrupos y estado de las cuentas."
-            : `Jóvenes de la rama ${profile.rama ? RAMA_LABEL[profile.rama] : ""}. Podés activarlos y asignarles subgrupo.`
+            ? "Altas, roles, unidades, equipos y liderazgo."
+            : isLeader
+              ? "Jóvenes de tu pequeño equipo. Podés ver su ficha y evidencias."
+              : "Jóvenes de tu unidad. Podés activarlos y asignarles equipo."
         }
         actions={
           isAdmin ? (
@@ -122,36 +122,38 @@ export default async function UsuariosPage({
         </div>
 
         {isAdmin ? (
-          <>
-            <Select name="rol" defaultValue={filters.rol}>
-              <option value="todos">Todos los roles</option>
-              {ROLES.map((rol) => (
-                <option key={rol} value={rol}>
-                  {ROL_LABEL[rol]}
-                </option>
-              ))}
-            </Select>
-
-            <Select name="rama" defaultValue={filters.rama}>
-              <option value="todas">Todas las ramas</option>
-              {RAMAS.map((rama) => (
-                <option key={rama} value={rama}>
-                  {RAMA_LABEL[rama]}
-                </option>
-              ))}
-            </Select>
-          </>
+          <Select name="rol" defaultValue={filters.rol}>
+            <option value="todos">Todos los roles</option>
+            {ROLES.map((rol) => (
+              <option key={rol} value={rol}>
+                {ROL_LABEL[rol]}
+              </option>
+            ))}
+          </Select>
         ) : null}
 
-        <Select name="subgrupo" defaultValue={filters.subgrupo}>
-          <option value="">Todos los subgrupos</option>
-          {subgrupoOptions.map((subgrupo) => (
-            <option key={subgrupo.id} value={subgrupo.id}>
-              {subgrupo.nombre}
-              {isAdmin ? ` · ${RAMA_LABEL[subgrupo.rama]}` : ""}
-            </option>
-          ))}
-        </Select>
+        {isAdmin ? (
+          <Select name="unidad" defaultValue={filters.unidad}>
+            <option value="">Todas las unidades</option>
+            {unidades.map((unidad) => (
+              <option key={unidad.id} value={unidad.id}>
+                {unidad.es_staff ? "Staff (privada)" : unidad.nombre}
+              </option>
+            ))}
+          </Select>
+        ) : null}
+
+        {!isLeader ? (
+          <Select name="equipo" defaultValue={filters.equipo}>
+            <option value="">Todos los equipos</option>
+            {equipos.map((equipo) => (
+              <option key={equipo.id} value={equipo.id}>
+                {equipo.nombre}
+                {equipo.es_sin_asignar ? " (por defecto)" : ""}
+              </option>
+            ))}
+          </Select>
+        ) : null}
 
         <Select name="activo" defaultValue={filters.activo}>
           <option value="todos">Activos e inactivos</option>
@@ -187,12 +189,14 @@ export default async function UsuariosPage({
           description={
             filters.q ||
             filters.rol !== "todos" ||
-            filters.rama !== "todas" ||
-            filters.subgrupo
+            filters.unidad ||
+            filters.equipo
               ? "Probá con otros filtros o limpiá la búsqueda."
               : isAdmin
                 ? "Creá el primer usuario para empezar."
-                : "Todavía no hay jóvenes cargados en tu rama."
+                : isLeader
+                  ? "Todavía no hay jóvenes en tu equipo."
+                  : "Todavía no hay jóvenes en tu unidad."
           }
           action={
             isAdmin ? (
@@ -209,8 +213,8 @@ export default async function UsuariosPage({
               <TR>
                 <TH>Nombre</TH>
                 <TH>Rol</TH>
-                <TH>Rama</TH>
-                <TH>Subgrupo</TH>
+                <TH>Unidad</TH>
+                <TH>Equipo</TH>
                 <TH>Estado</TH>
                 <TH>Alta</TH>
                 <TH className="text-right">Acciones</TH>
@@ -233,12 +237,19 @@ export default async function UsuariosPage({
                     </div>
                   </TD>
                   <TD>
-                    <Badge tone={row.rol === "admin" ? "brand" : "neutral"}>
-                      {ROL_LABEL[row.rol]}
-                    </Badge>
+                    <div className="flex flex-wrap gap-1">
+                      <Badge tone={row.rol === "admin" ? "brand" : "neutral"}>
+                        {ROL_LABEL[row.rol]}
+                      </Badge>
+                      {row.rol === "joven" && row.es_lider ? (
+                        <Badge tone="info">
+                          {liderLabel(row.unidad?.tipo)}
+                        </Badge>
+                      ) : null}
+                    </div>
                   </TD>
                   <TD className="text-muted-foreground">
-                    {row.rama ? RAMA_LABEL[row.rama] : "—"}
+                    {unidadLabel(row.unidad)}
                   </TD>
                   <TD className="text-muted-foreground">
                     {row.subgrupo?.nombre ?? "—"}
@@ -264,17 +275,19 @@ export default async function UsuariosPage({
                           >
                             Ficha
                           </Link>
-                          <Link
-                            href={`/usuarios/${row.id}`}
-                            className={buttonClasses({
-                              variant: "ghost",
-                              size: "sm",
-                            })}
-                          >
-                            Gestionar
-                          </Link>
+                          {!isLeader ? (
+                            <Link
+                              href={`/usuarios/${row.id}`}
+                              className={buttonClasses({
+                                variant: "ghost",
+                                size: "sm",
+                              })}
+                            >
+                              Gestionar
+                            </Link>
+                          ) : null}
                         </>
-                      ) : (
+                      ) : isAdmin ? (
                         <Link
                           href={`/usuarios/${row.id}`}
                           className={buttonClasses({
@@ -284,7 +297,7 @@ export default async function UsuariosPage({
                         >
                           Ver
                         </Link>
-                      )}
+                      ) : null}
                     </div>
                   </TD>
                 </TR>
@@ -307,11 +320,7 @@ export default async function UsuariosPage({
               >
                 Anterior
               </Link>
-            ) : (
-              <span className={buttonClasses({ variant: "outline", size: "sm", className: "pointer-events-none opacity-40" })}>
-                Anterior
-              </span>
-            )}
+            ) : null}
             {result.page < result.totalPages ? (
               <Link
                 href={pageHref(filters, result.page + 1)}
@@ -319,11 +328,7 @@ export default async function UsuariosPage({
               >
                 Siguiente
               </Link>
-            ) : (
-              <span className={buttonClasses({ variant: "outline", size: "sm", className: "pointer-events-none opacity-40" })}>
-                Siguiente
-              </span>
-            )}
+            ) : null}
           </div>
         </div>
       ) : null}
