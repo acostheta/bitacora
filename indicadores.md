@@ -9,9 +9,12 @@ Transcripción de `binarios/Indicadores-de-Logro-ASV.pdf` (Asociación de Scouts
 | 1º etapa | Manada — etapa 1 |
 | 2º etapa | Manada — etapa 2 |
 | 3º etapa | Tropa |
-| 4º etapa | Comunidad — etapa 1 |
-| 5º etapa | Comunidad — etapa 2 |
+| 4º y 5º etapa | Comunidad — Peregrino, Precursor, Viajero y Caminante Visionario |
 | 6º etapa | Clan |
+
+> Los indicadores de Comunidad de las etapas 4º y 5º del PDF se redistribuyen
+> entre las cuatro etapas de la app: Peregrino, Precursor, Viajero y
+> Caminante Visionario (máxima insignia).
 
 ## Resumen de indicadores
 

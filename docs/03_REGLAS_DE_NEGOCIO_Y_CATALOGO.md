@@ -45,7 +45,11 @@
 
 ### Regla de Comunidad
 
-- Tiene 2 etapas: `Comunidad 1` y `Comunidad 2` (4º y 5º etapa del PDF de indicadores).
+- Tiene 4 etapas:
+  - Peregrino.
+  - Precursor.
+  - Viajero.
+  - Caminante Visionario (máxima insignia).
 - No tiene pruebas de Adelanto.
 - No se cargan evidencias de pruebas para Comunidad.
 - Su avance se gestiona con **Mis logros**.
@@ -272,7 +276,7 @@ Los indicadores de logro salen de `binarios/Indicadores-de-Logro-ASV.pdf` y est�
 |---|---:|---:|---|
 | Manada | 183 | 6 | 31, 30, 31, 30, 31, 30 |
 | Tropa | 101 | 4 | 24, 26, 26, 25 |
-| Comunidad | 198 | 2 | 100, 98 |
+| Comunidad | 198 | 4 | 50, 49, 50, 49 |
 | Clan | 39 | 5 | 8, 7, 8, 8, 8 |
 
 - Una etapa se completa cuando el joven marca todos los indicadores asignados a esa etapa.

@@ -1,6 +1,7 @@
 -- Bitácora — Etapas de Comunidad y acceso a sus indicadores
--- Comunidad usa dos etapas de Adelanto Progresivo (4º y 5º etapa del PDF)
--- y trabaja con indicadores de logro, no con pruebas.
+-- Comunidad usa cuatro etapas de Adelanto Progresivo:
+-- Peregrino, Precursor, Viajero y Caminante Visionario.
+-- Trabaja con indicadores de logro, no con pruebas.
 
 begin;
 
@@ -37,6 +38,11 @@ begin
 end;
 $$;
 
+-- Se eliminan las etapas antiguas de Comunidad y sus indicadores para
+-- redistribuir el catálogo entre las cuatro etapas nuevas.
+delete from public.indicadores_logro where rama = 'comunidad';
+delete from public.etapas where rama = 'comunidad';
+
 insert into public.etapas (
   rama,
   codigo,
@@ -52,9 +58,9 @@ insert into public.etapas (
 values
   (
     'comunidad',
-    'comunidad_1',
-    'Comunidad 1',
-    '4º etapa de Comunidad. Se trabaja con los indicadores de logro.',
+    'comunidad_peregrino',
+    'Peregrino',
+    'Etapa de Comunidad. Se trabaja con los indicadores de logro.',
     1,
     false,
     null,
@@ -64,11 +70,35 @@ values
   ),
   (
     'comunidad',
-    'comunidad_2',
-    'Comunidad 2',
-    '5º etapa de Comunidad. Se trabaja con los indicadores de logro.',
+    'comunidad_precursor',
+    'Precursor',
+    'Etapa de Comunidad. Se trabaja con los indicadores de logro.',
     2,
     false,
+    null,
+    0,
+    0,
+    0
+  ),
+  (
+    'comunidad',
+    'comunidad_viajero',
+    'Viajero',
+    'Etapa de Comunidad. Se trabaja con los indicadores de logro.',
+    3,
+    false,
+    null,
+    0,
+    0,
+    0
+  ),
+  (
+    'comunidad',
+    'comunidad_caminante_visionario',
+    'Caminante Visionario',
+    'Máxima insignia de Comunidad. Se trabaja con los indicadores de logro.',
+    4,
+    true,
     null,
     0,
     0,
