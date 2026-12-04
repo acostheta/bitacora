@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/constants/enums.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../data/models/indicador_logro_model.dart';
+import '../../../data/models/logro_joven_model.dart';
 
 class LogrosRepository {
   LogrosRepository(this._client);
@@ -30,45 +31,43 @@ class LogrosRepository {
     }, 'No se pudieron cargar los indicadores de logro.');
   }
 
-  Future<Set<String>> getCompletados(String jovenId) {
+  Future<List<LogroJovenModel>> getLogros(String jovenId) {
     return _guard(() async {
       final data = await _client
           .from('logros_joven')
-          .select('indicador_id')
-          .eq('joven_id', jovenId);
+          .select()
+          .eq('joven_id', jovenId)
+          .order('created_at');
       return (data as List)
-          .map(
-            (json) => (json as Map<String, dynamic>)['indicador_id'] as String,
-          )
-          .toSet();
+          .map((json) => LogroJovenModel.fromJson(json as Map<String, dynamic>))
+          .toList();
     }, 'No se pudieron cargar tus logros.');
   }
 
-  Future<void> marcar({required String jovenId, required String indicadorId}) {
+  Future<void> saveMeta({
+    required String jovenId,
+    required String indicadorId,
+    DateTime? fechaMeta,
+    DateTime? fechaReal,
+    String? nota,
+  }) {
     return _guard(
-      () => _client
-          .from('logros_joven')
-          .upsert(
-            {'joven_id': jovenId, 'indicador_id': indicadorId},
-            onConflict: 'joven_id,indicador_id',
-            ignoreDuplicates: true,
-          ),
-      'No se pudo marcar el indicador.',
+      () => _client.from('logros_joven').upsert({
+        'joven_id': jovenId,
+        'indicador_id': indicadorId,
+        'fecha_meta': fechaMeta == null ? null : _dateOnly(fechaMeta),
+        'fecha_real': fechaReal == null ? null : _dateOnly(fechaReal),
+        'nota': nota == null || nota.trim().isEmpty ? null : nota.trim(),
+      }, onConflict: 'joven_id,indicador_id'),
+      'No se pudo guardar la meta del indicador.',
     );
   }
 
-  Future<void> desmarcar({
-    required String jovenId,
-    required String indicadorId,
-  }) {
-    return _guard(
-      () => _client
-          .from('logros_joven')
-          .delete()
-          .eq('joven_id', jovenId)
-          .eq('indicador_id', indicadorId),
-      'No se pudo desmarcar el indicador.',
-    );
+  String _dateOnly(DateTime date) {
+    final year = date.year.toString().padLeft(4, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
   }
 
   Future<T> _guard<T>(Future<T> Function() action, String message) async {

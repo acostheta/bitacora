@@ -300,13 +300,16 @@ Los indicadores de logro salen de `binarios/Indicadores-de-Logro-ASV.pdf` y est�
 Tablas:
 
 - `indicadores_logro`: catálogo por rama, etapa, área y orden.
-- `logros_joven`: indicadores marcados por cada joven, único por joven e indicador.
+- `logros_joven`: indicadores marcados por cada joven, único por joven e indicador, con `fecha_meta`, `fecha_real` y `nota`.
+- `clan_metas_joven`: metas de Clan por joven, etapa y actividad/personal, con `fecha_meta`, `fecha_real` y `nota`.
+- En Clan, la fecha real puede tomarse de la fecha de la primera evidencia.
+- En los indicadores, al marcar como logrado se elige la fecha real.
 
 ## 11. Autenticación y acceso
 
 - Email y contraseña.
 - Registro público habilitado sin confirmación de correo.
-- El joven elige su rama al registrarse: Manada, Tropa o Clan.
+- El joven elige su rama al registrarse: Manada, Tropa, Comunidad o Clan.
 - La cuenta se activa automáticamente y entra directo a la app.
 - Recuperación de contraseña por código de 6 dígitos.
 - Cambio de contraseña desde el perfil.

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../data/models/clan_actividad_model.dart';
 import '../../../../data/models/clan_actividad_personal_model.dart';
+import '../../../../data/models/clan_meta_model.dart';
 import '../../../../data/models/etapa_model.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../logros/presentation/providers/logros_providers.dart';
 import '../../domain/clan_progreso.dart';
 import '../providers/adelanto_providers.dart';
 import '../providers/clan_providers.dart';
@@ -30,6 +33,7 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
     final actividadesAsync = ref.watch(clanActividadesProvider);
     final personalesAsync = ref.watch(clanPersonalesJovenProvider);
     final evidenciasAsync = ref.watch(clanEvidenciasJovenProvider);
+    final metasAsync = ref.watch(clanMetasJovenProvider);
     final profile = ref.watch(currentProfileProvider).value;
 
     final error = _primerError([
@@ -38,6 +42,7 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
       actividadesAsync,
       personalesAsync,
       evidenciasAsync,
+      metasAsync,
     ]);
 
     if (error != null) {
@@ -56,7 +61,8 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
         !progresoAsync.hasValue ||
         !actividadesAsync.hasValue ||
         !personalesAsync.hasValue ||
-        !evidenciasAsync.hasValue) {
+        !evidenciasAsync.hasValue ||
+        !metasAsync.hasValue) {
       return Scaffold(
         appBar: AppBar(title: const Text('Mi ruta · Clan')),
         body: const Center(child: CircularProgressIndicator()),
@@ -68,6 +74,7 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
     final actividades = actividadesAsync.value!;
     final personales = personalesAsync.value!;
     final evidencias = evidenciasAsync.value!;
+    final metas = metasAsync.value!;
 
     if (etapas.isEmpty || actividades.isEmpty) {
       return Scaffold(
@@ -98,6 +105,36 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
       for (final evidencia in evidenciasEtapa)
         if (evidencia.clanPersonalId != null) evidencia.clanPersonalId!,
     };
+    final pruebasActividad = <String, int>{};
+    final pruebasPersonal = <String, int>{};
+    for (final evidencia in evidenciasEtapa) {
+      if (evidencia.clanActividadId != null) {
+        pruebasActividad.update(
+          evidencia.clanActividadId!,
+          (value) => value + 1,
+          ifAbsent: () => 1,
+        );
+      }
+      if (evidencia.clanPersonalId != null) {
+        pruebasPersonal.update(
+          evidencia.clanPersonalId!,
+          (value) => value + 1,
+          ifAbsent: () => 1,
+        );
+      }
+    }
+
+    final metaActividad = <String, ClanMetaModel>{};
+    final metaPersonal = <String, ClanMetaModel>{};
+    for (final meta in metas) {
+      if (meta.etapaId != etapa.id) continue;
+      if (meta.actividadId != null) {
+        metaActividad[meta.actividadId!] = meta;
+      }
+      if (meta.personalId != null) {
+        metaPersonal[meta.personalId!] = meta;
+      }
+    }
 
     final areas = <String>[];
     for (final actividad in actividades) {
@@ -212,6 +249,8 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
               opcionales: opcionales,
               completadas: completadas,
               actividadesCompletadas: actividadesCompletadas,
+              metasActividad: metaActividad,
+              pruebasActividad: pruebasActividad,
               onActividad:
                   (actividad) => context.push(
                     '/joven/clan/${etapa.id}/actividad/${actividad.id}',
@@ -224,6 +263,8 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
               etapa: etapa,
               personales: personalesEtapa,
               completadas: personalesCompletadas,
+              metasPersonal: metaPersonal,
+              pruebasPersonal: pruebasPersonal,
               puedeEditar: puedeEditar,
               onPersonal:
                   (personal) => context.push(
@@ -489,6 +530,8 @@ class _SubareaCard extends StatelessWidget {
     required this.opcionales,
     required this.completadas,
     required this.actividadesCompletadas,
+    required this.metasActividad,
+    required this.pruebasActividad,
     required this.onActividad,
   });
 
@@ -497,6 +540,8 @@ class _SubareaCard extends StatelessWidget {
   final List<ClanActividadModel> opcionales;
   final int completadas;
   final Set<String> actividadesCompletadas;
+  final Map<String, ClanMetaModel> metasActividad;
+  final Map<String, int> pruebasActividad;
   final void Function(ClanActividadModel actividad) onActividad;
 
   @override
@@ -524,6 +569,8 @@ class _SubareaCard extends StatelessWidget {
             _ActividadTile(
               actividad: actividad,
               completada: actividadesCompletadas.contains(actividad.id),
+              meta: metasActividad[actividad.id],
+              pruebas: pruebasActividad[actividad.id] ?? 0,
               onTap: () => onActividad(actividad),
             ),
         ],
@@ -536,11 +583,15 @@ class _ActividadTile extends StatelessWidget {
   const _ActividadTile({
     required this.actividad,
     required this.completada,
+    required this.meta,
+    required this.pruebas,
     required this.onTap,
   });
 
   final ClanActividadModel actividad;
   final bool completada;
+  final ClanMetaModel? meta;
+  final int pruebas;
   final VoidCallback onTap;
 
   @override
@@ -556,8 +607,18 @@ class _ActividadTile extends StatelessWidget {
             completada ? theme.colorScheme.primary : theme.colorScheme.outline,
       ),
       title: Text(actividad.descripcion),
-      subtitle: Text(
-        '${actividad.tipo.label} · ${completada ? 'Completada' : 'Pendiente'}',
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${actividad.tipo.label} · ${completada ? 'Completada' : 'Pendiente'}'
+            '${pruebas > 0 ? ' · $pruebas prueba(s)' : ''}',
+          ),
+          Text(
+            'Meta: ${_fechaMeta(meta?.fechaMeta)} · Real: ${_fechaReal(meta?.fechaReal)}',
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
       ),
       trailing: const Icon(Icons.chevron_right),
       onTap: onTap,
@@ -570,6 +631,8 @@ class _PersonalSection extends StatelessWidget {
     required this.etapa,
     required this.personales,
     required this.completadas,
+    required this.metasPersonal,
+    required this.pruebasPersonal,
     required this.puedeEditar,
     required this.onPersonal,
     required this.onCrear,
@@ -578,6 +641,8 @@ class _PersonalSection extends StatelessWidget {
   final EtapaModel etapa;
   final List<ClanActividadPersonalModel> personales;
   final Set<String> completadas;
+  final Map<String, ClanMetaModel> metasPersonal;
+  final Map<String, int> pruebasPersonal;
   final bool puedeEditar;
   final void Function(ClanActividadPersonalModel personal) onPersonal;
   final VoidCallback onCrear;
@@ -640,10 +705,21 @@ class _PersonalSection extends StatelessWidget {
                             : Theme.of(context).colorScheme.outline,
                   ),
                   title: Text(personal.nombre),
-                  subtitle: Text(
-                    completadas.contains(personal.id)
-                        ? 'Completada'
-                        : 'Pendiente de evidencia',
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        completadas.contains(personal.id)
+                            ? 'Completada'
+                            : 'Pendiente de evidencia',
+                      ),
+                      Text(
+                        'Meta: ${_fechaMeta(metasPersonal[personal.id]?.fechaMeta)}'
+                        ' · Real: ${_fechaReal(metasPersonal[personal.id]?.fechaReal)}'
+                        '${(pruebasPersonal[personal.id] ?? 0) > 0 ? ' · ${pruebasPersonal[personal.id]} prueba(s)' : ''}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => onPersonal(personal),
@@ -662,3 +738,9 @@ class _PersonalSection extends StatelessWidget {
     );
   }
 }
+
+String _fechaMeta(DateTime? value) =>
+    value == null ? 'Sin fecha' : DateFormat('dd/MM/yyyy').format(value);
+
+String _fechaReal(DateTime? value) =>
+    value == null ? 'Pendiente' : DateFormat('dd/MM/yyyy').format(value);

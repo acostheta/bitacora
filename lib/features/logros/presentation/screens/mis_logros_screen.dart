@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../data/models/indicador_logro_model.dart';
+import '../../../../data/models/logro_joven_model.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../adelanto/presentation/providers/rama_seleccionada_provider.dart';
 import '../../domain/logros_progreso.dart';
@@ -24,6 +26,7 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
     final profile = ref.watch(currentProfileProvider).value;
     final rama = ref.watch(ramaSeleccionadaProvider);
     final progresoAsync = ref.watch(logrosProgresoProvider);
+    final logrosAsync = ref.watch(logrosJovenProvider);
     final controllerState = ref.watch(logroControllerProvider);
 
     return Scaffold(
@@ -78,6 +81,11 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
                 profile != null &&
                 selectedIndex <= actualIndex &&
                 !controllerState.isLoading;
+
+            final logros = logrosAsync.value ?? const <LogroJovenModel>[];
+            final logrosPorIndicador = <String, LogroJovenModel>{
+              for (final logro in logros) logro.indicadorId: logro,
+            };
 
             return ListView(
               padding: const EdgeInsets.all(20),
@@ -134,9 +142,26 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
                   _AreaLogroCard(
                     area: area,
                     puedeMarcar: puedeMarcar,
+                    logrosPorIndicador: logrosPorIndicador,
                     onToggle:
-                        (indicador, logrado) =>
-                            _toggle(profile!.id, indicador, logrado),
+                        (indicador, logrado) => _toggle(
+                          profile!.id,
+                          indicador,
+                          logrado,
+                          logrosPorIndicador[indicador.id],
+                        ),
+                    onFechaMeta:
+                        (indicador) => _pickFechaMeta(
+                          profile!.id,
+                          indicador,
+                          logrosPorIndicador[indicador.id],
+                        ),
+                    onNota:
+                        (indicador) => _editNota(
+                          profile!.id,
+                          indicador,
+                          logrosPorIndicador[indicador.id],
+                        ),
                   ),
                 const SizedBox(height: 12),
                 Text(
@@ -166,13 +191,119 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
     String jovenId,
     IndicadorLogroModel indicador,
     bool logrado,
+    LogroJovenModel? logro,
   ) async {
+    if (!logrado && logro == null) return;
+
+    DateTime? fechaReal;
+    if (logrado) {
+      final now = DateTime.now();
+      final selected = await showDatePicker(
+        context: context,
+        initialDate: logro?.fechaReal ?? now,
+        firstDate: DateTime(2000),
+        lastDate: DateTime(now.year + 5),
+        helpText: 'Fecha real del logro',
+        cancelText: 'Cancelar',
+        confirmText: 'Aceptar',
+      );
+      if (selected == null) return;
+      fechaReal = selected;
+    }
+
+    await _saveMeta(
+      jovenId: jovenId,
+      indicador: indicador,
+      fechaMeta: logro?.fechaMeta,
+      fechaReal: fechaReal,
+      nota: logro?.nota,
+    );
+  }
+
+  Future<void> _pickFechaMeta(
+    String jovenId,
+    IndicadorLogroModel indicador,
+    LogroJovenModel? logro,
+  ) async {
+    final now = DateTime.now();
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: logro?.fechaMeta ?? now,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(now.year + 5),
+      helpText: 'Fecha meta del indicador',
+      cancelText: 'Cancelar',
+      confirmText: 'Aceptar',
+    );
+    if (selected == null) return;
+
+    await _saveMeta(
+      jovenId: jovenId,
+      indicador: indicador,
+      fechaMeta: selected,
+      fechaReal: logro?.fechaReal,
+      nota: logro?.nota,
+    );
+  }
+
+  Future<void> _editNota(
+    String jovenId,
+    IndicadorLogroModel indicador,
+    LogroJovenModel? logro,
+  ) async {
+    final controller = TextEditingController(text: logro?.nota ?? '');
+    final result = await showDialog<String>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Nota o pruebas'),
+            content: TextField(
+              controller: controller,
+              maxLines: 4,
+              maxLength: 500,
+              decoration: const InputDecoration(
+                hintText: 'Escribe una nota o describe las pruebas.',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancelar'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(controller.text),
+                child: const Text('Guardar'),
+              ),
+            ],
+          ),
+    );
+    controller.dispose();
+    if (result == null) return;
+
+    await _saveMeta(
+      jovenId: jovenId,
+      indicador: indicador,
+      fechaMeta: logro?.fechaMeta,
+      fechaReal: logro?.fechaReal,
+      nota: result,
+    );
+  }
+
+  Future<void> _saveMeta({
+    required String jovenId,
+    required IndicadorLogroModel indicador,
+    DateTime? fechaMeta,
+    DateTime? fechaReal,
+    String? nota,
+  }) async {
     await ref
         .read(logroControllerProvider.notifier)
-        .setLogro(
+        .saveMeta(
           jovenId: jovenId,
           indicadorId: indicador.id,
-          logrado: logrado,
+          fechaMeta: fechaMeta,
+          fechaReal: fechaReal,
+          nota: nota,
         );
 
     if (!mounted) return;
@@ -477,16 +608,106 @@ class _SelectedStageHeader extends StatelessWidget {
   }
 }
 
+class _IndicadorMetaRow extends StatelessWidget {
+  const _IndicadorMetaRow({
+    required this.indicador,
+    required this.logro,
+    required this.completado,
+    required this.puedeMarcar,
+    required this.onToggle,
+    required this.onFechaMeta,
+    required this.onNota,
+  });
+
+  final IndicadorLogroModel indicador;
+  final LogroJovenModel? logro;
+  final bool completado;
+  final bool puedeMarcar;
+  final void Function(bool logrado) onToggle;
+  final VoidCallback onFechaMeta;
+  final VoidCallback onNota;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final nota = logro?.nota;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      leading: Checkbox(
+        value: completado,
+        onChanged: puedeMarcar ? (value) => onToggle(value ?? false) : null,
+        activeColor: theme.colorScheme.primary,
+        visualDensity: VisualDensity.compact,
+      ),
+      title: Text(indicador.descripcion, style: theme.textTheme.bodyMedium),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Meta: ${_fechaMeta(logro?.fechaMeta)} · Real: ${_fechaReal(logro?.fechaReal)}',
+            style: theme.textTheme.bodySmall,
+          ),
+          if (nota != null && nota.isNotEmpty)
+            Text(
+              'Nota: $nota',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+        ],
+      ),
+      trailing:
+          puedeMarcar
+              ? PopupMenuButton<_MetaAction>(
+                tooltip: 'Fechas y nota',
+                icon: const Icon(Icons.more_vert),
+                onSelected: (value) {
+                  switch (value) {
+                    case _MetaAction.fechaMeta:
+                      onFechaMeta();
+                    case _MetaAction.nota:
+                      onNota();
+                  }
+                },
+                itemBuilder:
+                    (context) => const [
+                      PopupMenuItem(
+                        value: _MetaAction.fechaMeta,
+                        child: Text('Fecha meta'),
+                      ),
+                      PopupMenuItem(
+                        value: _MetaAction.nota,
+                        child: Text('Nota o pruebas'),
+                      ),
+                    ],
+              )
+              : null,
+      onTap: puedeMarcar ? () => onToggle(!completado) : null,
+    );
+  }
+}
+
+enum _MetaAction { fechaMeta, nota }
+
 class _AreaLogroCard extends StatelessWidget {
   const _AreaLogroCard({
     required this.area,
     required this.puedeMarcar,
+    required this.logrosPorIndicador,
     required this.onToggle,
+    required this.onFechaMeta,
+    required this.onNota,
   });
 
   final LogroAreaProgreso area;
   final bool puedeMarcar;
+  final Map<String, LogroJovenModel> logrosPorIndicador;
   final void Function(IndicadorLogroModel indicador, bool logrado) onToggle;
+  final void Function(IndicadorLogroModel indicador) onFechaMeta;
+  final void Function(IndicadorLogroModel indicador) onNota;
 
   @override
   Widget build(BuildContext context) {
@@ -526,25 +747,14 @@ class _AreaLogroCard extends StatelessWidget {
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final indicador in area.indicadores)
-            Builder(
-              builder: (context) {
-                final logrado = area.completados.contains(indicador.id);
-                return CheckboxListTile(
-                  value: logrado,
-                  onChanged:
-                      puedeMarcar
-                          ? (value) => onToggle(indicador, value ?? false)
-                          : null,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  dense: true,
-                  activeColor: theme.colorScheme.primary,
-                  title: Text(
-                    indicador.descripcion,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  subtitle: Text(logrado ? 'Logrado' : 'Pendiente'),
-                );
-              },
+            _IndicadorMetaRow(
+              indicador: indicador,
+              logro: logrosPorIndicador[indicador.id],
+              completado: area.completados.contains(indicador.id),
+              puedeMarcar: puedeMarcar,
+              onToggle: (logrado) => onToggle(indicador, logrado),
+              onFechaMeta: () => onFechaMeta(indicador),
+              onNota: () => onNota(indicador),
             ),
         ],
       ),
@@ -609,3 +819,9 @@ class _EmptyLogros extends StatelessWidget {
 }
 
 String _pct(double value) => '${(value * 100).round()}%';
+
+String _fechaMeta(DateTime? value) =>
+    value == null ? 'Sin fecha' : DateFormat('dd/MM/yyyy').format(value);
+
+String _fechaReal(DateTime? value) =>
+    value == null ? 'Pendiente' : DateFormat('dd/MM/yyyy').format(value);
