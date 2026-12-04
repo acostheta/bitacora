@@ -107,20 +107,29 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
     };
     final pruebasActividad = <String, int>{};
     final pruebasPersonal = <String, int>{};
+    final fechasActividad = <String, DateTime>{};
+    final fechasPersonal = <String, DateTime>{};
     for (final evidencia in evidenciasEtapa) {
+      final fecha = evidencia.createdAt;
       if (evidencia.clanActividadId != null) {
-        pruebasActividad.update(
-          evidencia.clanActividadId!,
-          (value) => value + 1,
-          ifAbsent: () => 1,
-        );
+        final id = evidencia.clanActividadId!;
+        pruebasActividad.update(id, (value) => value + 1, ifAbsent: () => 1);
+        if (fecha != null) {
+          final actual = fechasActividad[id];
+          if (actual == null || fecha.isBefore(actual)) {
+            fechasActividad[id] = fecha;
+          }
+        }
       }
       if (evidencia.clanPersonalId != null) {
-        pruebasPersonal.update(
-          evidencia.clanPersonalId!,
-          (value) => value + 1,
-          ifAbsent: () => 1,
-        );
+        final id = evidencia.clanPersonalId!;
+        pruebasPersonal.update(id, (value) => value + 1, ifAbsent: () => 1);
+        if (fecha != null) {
+          final actual = fechasPersonal[id];
+          if (actual == null || fecha.isBefore(actual)) {
+            fechasPersonal[id] = fecha;
+          }
+        }
       }
     }
 
@@ -251,6 +260,7 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
               actividadesCompletadas: actividadesCompletadas,
               metasActividad: metaActividad,
               pruebasActividad: pruebasActividad,
+              fechasActividad: fechasActividad,
               onActividad:
                   (actividad) => context.push(
                     '/joven/clan/${etapa.id}/actividad/${actividad.id}',
@@ -265,6 +275,7 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
               completadas: personalesCompletadas,
               metasPersonal: metaPersonal,
               pruebasPersonal: pruebasPersonal,
+              fechasPersonal: fechasPersonal,
               puedeEditar: puedeEditar,
               onPersonal:
                   (personal) => context.push(
@@ -532,6 +543,7 @@ class _SubareaCard extends StatelessWidget {
     required this.actividadesCompletadas,
     required this.metasActividad,
     required this.pruebasActividad,
+    required this.fechasActividad,
     required this.onActividad,
   });
 
@@ -542,6 +554,7 @@ class _SubareaCard extends StatelessWidget {
   final Set<String> actividadesCompletadas;
   final Map<String, ClanMetaModel> metasActividad;
   final Map<String, int> pruebasActividad;
+  final Map<String, DateTime> fechasActividad;
   final void Function(ClanActividadModel actividad) onActividad;
 
   @override
@@ -571,6 +584,7 @@ class _SubareaCard extends StatelessWidget {
               completada: actividadesCompletadas.contains(actividad.id),
               meta: metasActividad[actividad.id],
               pruebas: pruebasActividad[actividad.id] ?? 0,
+              fechaEvidencia: fechasActividad[actividad.id],
               onTap: () => onActividad(actividad),
             ),
         ],
@@ -585,6 +599,7 @@ class _ActividadTile extends StatelessWidget {
     required this.completada,
     required this.meta,
     required this.pruebas,
+    required this.fechaEvidencia,
     required this.onTap,
   });
 
@@ -592,6 +607,7 @@ class _ActividadTile extends StatelessWidget {
   final bool completada;
   final ClanMetaModel? meta;
   final int pruebas;
+  final DateTime? fechaEvidencia;
   final VoidCallback onTap;
 
   @override
@@ -615,7 +631,7 @@ class _ActividadTile extends StatelessWidget {
             '${pruebas > 0 ? ' · $pruebas prueba(s)' : ''}',
           ),
           Text(
-            'Meta: ${_fechaMeta(meta?.fechaMeta)} · Real: ${_fechaReal(meta?.fechaReal)}',
+            'Meta: ${_fechaMeta(meta?.fechaMeta)} · Real: ${_fechaReal(meta?.fechaReal ?? fechaEvidencia)}',
             style: theme.textTheme.bodySmall,
           ),
         ],
@@ -633,6 +649,7 @@ class _PersonalSection extends StatelessWidget {
     required this.completadas,
     required this.metasPersonal,
     required this.pruebasPersonal,
+    required this.fechasPersonal,
     required this.puedeEditar,
     required this.onPersonal,
     required this.onCrear,
@@ -643,6 +660,7 @@ class _PersonalSection extends StatelessWidget {
   final Set<String> completadas;
   final Map<String, ClanMetaModel> metasPersonal;
   final Map<String, int> pruebasPersonal;
+  final Map<String, DateTime> fechasPersonal;
   final bool puedeEditar;
   final void Function(ClanActividadPersonalModel personal) onPersonal;
   final VoidCallback onCrear;
@@ -715,7 +733,7 @@ class _PersonalSection extends StatelessWidget {
                       ),
                       Text(
                         'Meta: ${_fechaMeta(metasPersonal[personal.id]?.fechaMeta)}'
-                        ' · Real: ${_fechaReal(metasPersonal[personal.id]?.fechaReal)}'
+                        ' · Real: ${_fechaReal(metasPersonal[personal.id]?.fechaReal ?? fechasPersonal[personal.id])}'
                         '${(pruebasPersonal[personal.id] ?? 0) > 0 ? ' · ${pruebasPersonal[personal.id]} prueba(s)' : ''}',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
