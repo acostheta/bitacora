@@ -212,10 +212,10 @@ adb install -r build\app\outputs\flutter-apk\app-debug.apk
 ## Últimos commits
 
 ```text
+946a9bf feat(backoffice): add indicator catalog and CSV reports
 8726178 feat: add units, teams and leader access
 27c694c feat: split comunidad indicators across four stages
 5566a0f feat(backoffice): unify young person progress and evidence
-99f602a feat(backoffice): add admin and adult web panel
 ```
 
 Repo: <https://github.com/acostheta/bitacora>
