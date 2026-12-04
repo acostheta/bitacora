@@ -213,6 +213,7 @@ class ClanActividadDetalleScreen extends ConsumerWidget {
                 _EvidenciasPanel(
                   evidencias: evidenciasActividad,
                   puedeEditar: puedeEditar,
+                  jovenId: profile?.id,
                   onAgregar: () => _openForm(context),
                   onEliminar: (evidencia) => _delete(context, ref, evidencia),
                   onAbrir:
@@ -517,6 +518,7 @@ class _EvidenciasPanel extends StatelessWidget {
   const _EvidenciasPanel({
     required this.evidencias,
     required this.puedeEditar,
+    required this.jovenId,
     required this.onAgregar,
     required this.onEliminar,
     required this.onAbrir,
@@ -524,6 +526,7 @@ class _EvidenciasPanel extends StatelessWidget {
 
   final List<EvidenciaModel> evidencias;
   final bool puedeEditar;
+  final String? jovenId;
   final VoidCallback onAgregar;
   final void Function(EvidenciaModel evidencia) onEliminar;
   final void Function(EvidenciaModel evidencia) onAbrir;
@@ -584,7 +587,7 @@ class _EvidenciasPanel extends StatelessWidget {
                           evidencia: evidencia,
                           onTap: () => onAbrir(evidencia),
                         ),
-                        if (puedeEditar)
+                        if (puedeEditar && evidencia.jovenId == jovenId)
                           Positioned(
                             top: 4,
                             right: 4,

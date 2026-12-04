@@ -58,6 +58,7 @@ class ClanEvidenciaController extends AsyncNotifier<void> {
     String? personalId,
     required List<EvidenciaUpload> uploads,
     required String descripcion,
+    List<String> participantes = const [],
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
@@ -70,6 +71,7 @@ class ClanEvidenciaController extends AsyncNotifier<void> {
             personalId: personalId,
             uploads: uploads,
             descripcion: descripcion,
+            participantes: participantes,
           );
       _refresh();
     });

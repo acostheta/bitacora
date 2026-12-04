@@ -50,6 +50,9 @@ export type ProgresoJoven =
 const PROFILE_SELECT =
   "id, nombres, apellidos, email, fecha_nacimiento, avatar_url, rol, rama, unidad_id, subgrupo_id, es_lider, activo, created_at, updated_at, unidad:unidades(id, nombre, tipo, es_staff), subgrupo:subgrupos(id, nombre, tipo, rama, unidad_id, es_sin_asignar)";
 
+const EVIDENCIA_SELECT =
+  "id, prueba_id, clan_etapa_id, clan_actividad_id, clan_personal_id, media_tipo, media_path, descripcion, created_at";
+
 export async function getProgresoJoven(
   jovenId: string,
 ): Promise<ProgresoJoven | null> {
@@ -92,16 +95,46 @@ export async function getProgresoJoven(
   if (etapasError) throw new Error(etapasError.message);
   const etapas = (etapasData ?? []) as Etapa[];
 
-  const { data: evidenciasData, error: evidenciasError } = await supabase
+  const { data: propiasData, error: propiasError } = await supabase
     .from("evidencias")
-    .select(
-      "id, prueba_id, clan_etapa_id, clan_actividad_id, clan_personal_id, media_tipo, media_path, descripcion, created_at",
-    )
+    .select(EVIDENCIA_SELECT)
     .eq("joven_id", jovenId)
     .order("created_at", { ascending: false });
 
-  if (evidenciasError) throw new Error(evidenciasError.message);
-  const evidencias = (evidenciasData ?? []) as unknown as EvidenciaDetalle[];
+  if (propiasError) throw new Error(propiasError.message);
+  const propias = (propiasData ?? []) as unknown as EvidenciaDetalle[];
+
+  const { data: etiquetasData, error: etiquetasError } = await supabase
+    .from("evidencia_participantes")
+    .select("evidencia_id")
+    .eq("joven_id", jovenId);
+
+  if (etiquetasError) throw new Error(etiquetasError.message);
+  const idsCompartidas = (etiquetasData ?? [])
+    .map((item) => item.evidencia_id as string)
+    .filter(Boolean);
+
+  let compartidas: EvidenciaDetalle[] = [];
+  if (idsCompartidas.length > 0) {
+    const { data: compartidasData, error: compartidasError } = await supabase
+      .from("evidencias")
+      .select(EVIDENCIA_SELECT)
+      .in("id", idsCompartidas)
+      .is("clan_personal_id", null)
+      .order("created_at", { ascending: false });
+
+    if (compartidasError) throw new Error(compartidasError.message);
+    compartidas = (compartidasData ?? []) as unknown as EvidenciaDetalle[];
+  }
+
+  const evidenciasPorId = new Map<string, EvidenciaDetalle>();
+  for (const evidencia of propias) evidenciasPorId.set(evidencia.id, evidencia);
+  for (const evidencia of compartidas) {
+    evidenciasPorId.set(evidencia.id, evidencia);
+  }
+  const evidencias = Array.from(evidenciasPorId.values()).sort((a, b) =>
+    b.created_at.localeCompare(a.created_at),
+  );
 
   if (rama === "clan") {
     const [{ data: actividadesData, error: actividadesError }, { data: personalesData, error: personalesError }] =

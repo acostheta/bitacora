@@ -225,6 +225,23 @@ Restricciones:
 - Índices no únicos por joven/prueba y joven/etapa de Clan para acelerar galerías y progreso.
 - Desde la migración `0013`, los FK de evidencias hacia pruebas, etapas de Clan, actividades y actividades personales usan `on delete restrict`. Una prueba o etapa con evidencias no se puede borrar.
 
+### `evidencia_participantes`
+
+| Columna | Tipo | Regla |
+|---|---|---|
+| `id` | uuid | PK |
+| `evidencia_id` | uuid | FK a `evidencias`, cascade |
+| `joven_id` | uuid | FK a `profiles`, cascade |
+| `created_at` | timestamptz | auditoría |
+
+- `unique (evidencia_id, joven_id)`.
+- Una evidencia compartida cuenta para el dueño y para todos los jóvenes etiquetados.
+- El dueño solo puede etiquetar jóvenes activos de su misma unidad/patrulla/equipo, según la rama.
+- Un joven no puede etiquetarse a sí mismo.
+- El dueño puede insertar y borrar etiquetas; los etiquetados solo pueden leer las suyas.
+- El trigger `validar_evidencia_participante` valida rama, unidad, patrulla, equipo y autoría.
+- Las políticas usan funciones `security definer` para evitar recursión entre `evidencias` y `evidencia_participantes`.
+
 ### `clan_actividades_personales`
 
 | Columna | Tipo | Regla |
@@ -311,7 +328,8 @@ Todas son `security definer` y `stable` para evitar recursión de RLS.
 | `clan_actividades` | CRUD total | Lee catálogo | Lee catálogo | Lee catálogo |
 | `clan_actividades_personales` | Lee todas | Lee las de su unidad | Lee las de su equipo | CRUD de las propias |
 | `logros_joven` | Lee todos | Lee los de su unidad | Lee los de su equipo | CRUD de los propios |
-| `evidencias` | Lee todas | Lee las de su unidad | Lee las de su equipo | CRUD de las propias |
+| `evidencias` | Lee todas | Lee las de su unidad | Lee las de su equipo | CRUD de las propias y lee las compartidas con él |
+| `evidencia_participantes` | Lee todas | Lee las de su unidad | Lee las de su equipo | Lee las suyas y gestiona las de sus evidencias |
 | `admin_audit_log` | Lee | Sin acceso | Sin acceso | Sin acceso |
 
 Notas:
@@ -319,6 +337,7 @@ Notas:
 - El admin lee evidencias y logros de todas las unidades, pero no los crea, edita ni elimina.
 - El adulto y el líder no pueden crear, editar ni eliminar evidencias ajenas.
 - Un joven no puede crear evidencias para otro joven.
+- Un joven etiquetado puede leer una evidencia compartida, pero no editarla ni eliminarla.
 - Staff queda fuera de la RLS de adultos y líderes.
 - La protección de columnas de `profiles` se hace con trigger, no solo con RLS.
 - El auto-registro usa `unidades_registro()` para listar unidades/equipos sin exponer miembros.
@@ -333,6 +352,7 @@ Notas:
 - El adulto puede leer objetos de jóvenes de su unidad.
 - El líder puede leer objetos de jóvenes de su equipo.
 - El admin puede leer todos los objetos de evidencias, sin escribir.
+- Un joven etiquetado en una evidencia compartida puede leer sus archivos.
 - Staff queda fuera del alcance de adultos y líderes.
 - Las URLs se generan firmadas desde la app y el backoffice.
 
@@ -383,7 +403,8 @@ supabase/
 │   ├── 0019_seed_comunidad_logros.sql
 │   ├── 0020_unidades_equipos.sql
 │   ├── 0021_self_signup_unidad.sql
-│   └── 0022_fechas_metas.sql
+│   ├── 0022_fechas_metas.sql
+│   └── 0023_evidencias_compartidas.sql
 └── tests/
     └── 0001_rls.test.sql
 ```

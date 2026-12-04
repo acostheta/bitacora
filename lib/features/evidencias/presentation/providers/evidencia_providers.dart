@@ -2,12 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/supabase/supabase_providers.dart';
 import '../../../../data/models/evidencia_model.dart';
+import '../../../../data/models/miembro_etiquetable_model.dart';
 import '../../../adelanto/presentation/providers/adelanto_providers.dart';
 import '../../data/evidencia_repository.dart';
 
 final evidenciaRepositoryProvider = Provider<EvidenciaRepository>(
   (ref) => EvidenciaRepository(ref.watch(supabaseClientProvider)),
 );
+
+final miembrosEtiquetablesProvider =
+    FutureProvider<List<MiembroEtiquetableModel>>(
+      (ref) => ref.watch(evidenciaRepositoryProvider).getMiembrosEtiquetables(),
+    );
 
 typedef EvidenciaPruebaArgs = ({String jovenId, String pruebaId});
 
@@ -36,6 +42,7 @@ class EvidenciaController extends AsyncNotifier<void> {
     required String pruebaId,
     required List<EvidenciaUpload> uploads,
     required String descripcion,
+    List<String> participantes = const [],
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
@@ -46,6 +53,7 @@ class EvidenciaController extends AsyncNotifier<void> {
             pruebaId: pruebaId,
             uploads: uploads,
             descripcion: descripcion,
+            participantes: participantes,
           );
       _refresh();
     });

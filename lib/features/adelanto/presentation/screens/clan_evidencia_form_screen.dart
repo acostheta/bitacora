@@ -10,7 +10,9 @@ import '../../../../data/models/clan_actividad_personal_model.dart';
 import '../../../../data/models/etapa_model.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../evidencias/data/evidencia_repository.dart';
+import '../../../evidencias/presentation/providers/evidencia_providers.dart';
 import '../../../evidencias/presentation/widgets/media_widgets.dart';
+import '../../../evidencias/presentation/widgets/participantes_selector.dart';
 import '../providers/adelanto_providers.dart';
 import '../providers/clan_providers.dart';
 
@@ -46,6 +48,7 @@ class _ClanEvidenciaFormScreenState
   final _formKey = GlobalKey<FormState>();
   final _descripcionController = TextEditingController();
   final List<EvidenciaUpload> _uploads = [];
+  final Set<String> _participantes = {};
   bool _initialized = false;
 
   @override
@@ -171,6 +174,7 @@ class _ClanEvidenciaFormScreenState
           personalId: widget.personalId,
           uploads: List.of(_uploads),
           descripcion: _descripcionController.text,
+          participantes: _participantes.toList(),
         );
   }
 
@@ -181,6 +185,7 @@ class _ClanEvidenciaFormScreenState
     final actividades = ref.watch(clanActividadesProvider).value ?? [];
     final personales = ref.watch(clanPersonalesJovenProvider).value ?? [];
     final controllerState = ref.watch(clanEvidenciaControllerProvider);
+    final miembrosAsync = ref.watch(miembrosEtiquetablesProvider);
 
     ref.listen(clanEvidenciaControllerProvider, (previous, next) {
       if (next is AsyncData && previous is AsyncLoading) {
@@ -361,6 +366,24 @@ class _ClanEvidenciaFormScreenState
                 return null;
               },
             ),
+            if (!widget.esPersonal)
+              ParticipantesSelector(
+                miembros: miembrosAsync.value ?? const [],
+                seleccionados: _participantes,
+                cargando: miembrosAsync.isLoading,
+                error:
+                    miembrosAsync.hasError
+                        ? AppException.from(miembrosAsync.error!).message
+                        : null,
+                ayuda:
+                    'Puedes etiquetar a tu equipo y a miembros de tu Clan. La evidencia contará para todos.',
+                onChanged:
+                    (value) => setState(() {
+                      _participantes
+                        ..clear()
+                        ..addAll(value);
+                    }),
+              ),
             if (error != null) ...[
               const SizedBox(height: 8),
               Text(

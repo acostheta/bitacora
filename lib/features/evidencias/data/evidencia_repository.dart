@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/constants/enums.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../data/models/evidencia_model.dart';
+import '../../../data/models/miembro_etiquetable_model.dart';
 
 class EvidenciaUpload {
   const EvidenciaUpload({required this.file, required this.tipo});
@@ -22,21 +23,52 @@ class EvidenciaRepository {
   static const String bucket = 'evidencias-media';
   static const _timeout = Duration(seconds: 15);
 
+  Future<List<MiembroEtiquetableModel>> getMiembrosEtiquetables() async {
+    try {
+      final data = await _client.rpc('miembros_etiquetables').timeout(_timeout);
+      return (data as List)
+          .map(
+            (json) =>
+                MiembroEtiquetableModel.fromJson(json as Map<String, dynamic>),
+          )
+          .toList();
+    } on TimeoutException {
+      throw const AppException(
+        'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.',
+      );
+    } on PostgrestException catch (error) {
+      throw AppException(
+        'No se pudieron cargar los miembros de tu unidad.',
+        code: error.code,
+        cause: error,
+      );
+    } on Exception catch (error) {
+      throw AppException(
+        'No pudimos conectar con el servidor. Revisa tu internet e intenta de nuevo.',
+        cause: error,
+      );
+    }
+  }
+
   Future<List<EvidenciaModel>> getByPrueba({
     required String jovenId,
     required String pruebaId,
   }) async {
     try {
-      final data = await _client
+      final propias = await _client
           .from('evidencias')
           .select()
           .eq('joven_id', jovenId)
           .eq('prueba_id', pruebaId)
           .order('created_at')
           .timeout(_timeout);
-      return (data as List)
-          .map((json) => EvidenciaModel.fromJson(json as Map<String, dynamic>))
-          .toList();
+
+      final compartidas = await _getCompartidas(
+        jovenId: jovenId,
+        pruebaId: pruebaId,
+      );
+
+      return _mergeEvidencias(propias as List, compartidas);
     } on TimeoutException {
       throw const AppException(
         'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.',
@@ -57,16 +89,20 @@ class EvidenciaRepository {
 
   Future<List<EvidenciaModel>> getClanByJoven(String jovenId) async {
     try {
-      final data = await _client
+      final propias = await _client
           .from('evidencias')
           .select()
           .eq('joven_id', jovenId)
           .not('clan_etapa_id', 'is', null)
           .order('created_at')
           .timeout(_timeout);
-      return (data as List)
-          .map((json) => EvidenciaModel.fromJson(json as Map<String, dynamic>))
-          .toList();
+
+      final compartidas = await _getCompartidas(
+        jovenId: jovenId,
+        soloClan: true,
+      );
+
+      return _mergeEvidencias(propias as List, compartidas);
     } on TimeoutException {
       throw const AppException(
         'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.',
@@ -112,11 +148,76 @@ class EvidenciaRepository {
     }
   }
 
+  Future<List<String>> _participantEvidenceIds(String jovenId) async {
+    final data = await _client
+        .from('evidencia_participantes')
+        .select('evidencia_id')
+        .eq('joven_id', jovenId)
+        .timeout(_timeout);
+    return (data as List)
+        .map((json) => json['evidencia_id'] as String)
+        .toList();
+  }
+
+  Future<List<EvidenciaModel>> _getCompartidas({
+    required String jovenId,
+    String? pruebaId,
+    bool soloClan = false,
+  }) async {
+    final ids = await _participantEvidenceIds(jovenId);
+    if (ids.isEmpty) return [];
+
+    final query = _client
+        .from('evidencias')
+        .select()
+        .inFilter('id', ids)
+        .isFilter('clan_personal_id', null);
+
+    final data =
+        pruebaId != null
+            ? await query
+                .eq('prueba_id', pruebaId)
+                .order('created_at')
+                .timeout(_timeout)
+            : soloClan
+            ? await query
+                .not('clan_etapa_id', 'is', null)
+                .order('created_at')
+                .timeout(_timeout)
+            : await query.order('created_at').timeout(_timeout);
+
+    return (data as List)
+        .map((json) => EvidenciaModel.fromJson(json as Map<String, dynamic>))
+        .toList();
+  }
+
+  List<EvidenciaModel> _mergeEvidencias(
+    List propias,
+    List<EvidenciaModel> compartidas,
+  ) {
+    final porId = <String, EvidenciaModel>{};
+    for (final json in propias) {
+      final evidencia = EvidenciaModel.fromJson(json as Map<String, dynamic>);
+      porId[evidencia.id] = evidencia;
+    }
+    for (final evidencia in compartidas) {
+      porId[evidencia.id] = evidencia;
+    }
+    final lista =
+        porId.values.toList()..sort((a, b) {
+          final fechaA = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+          final fechaB = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+          return fechaA.compareTo(fechaB);
+        });
+    return lista;
+  }
+
   Future<List<EvidenciaModel>> saveMany({
     required String jovenId,
     required String pruebaId,
     required List<EvidenciaUpload> uploads,
     required String descripcion,
+    List<String> participantes = const [],
   }) async {
     final creadas = <EvidenciaModel>[];
     final stamp = DateTime.now().microsecondsSinceEpoch;
@@ -151,6 +252,7 @@ class EvidenciaRepository {
                 .single();
 
         creadas.add(EvidenciaModel.fromJson(data));
+        await _guardarParticipantes(data['id'] as String, participantes);
       }
 
       return creadas;
@@ -176,6 +278,7 @@ class EvidenciaRepository {
     String? personalId,
     required List<EvidenciaUpload> uploads,
     required String descripcion,
+    List<String> participantes = const [],
   }) async {
     assert(
       (actividadId != null) ^ (personalId != null),
@@ -219,6 +322,7 @@ class EvidenciaRepository {
                 .single();
 
         creadas.add(EvidenciaModel.fromJson(data));
+        await _guardarParticipantes(data['id'] as String, participantes);
       }
 
       return creadas;
@@ -234,6 +338,25 @@ class EvidenciaRepository {
         code: error.code,
         cause: error,
       );
+    }
+  }
+
+  Future<void> _guardarParticipantes(
+    String evidenciaId,
+    List<String> participantes,
+  ) async {
+    final ids = participantes.toSet().toList();
+    if (ids.isEmpty) return;
+
+    try {
+      await _client.from('evidencia_participantes').insert([
+        for (final jovenId in ids)
+          {'evidencia_id': evidenciaId, 'joven_id': jovenId},
+      ]);
+    } on PostgrestException {
+      // Si la etiqueta falla, no dejamos una evidencia huérfana.
+      await _client.from('evidencias').delete().eq('id', evidenciaId);
+      rethrow;
     }
   }
 

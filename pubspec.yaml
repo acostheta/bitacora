@@ -1,7 +1,7 @@
 name: bitacora
 description: "Seguimiento del Adelanto Progresivo Scout de la ASV."
 publish_to: 'none'
-version: 0.1.6+7
+version: 0.1.7+8
 
 environment:
   sdk: ^3.7.2

@@ -227,6 +227,7 @@ Es la pantalla principal de seguimiento.
 | `0020_unidades_equipos.sql` | Unidades, equipos, Staff, RLS por unidad/equipo |
 | `0021_self_signup_unidad.sql` | Registro con unidad/equipo y RPC público |
 | `0022_fechas_metas.sql` | Fechas meta/reales de logros y metas de Clan |
+| `0023_evidencias_compartidas.sql` | Etiquetas de participantes en evidencias y RLS de lectura compartida |
 
 Aplicar:
 

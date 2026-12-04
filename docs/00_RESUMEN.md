@@ -58,14 +58,17 @@ El backoffice es solo para `admin`, `adulto` y jóvenes con liderazgo. Un joven 
 - Staff agrupa perfiles sin rama y solo la ve el admin.
 - Al eliminar un equipo, sus jóvenes pasan a “Sin asignar”.
 - Manada, Tropa, Comunidad y Clan usan etapas. Manada/Tropa/Clan usan pruebas; Comunidad usa indicadores de logro. Todos usan logros.
+- En Manada/Tropa/Clan, “Mis logros” muestra cupos que se llenan con las pruebas/actividades cumplidas; los indicadores quedan como guía adicional.
+- Una evidencia puede etiquetar a varios miembros y contar para todos ellos (`evidencia_participantes`).
 
 ## Flujo de evidencia
 
 1. El joven entra a una prueba de su etapa.
 2. Sube una o varias fotos o videos y escribe una descripción obligatoria.
-3. La prueba queda **cumplida** automáticamente.
-4. El joven, el adulto de su unidad, el líder de su equipo y el admin pueden ver las evidencias.
-5. No hay aprobación, rechazo ni estados de evidencia.
+3. Opcionalmente etiqueta a uno o varios miembros de su unidad/patrulla/equipo.
+4. La prueba queda **cumplida** automáticamente para el dueño y para los etiquetados.
+5. El joven, los etiquetados, el adulto de su unidad, el líder de su equipo y el admin pueden ver las evidencias.
+6. No hay aprobación, rechazo ni estados de evidencia.
 
 ## Vistas principales
 

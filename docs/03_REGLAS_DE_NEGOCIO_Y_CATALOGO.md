@@ -277,33 +277,54 @@ El Clan usa un **catálogo compartido** de actividades: las mismas actividades a
 
 **Scout de Bolívar** se muestra como la **cuarta slide** de Mi ruta y está marcada como máxima insignia. Sus grupos electivos usan `grupo_minimo = 2`: el total cuenta solo 2 opcionales requeridas, aunque haya 5 o 6 disponibles.
 
-## 10.1 Mis logros
+## 10.1 Mis logros y cupos
+
+### Cupos de etapa (progreso principal)
+
+- En Manada y Tropa, cada etapa/área muestra cupos según las pruebas requeridas: básicas más el mínimo de opcionales del grupo.
+- En Clan, cada etapa muestra cupos de básicas, opcionales y personales según las cuotas de la etapa.
+- Los cupos se llenan automáticamente con las pruebas o actividades que tengan evidencia. Los cupos pendientes quedan vacíos.
+- Una etapa se completa cuando todos sus cupos requeridos están llenos.
+- Las pruebas opcionales extra se muestran como cupos adicionales y no cambian el porcentaje requerido.
+- En Comunidad no hay pruebas: sus indicadores son el catálogo y se marcan directamente.
+
+### Indicadores de logro (guía adicional)
 
 Los indicadores de logro salen de `binarios/Indicadores-de-Logro-ASV.pdf` y están transcritos en `indicadores.md`.
 
 - 6 áreas: Corporalidad, Creatividad, Carácter, Afectividad, Sociabilidad y Espiritualidad.
 - Cada unidad usa sus propias etapas de Adelanto Progresivo.
-- Los indicadores de cada área se reparten de forma rotativa entre las etapas de la unidad para equilibrar la carga.
-
-| Unidad | Indicadores | Etapas | Distribución |
-|---|---:|---:|---|
-| Manada | 183 | 6 | 31, 30, 31, 30, 31, 30 |
-| Tropa | 101 | 4 | 24, 26, 26, 25 |
-| Comunidad | 198 | 4 | 50, 49, 50, 49 |
-| Clan | 39 | 5 | 8, 7, 8, 8, 8 |
-
-- Una etapa se completa cuando el joven marca todos los indicadores asignados a esa etapa.
+- Se mantienen como una guía adicional editable con `fecha_meta`, `fecha_real` y `nota`.
+- En Manada, Tropa y Clan no definen por sí solos el avance: el avance se mide con los cupos de las pruebas/actividades.
+- En Comunidad son el catálogo principal y se marcan directamente.
 - El joven puede marcar la etapa actual y las anteriores; las futuras quedan bloqueadas.
 - En la vista de otra rama, los indicadores se muestran en solo lectura.
-- Comunidad queda pendiente.
+
+| Unidad | Indicadores | Etapas |
+|---|---:|---:|
+| Manada | 183 | 6 |
+| Tropa | 101 | 4 |
+| Comunidad | 198 | 4 |
+| Clan | 39 | 5 |
 
 Tablas:
 
-- `indicadores_logro`: catálogo por rama, etapa, área y orden.
+- `indicadores_logro`: catálogo de indicadores por rama, etapa, área y orden.
 - `logros_joven`: indicadores marcados por cada joven, único por joven e indicador, con `fecha_meta`, `fecha_real` y `nota`.
 - `clan_metas_joven`: metas de Clan por joven, etapa y actividad/personal, con `fecha_meta`, `fecha_real` y `nota`.
+- `evidencia_participantes`: jóvenes etiquetados en una evidencia compartida.
 - En Clan, la fecha real puede tomarse de la fecha de la primera evidencia.
 - En los indicadores, al marcar como logrado se elige la fecha real.
+
+### Evidencias compartidas
+
+- Al subir una evidencia, el joven puede etiquetar uno o varios miembros de su grupo.
+- Manada y Comunidad: miembros de su unidad.
+- Tropa: miembros de su patrulla.
+- Clan: miembros de su equipo y/o de su unidad.
+- Las actividades personales de Clan no se comparten; solo cuentan para su dueño.
+- La evidencia cuenta como cumplida para el dueño y para todos los etiquetados.
+- El dueño puede quitar etiquetas y eliminar la evidencia; los etiquetados solo pueden verla.
 
 ## 11. Autenticación y acceso
 

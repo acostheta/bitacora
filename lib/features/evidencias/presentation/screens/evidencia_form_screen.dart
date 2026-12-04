@@ -11,6 +11,7 @@ import '../../../adelanto/presentation/providers/rama_seleccionada_provider.dart
 import '../../data/evidencia_repository.dart';
 import '../providers/evidencia_providers.dart';
 import '../widgets/media_widgets.dart';
+import '../widgets/participantes_selector.dart';
 
 enum _PickOption { fotoCamara, fotoGaleria, videoCamara, videoGaleria }
 
@@ -31,6 +32,7 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _descripcionController = TextEditingController();
   final List<EvidenciaUpload> _uploads = [];
+  final Set<String> _participantes = {};
   bool _initialized = false;
 
   @override
@@ -154,6 +156,7 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
           pruebaId: pruebaId,
           uploads: List.of(_uploads),
           descripcion: _descripcionController.text,
+          participantes: _participantes.toList(),
         );
   }
 
@@ -164,6 +167,7 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
     final ramaSeleccionada = ref.watch(ramaSeleccionadaProvider);
     final puedeEditar = profile?.rama == ramaSeleccionada;
     final controllerState = ref.watch(evidenciaControllerProvider);
+    final miembrosAsync = ref.watch(miembrosEtiquetablesProvider);
 
     ref.listen(evidenciaControllerProvider, (previous, next) {
       if (next is AsyncData && previous is AsyncLoading) {
@@ -338,6 +342,22 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
                     return null;
                   },
                 ),
+                ParticipantesSelector(
+                  miembros: miembrosAsync.value ?? const [],
+                  seleccionados: _participantes,
+                  cargando: miembrosAsync.isLoading,
+                  error:
+                      miembrosAsync.hasError
+                          ? AppException.from(miembrosAsync.error!).message
+                          : null,
+                  ayuda: _ayudaParticipantes(ramaSeleccionada),
+                  onChanged:
+                      (value) => setState(() {
+                        _participantes
+                          ..clear()
+                          ..addAll(value);
+                      }),
+                ),
                 if (error != null) ...[
                   const SizedBox(height: 8),
                   Text(
@@ -373,5 +393,18 @@ class _EvidenciaFormScreenState extends ConsumerState<EvidenciaFormScreen> {
         },
       ),
     );
+  }
+}
+
+String _ayudaParticipantes(RamaScout rama) {
+  switch (rama) {
+    case RamaScout.manada:
+      return 'Puedes etiquetar a otros miembros de tu Manada. La evidencia contará para todos.';
+    case RamaScout.tropa:
+      return 'Puedes etiquetar a miembros de tu patrulla. La evidencia contará para todos.';
+    case RamaScout.comunidad:
+      return 'Puedes etiquetar a miembros de tu Comunidad. La evidencia contará para todos.';
+    case RamaScout.clan:
+      return 'Puedes etiquetar a tu equipo y a miembros de tu Clan. La evidencia contará para todos.';
   }
 }

@@ -115,13 +115,50 @@ class AdelantoRepository {
 
   Future<List<EvidenciaModel>> getEvidenciasJoven(String jovenId) {
     return _guard(() async {
-      final data = await _client
+      final propias = await _client
           .from('evidencias')
           .select()
           .eq('joven_id', jovenId);
-      return (data as List)
-          .map((json) => EvidenciaModel.fromJson(json as Map<String, dynamic>))
-          .toList();
+
+      final etiquetas = await _client
+          .from('evidencia_participantes')
+          .select('evidencia_id')
+          .eq('joven_id', jovenId);
+
+      final ids =
+          (etiquetas as List)
+              .map((json) => json['evidencia_id'] as String)
+              .toList();
+
+      final compartidas =
+          ids.isEmpty
+              ? const <Map<String, dynamic>>[]
+              : (await _client
+                      .from('evidencias')
+                      .select()
+                      .inFilter('id', ids)
+                      .isFilter('clan_personal_id', null))
+                  as List;
+
+      final porId = <String, EvidenciaModel>{};
+      for (final json in propias as List) {
+        final evidencia = EvidenciaModel.fromJson(json as Map<String, dynamic>);
+        porId[evidencia.id] = evidencia;
+      }
+      for (final json in compartidas) {
+        final evidencia = EvidenciaModel.fromJson(json as Map<String, dynamic>);
+        porId[evidencia.id] = evidencia;
+      }
+
+      final lista =
+          porId.values.toList()..sort((a, b) {
+            final fechaA =
+                a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+            final fechaB =
+                b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+            return fechaA.compareTo(fechaB);
+          });
+      return lista;
     }, 'No se pudieron cargar las evidencias.');
   }
 

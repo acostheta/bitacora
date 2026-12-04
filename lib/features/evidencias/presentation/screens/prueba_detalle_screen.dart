@@ -235,6 +235,7 @@ class _PruebaPage extends ConsumerWidget {
                         prueba: prueba,
                         evidenciasAsync: evidenciasAsync,
                         readOnly: readOnly,
+                        profileId: profile!.id,
                       ),
             ),
             const SizedBox(height: 8),
@@ -274,11 +275,13 @@ class _EvidencePanel extends ConsumerWidget {
     required this.prueba,
     required this.evidenciasAsync,
     required this.readOnly,
+    required this.profileId,
   });
 
   final PruebaModel prueba;
   final AsyncValue<List<EvidenciaModel>> evidenciasAsync;
   final bool readOnly;
+  final String profileId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -396,7 +399,7 @@ class _EvidencePanel extends ConsumerWidget {
                                     '/joven/evidencia/${evidencia.id}',
                                   ),
                             ),
-                            if (!readOnly)
+                            if (!readOnly && evidencia.jovenId == profileId)
                               Positioned(
                                 top: 4,
                                 right: 4,
