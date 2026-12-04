@@ -116,7 +116,7 @@ SUPABASE_SERVICE_ROLE_KEY
 | Sección | Admin | Adulto | Joven líder |
 |---|---|---|---|
 | Inicio | Métricas globales | Su unidad | Su equipo |
-| Unidades | CRUD total, incluida Staff | Su unidad, CRUD de equipos | Sin acceso |
+| Unidades | CRUD; Staff solo lectura | Su unidad, CRUD de equipos | Sin acceso |
 | Usuarios | Todos, alta y edición total | Jóvenes de su unidad | Jóvenes de su equipo |
 | Alta de usuarios | Sí | No | No |
 | Estado y equipo del joven | Sí | Sí, su unidad | No |
