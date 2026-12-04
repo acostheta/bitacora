@@ -168,7 +168,7 @@
 > El panel del adulto en Flutter queda diferido. La versión web está implementada en `backoffice/`; ver [07 — Backoffice](07_BACKOFFICE.md).
 
 - [x] Panel de jóvenes de la rama (backoffice web).
-- [x] Progreso por joven (backoffice web).
+- [x] Ficha unificada del joven con progreso y evidencias (backoffice web).
 - [x] Evidencias en solo lectura (backoffice web).
 - [x] Filtro por subgrupo en el listado (backoffice web).
 - [ ] Tests de RLS para adulto.

@@ -18,24 +18,33 @@ import {
   type ResumenProgreso,
 } from "@/features/progreso/domain";
 
+export type EvidenciaDetalle = EvidenciaResumen & {
+  media_path: string;
+  descripcion: string;
+  created_at: string;
+};
+
 export type ProgresoJoven =
   | {
       tipo: "sin-catalogo";
       joven: Profile;
       etapas: [];
       resumen: null;
+      evidencias: EvidenciaDetalle[];
     }
   | {
       tipo: "estandar";
       joven: Profile;
       etapas: ProgresoEtapaEstandar[];
       resumen: ResumenProgreso;
+      evidencias: EvidenciaDetalle[];
     }
   | {
       tipo: "clan";
       joven: Profile;
       etapas: ProgresoEtapaClan[];
       resumen: ResumenProgreso;
+      evidencias: EvidenciaDetalle[];
     };
 
 const PROFILE_SELECT =
@@ -63,7 +72,13 @@ export async function getProgresoJoven(
     !rama ||
     rama === "comunidad"
   ) {
-    return { tipo: "sin-catalogo", joven, etapas: [], resumen: null };
+    return {
+      tipo: "sin-catalogo",
+      joven,
+      etapas: [],
+      resumen: null,
+      evidencias: [],
+    };
   }
 
   const { data: etapasData, error: etapasError } = await supabase
@@ -80,12 +95,13 @@ export async function getProgresoJoven(
   const { data: evidenciasData, error: evidenciasError } = await supabase
     .from("evidencias")
     .select(
-      "id, prueba_id, clan_etapa_id, clan_actividad_id, clan_personal_id, media_tipo",
+      "id, prueba_id, clan_etapa_id, clan_actividad_id, clan_personal_id, media_tipo, media_path, descripcion, created_at",
     )
-    .eq("joven_id", jovenId);
+    .eq("joven_id", jovenId)
+    .order("created_at", { ascending: false });
 
   if (evidenciasError) throw new Error(evidenciasError.message);
-  const evidencias = (evidenciasData ?? []) as EvidenciaResumen[];
+  const evidencias = (evidenciasData ?? []) as unknown as EvidenciaDetalle[];
 
   if (rama === "clan") {
     const [{ data: actividadesData, error: actividadesError }, { data: personalesData, error: personalesError }] =
@@ -120,6 +136,7 @@ export async function getProgresoJoven(
       joven,
       etapas: etapasClan,
       resumen: resumenClan(etapasClan, evidencias),
+      evidencias,
     };
   }
 
@@ -148,5 +165,6 @@ export async function getProgresoJoven(
     joven,
     etapas: etapasEstandar,
     resumen: resumenEstandar(etapasEstandar, evidencias),
+    evidencias,
   };
 }

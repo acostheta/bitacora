@@ -68,7 +68,7 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
   - Subgrupos: CRUD por rol y rama.
   - Catálogo: CRUD de etapas y pruebas, cuotas de Clan y actividades en solo lectura.
   - Evidencias: solo lectura para admin y adulto, con URLs firmadas.
-  - Progreso por joven (grupos y cuotas de Clan) con la misma regla de Flutter.
+  - Ficha unificada del joven: progreso, grupos, cuotas de Clan y evidencias agrupadas por prueba/actividad, con filtros por etapa, prueba y tipo de archivo.
   - Filtro por subgrupo en usuarios.
   - Auditoría de acciones sensibles.
   - Tests de progreso con `node:test`.

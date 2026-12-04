@@ -1,8 +1,11 @@
+import Link from "next/link";
 import {
   CheckCircle2,
   Circle,
+  ImageIcon,
   Images,
   Layers,
+  PlayCircle,
   Target,
   Trophy,
 } from "lucide-react";
@@ -22,6 +25,13 @@ import type {
   ResumenProgreso,
 } from "@/features/progreso/domain";
 import { cn } from "@/lib/utils";
+
+export type EvidenciaMini = {
+  id: string;
+  media_tipo: "foto" | "video";
+  media_path: string;
+  descripcion: string;
+};
 
 export function ProgressBar({
   value,
@@ -110,7 +120,15 @@ export function ResumenCards({ resumen }: { resumen: ResumenProgreso }) {
   );
 }
 
-export function EtapaEstandarCard({ etapa }: { etapa: ProgresoEtapaEstandar }) {
+export function EtapaEstandarCard({
+  etapa,
+  evidenciasPorPrueba,
+  urls,
+}: {
+  etapa: ProgresoEtapaEstandar;
+  evidenciasPorPrueba?: Map<string, EvidenciaMini[]>;
+  urls?: Map<string, string>;
+}) {
   const porcentaje = Math.round(etapa.porcentaje * 100);
 
   return (
@@ -153,7 +171,12 @@ export function EtapaEstandarCard({ etapa }: { etapa: ProgresoEtapaEstandar }) {
 
         <div className="space-y-2">
           {etapa.grupos.map((grupo) => (
-            <GrupoProgreso key={`${grupo.nombre}-${grupo.grupoOrden}`} grupo={grupo} />
+            <GrupoProgreso
+              key={`${grupo.nombre}-${grupo.grupoOrden}`}
+              grupo={grupo}
+              evidenciasPorPrueba={evidenciasPorPrueba}
+              urls={urls}
+            />
           ))}
         </div>
       </CardContent>
@@ -161,7 +184,15 @@ export function EtapaEstandarCard({ etapa }: { etapa: ProgresoEtapaEstandar }) {
   );
 }
 
-function GrupoProgreso({ grupo }: { grupo: ProgresoGrupo }) {
+function GrupoProgreso({
+  grupo,
+  evidenciasPorPrueba,
+  urls,
+}: {
+  grupo: ProgresoGrupo;
+  evidenciasPorPrueba?: Map<string, EvidenciaMini[]>;
+  urls?: Map<string, string>;
+}) {
   return (
     <details
       open={!grupo.completo}
@@ -196,14 +227,20 @@ function GrupoProgreso({ grupo }: { grupo: ProgresoGrupo }) {
             ) : (
               <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/60" />
             )}
-            <span
-              className={cn(
-                "flex-1",
-                prueba.completada && "text-muted-foreground",
-              )}
-            >
-              {prueba.nombre}
-            </span>
+            <div className="flex-1 space-y-1">
+              <span
+                className={cn(
+                  "block",
+                  prueba.completada && "text-muted-foreground",
+                )}
+              >
+                {prueba.nombre}
+              </span>
+              <EvidenciaThumbs
+                evidencias={evidenciasPorPrueba?.get(prueba.id)}
+                urls={urls}
+              />
+            </div>
             {prueba.evidencias > 0 ? (
               <Badge tone="success">{prueba.evidencias}</Badge>
             ) : null}
@@ -217,7 +254,17 @@ function GrupoProgreso({ grupo }: { grupo: ProgresoGrupo }) {
   );
 }
 
-export function EtapaClanCard({ etapa }: { etapa: ProgresoEtapaClan }) {
+export function EtapaClanCard({
+  etapa,
+  evidenciasPorActividad,
+  evidenciasPorPersonal,
+  urls,
+}: {
+  etapa: ProgresoEtapaClan;
+  evidenciasPorActividad?: Map<string, EvidenciaMini[]>;
+  evidenciasPorPersonal?: Map<string, EvidenciaMini[]>;
+  urls?: Map<string, string>;
+}) {
   const porcentaje = Math.round(etapa.porcentaje * 100);
 
   return (
@@ -274,12 +321,16 @@ export function EtapaClanCard({ etapa }: { etapa: ProgresoEtapaClan }) {
                   className="flex items-start gap-2 py-1 text-sm"
                 >
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span className="flex-1">
-                    {actividad.nombre}
+                  <div className="flex-1">
+                    <span>{actividad.nombre}</span>
                     <span className="block text-xs text-muted-foreground">
                       {actividad.area} · {actividad.subarea}
                     </span>
-                  </span>
+                    <EvidenciaThumbs
+                      evidencias={evidenciasPorActividad?.get(actividad.id)}
+                      urls={urls}
+                    />
+                  </div>
                   <Badge
                     tone={actividad.tipo === "basico" ? "brand" : "neutral"}
                   >
@@ -310,7 +361,13 @@ export function EtapaClanCard({ etapa }: { etapa: ProgresoEtapaClan }) {
                     className="flex items-start gap-2 py-1 text-sm"
                   >
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>{personal.nombre}</span>
+                    <div className="flex-1">
+                      <span>{personal.nombre}</span>
+                      <EvidenciaThumbs
+                        evidencias={evidenciasPorPersonal?.get(personal.id)}
+                        urls={urls}
+                      />
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -319,6 +376,51 @@ export function EtapaClanCard({ etapa }: { etapa: ProgresoEtapaClan }) {
         ) : null}
       </CardContent>
     </Card>
+  );
+}
+
+function EvidenciaThumbs({
+  evidencias,
+  urls,
+}: {
+  evidencias?: EvidenciaMini[];
+  urls?: Map<string, string>;
+}) {
+  if (!evidencias || evidencias.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+      {evidencias.slice(0, 4).map((evidencia) => {
+        const url = urls?.get(evidencia.media_path);
+
+        return (
+          <Link
+            key={evidencia.id}
+            href={`/evidencias/${evidencia.id}`}
+            title={evidencia.descripcion}
+            className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-md border border-border bg-muted"
+          >
+            {evidencia.media_tipo === "foto" && url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={url}
+                alt={evidencia.descripcion}
+                className="h-full w-full object-cover"
+              />
+            ) : evidencia.media_tipo === "video" ? (
+              <PlayCircle className="h-4 w-4 text-muted-foreground" />
+            ) : (
+              <ImageIcon className="h-4 w-4 text-muted-foreground" />
+            )}
+          </Link>
+        );
+      })}
+      {evidencias.length > 4 ? (
+        <span className="text-[11px] text-muted-foreground">
+          +{evidencias.length - 4}
+        </span>
+      ) : null}
+    </div>
   );
 }
 

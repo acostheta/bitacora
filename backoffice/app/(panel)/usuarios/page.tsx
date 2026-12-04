@@ -254,25 +254,37 @@ export default async function UsuariosPage({
                   <TD className="text-right">
                     <div className="flex justify-end gap-1">
                       {row.rol === "joven" ? (
+                        <>
+                          <Link
+                            href={`/usuarios/${row.id}/ficha`}
+                            className={buttonClasses({
+                              variant: "outline",
+                              size: "sm",
+                            })}
+                          >
+                            Ficha
+                          </Link>
+                          <Link
+                            href={`/usuarios/${row.id}`}
+                            className={buttonClasses({
+                              variant: "ghost",
+                              size: "sm",
+                            })}
+                          >
+                            Gestionar
+                          </Link>
+                        </>
+                      ) : (
                         <Link
-                          href={`/usuarios/${row.id}/progreso`}
+                          href={`/usuarios/${row.id}`}
                           className={buttonClasses({
-                            variant: "ghost",
+                            variant: "outline",
                             size: "sm",
                           })}
                         >
-                          Progreso
+                          Ver
                         </Link>
-                      ) : null}
-                      <Link
-                        href={`/usuarios/${row.id}`}
-                        className={buttonClasses({
-                          variant: "outline",
-                          size: "sm",
-                        })}
-                      >
-                        Ver
-                      </Link>
+                      )}
                     </div>
                   </TD>
                 </TR>

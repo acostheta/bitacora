@@ -61,20 +61,12 @@ export default async function UsuarioDetailPage({
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {user.rol === "joven" ? (
-              <>
-                <Link
-                  href={`/evidencias?joven=${user.id}`}
-                  className={buttonClasses({ variant: "outline", size: "sm" })}
-                >
-                  Ver evidencias
-                </Link>
-                <Link
-                  href={`/usuarios/${user.id}/progreso`}
-                  className={buttonClasses({ size: "sm" })}
-                >
-                  Ver progreso
-                </Link>
-              </>
+              <Link
+                href={`/usuarios/${user.id}/ficha`}
+                className={buttonClasses({ size: "sm" })}
+              >
+                Ver ficha
+              </Link>
             ) : null}
             <Link
               href="/usuarios"

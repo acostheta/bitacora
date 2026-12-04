@@ -15,7 +15,7 @@ El MVP actual está enfocado en **jóvenes de la rama Tropa**. La app permite ve
 - **Supabase:** esquema aplicado. Catálogos cargados: **Tropa (4 etapas / 117 pruebas)** y **Manada (6 etapas / 100 pruebas)**. Usuarios demo creados y RLS verificado.
 - **Sprint 3:** completado. Inicio, Mi ruta, detalle de requisito, varias fotos/videos por requisito, galería y visor de media.
 - **Sprint 4:** pruebas, pulido y build. El panel del adulto sigue diferido en Flutter.
-- **Backoffice web:** completado. Next.js + TypeScript conectado al mismo Supabase, con usuarios, subgrupos, catálogo, evidencias en lectura, progreso por joven y auditoría. Ver [07 — Backoffice](07_BACKOFFICE.md).
+- **Backoffice web:** completado. Next.js + TypeScript conectado al mismo Supabase, con usuarios, subgrupos, catálogo, evidencias en lectura, ficha unificada por joven y auditoría. Ver [07 — Backoffice](07_BACKOFFICE.md).
 
 > El proyecto usa la Management API de Supabase para aplicar migraciones porque la red bloquea la conexión directa a PostgreSQL. El token de administración vive en `.env`, ignorado por Git.
 
@@ -31,7 +31,7 @@ El MVP actual está enfocado en **jóvenes de la rama Tropa**. La app permite ve
 | Varias fotos y videos por prueba | Panel completo del admin en Flutter |
 | Progreso por grupo | Notificaciones push |
 | Adulto y admin leen evidencias | Aprobación/rechazo de evidencias |
-| Backoffice web (incluye progreso por joven) | Exportación de reportes |
+| Backoffice web (incluye ficha unificada del joven) | Exportación de reportes |
 
 ## Roles
 

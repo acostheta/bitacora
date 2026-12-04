@@ -110,7 +110,7 @@ SUPABASE_SERVICE_ROLE_KEY
 | Subgrupos | CRUD total | CRUD de su rama |
 | Catálogo | CRUD de Manada, Tropa y Clan | Lectura de su rama |
 | Evidencias | Lectura de todas las ramas | Lectura de su rama |
-| Progreso por joven | Sí, todas las ramas | Sí, solo jóvenes de su rama |
+| Ficha del joven | Sí, todas las ramas | Sí, solo jóvenes de su rama |
 | Auditoría | Sí | No |
 
 Reglas que se mantienen del producto:
@@ -148,15 +148,18 @@ El adulto puede activar/desactivar jóvenes de su rama y asignarles patrulla o e
 - El servidor genera URLs firmadas de corta duración (120 s en listados, 300 s en detalle).
 - El visor es de solo lectura para ambos roles.
 
-### Progreso por joven
+### Ficha unificada del joven
 
-- Admin y adulto entran desde la ficha del joven o desde el listado (**Progreso**).
+- Admin y adulto entran desde el listado (**Ficha**) o desde el perfil (**Ver ficha**).
 - El adulto solo ve jóvenes de su rama; el admin ve todos.
-- Se replica la regla de la app Flutter:
-  - Manada y Tropa: básicas + opcionales requeridas por grupo (`grupo_minimo`). Las opcionales completadas se topan al mínimo.
-  - Clan: cuotas de básicas, opcionales y personales por etapa. Cada actividad cuenta una vez aunque tenga varias evidencias.
-- Se muestran etapa actual, etapas completas, avance, evidencias, grupos y pruebas.
-- El admin también puede verlo, en solo lectura.
+- Reúne en una sola pantalla:
+  - Resumen: etapa actual, etapas completas, avance, evidencias y última evidencia.
+  - Progreso por etapa, grupo y prueba, con la misma regla de Flutter.
+  - Fotos y videos agrupados por prueba o actividad, con miniaturas y enlace al visor.
+  - Filtros por etapa, prueba/actividad y tipo de archivo.
+- Manada y Tropa: básicas + opcionales requeridas por grupo (`grupo_minimo`). Las opcionales completadas se topan al mínimo.
+- Clan: cuotas de básicas, opcionales y personales por etapa. Cada actividad cuenta una vez aunque tenga varias evidencias.
+- La ruta vieja `/usuarios/:id/progreso` redirige a `/usuarios/:id/ficha`.
 - La lógica vive en `features/progreso/domain.ts` y tiene tests con `node:test`.
 
 ### Catálogo
@@ -206,13 +209,13 @@ El script reaplica todas las migraciones; las nuevas son idempotentes.
 - Acceso a todas las pantallas con sesiones reales.
 - Admin con acceso a `/evidencias` de todas las ramas y sin permiso de escritura.
 - Adulto bloqueado de `/auditoria` y del alta de usuarios.
-- Adulto bloqueado de evidencias y progreso de otra rama.
+- Adulto bloqueado de la ficha y las evidencias de otra rama.
 - Consultas con RLS verificadas por API.
 - URLs firmadas de evidencias.
 - Alta de usuario de punta a punta y limpieza del usuario de prueba.
 - Actualización de un joven por parte del adulto.
 - Registro y lectura de auditoría.
-- Progreso de Tropa y Clan con sesiones reales, y bloqueo entre ramas.
+- Ficha unificada de Tropa y Clan con sesiones reales, filtros por etapa/prueba/actividad y bloqueo entre ramas.
 - Filtro por subgrupo en el listado de usuarios.
 - `npm test` con 4 pruebas del cálculo de progreso.
 
