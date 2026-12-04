@@ -1,7 +1,7 @@
 # 06 — Handoff para retomar en un nuevo chat
 
 > Usá este archivo como punto de entrada si abrís Bitácora en otra sesión.
-> Última actualización: 2026-12-01.
+> Última actualización: 2026-12-04.
 
 ## Cómo retomar
 
@@ -212,9 +212,10 @@ adb install -r build\app\outputs\flutter-apk\app-debug.apk
 ## Últimos commits
 
 ```text
-50a129d feat: refine optional totals, swipe navigation and prueba terminology
-1ddab56 feat: add scout de bolivar and multiple evidence photos
-59a315f feat: sprint 3 inicio, mi ruta and evidence upload
+8726178 feat: add units, teams and leader access
+27c694c feat: split comunidad indicators across four stages
+5566a0f feat(backoffice): unify young person progress and evidence
+99f602a feat(backoffice): add admin and adult web panel
 ```
 
 Repo: <https://github.com/acostheta/bitacora>
