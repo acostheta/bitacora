@@ -260,6 +260,30 @@ El Clan usa un **catálogo compartido** de actividades: las mismas actividades a
 
 **Scout de Bolívar** se muestra como la **cuarta slide** de Mi ruta y está marcada como máxima insignia. Sus grupos electivos usan `grupo_minimo = 2`: el total cuenta solo 2 opcionales requeridas, aunque haya 5 o 6 disponibles.
 
+## 10.1 Mis logros
+
+Los indicadores de logro salen de `binarios/Indicadores-de-Logro-ASV.pdf` y están transcritos en `indicadores.md`.
+
+- 6 áreas: Corporalidad, Creatividad, Carácter, Afectividad, Sociabilidad y Espiritualidad.
+- Cada unidad usa sus propias etapas de Adelanto Progresivo.
+- Los indicadores de cada área se reparten de forma rotativa entre las etapas de la unidad para equilibrar la carga.
+
+| Unidad | Indicadores | Etapas | Distribución |
+|---|---:|---:|---|
+| Manada | 183 | 6 | 31, 30, 31, 30, 31, 30 |
+| Tropa | 101 | 4 | 24, 26, 26, 25 |
+| Clan | 39 | 5 | 8, 7, 8, 8, 8 |
+
+- Una etapa se completa cuando el joven marca todos los indicadores asignados a esa etapa.
+- El joven puede marcar la etapa actual y las anteriores; las futuras quedan bloqueadas.
+- En la vista de otra rama, los indicadores se muestran en solo lectura.
+- Comunidad queda pendiente.
+
+Tablas:
+
+- `indicadores_logro`: catálogo por rama, etapa, área y orden.
+- `logros_joven`: indicadores marcados por cada joven, único por joven e indicador.
+
 ## 11. Autenticación y acceso
 
 - Email y contraseña.

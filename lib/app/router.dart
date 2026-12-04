@@ -25,6 +25,7 @@ import '../features/auth/presentation/screens/verify_email_screen.dart';
 import '../features/evidencias/presentation/screens/evidencia_form_screen.dart';
 import '../features/evidencias/presentation/screens/evidencia_viewer_screen.dart';
 import '../features/evidencias/presentation/screens/prueba_detalle_screen.dart';
+import '../features/logros/presentation/screens/mis_logros_screen.dart';
 import 'splash_screen.dart';
 import 'youth_shell.dart';
 
@@ -201,6 +202,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/joven/ruta',
                 builder: (context, state) => const MiRutaScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/joven/logros',
+                builder: (context, state) => const MisLogrosScreen(),
               ),
             ],
           ),

@@ -18,6 +18,11 @@ class YouthShell extends StatelessWidget {
       label: 'Mi ruta',
     ),
     NavigationDestination(
+      icon: Icon(Icons.emoji_events_outlined),
+      selectedIcon: Icon(Icons.emoji_events),
+      label: 'Mis logros',
+    ),
+    NavigationDestination(
       icon: Icon(Icons.person_outline),
       selectedIcon: Icon(Icons.person),
       label: 'Mi perfil',
@@ -89,6 +94,11 @@ class YouthShell extends StatelessWidget {
                   icon: Icon(Icons.route_outlined),
                   selectedIcon: Icon(Icons.route),
                   label: Text('Mi ruta'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.emoji_events_outlined),
+                  selectedIcon: Icon(Icons.emoji_events),
+                  label: Text('Mis logros'),
                 ),
                 NavigationRailDestination(
                   icon: Icon(Icons.person_outline),
