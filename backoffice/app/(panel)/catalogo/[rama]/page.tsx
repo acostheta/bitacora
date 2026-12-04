@@ -52,6 +52,7 @@ export default async function CatalogoRamaPage({
   const etapas = await listEtapasByRama(rama);
   const isAdmin = profile.rol === "admin";
   const isClan = rama === "clan";
+  const isComunidad = rama === "comunidad";
 
   return (
     <div className="space-y-6">
@@ -100,7 +101,13 @@ export default async function CatalogoRamaPage({
                 <TH>Orden</TH>
                 <TH>Etapa</TH>
                 <TH>Código</TH>
-                <TH>{isClan ? "Cuotas (B/O/P)" : "Pruebas"}</TH>
+                <TH>
+                  {isClan
+                    ? "Cuotas (B/O/P)"
+                    : isComunidad
+                      ? "Logros"
+                      : "Pruebas"}
+                </TH>
                 <TH>Máxima</TH>
                 <TH className="text-right">Acciones</TH>
               </TR>
@@ -122,6 +129,10 @@ export default async function CatalogoRamaPage({
                         {etapa.opcionales_requeridos ?? 0}/
                         {etapa.personales_requeridos ?? 0}
                       </span>
+                    ) : isComunidad ? (
+                      <Badge tone="success">
+                        {etapa.indicadores_logro?.[0]?.count ?? 0}
+                      </Badge>
                     ) : (
                       <Badge tone="neutral">
                         {etapa.pruebas?.[0]?.count ?? 0}

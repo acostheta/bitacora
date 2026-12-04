@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, UserPlus } from "lucide-react";
+import { Download, Search, UserPlus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -98,12 +98,21 @@ export default async function UsuariosPage({
               : "Jóvenes de tu unidad. Podés activarlos y asignarles equipo."
         }
         actions={
-          isAdmin ? (
-            <Link href="/usuarios/nuevo" className={buttonClasses()}>
-              <UserPlus className="h-4 w-4" />
-              Nuevo usuario
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/usuarios/export"
+              className={buttonClasses({ variant: "outline" })}
+            >
+              <Download className="h-4 w-4" />
+              Exportar CSV
             </Link>
-          ) : undefined
+            {isAdmin ? (
+              <Link href="/usuarios/nuevo" className={buttonClasses()}>
+                <UserPlus className="h-4 w-4" />
+                Nuevo usuario
+              </Link>
+            ) : null}
+          </div>
         }
       />
 

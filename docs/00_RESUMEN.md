@@ -225,7 +225,7 @@ Se crean con un script local usando `service_role`. Nunca se incluyen claves en 
 - Agregar tests automatizados de repositorios contra Supabase.
 - Ejecutar pgTAP en un entorno local con Docker.
 - Definir `applicationId` de Android y bundle ID de iOS antes de publicar.
-- Agregar exportación de progreso y reportes por unidad.
-- CRUD de indicadores de logro en el catálogo.
+- Exportación masiva por unidad (hoy hay CSV por usuario y por ficha).
+- Reportes PDF.
 - Evaluar protección del deploy del backoffice (Vercel Authentication o allowlist).
 - Configurar el feed social solo en Fase 2, si se retoma.

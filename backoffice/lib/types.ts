@@ -4,7 +4,12 @@ export type Rol = (typeof ROLES)[number];
 export const RAMAS = ["manada", "tropa", "comunidad", "clan"] as const;
 export type Rama = (typeof RAMAS)[number];
 
-export const RAMAS_CATALOGO = ["manada", "tropa", "clan"] as const;
+export const RAMAS_CATALOGO = [
+  "manada",
+  "tropa",
+  "comunidad",
+  "clan",
+] as const;
 export type RamaCatalogo = (typeof RAMAS_CATALOGO)[number];
 
 export const TIPOS_SUBGRUPO = ["patrulla", "equipo"] as const;
@@ -119,6 +124,7 @@ export type Etapa = {
   created_at: string;
   updated_at: string;
   pruebas?: { count: number }[];
+  indicadores_logro?: { count: number }[];
 };
 
 export type Prueba = {
@@ -217,6 +223,10 @@ export const CATALOGO_POR_RAMA: Record<
   tropa: {
     nombre: "Tropa",
     descripcion: "Cuatro etapas y 117 pruebas, incluida Scout de Bolívar.",
+  },
+  comunidad: {
+    nombre: "Comunidad",
+    descripcion: "Cuatro etapas con indicadores de logro.",
   },
   clan: {
     nombre: "Clan",

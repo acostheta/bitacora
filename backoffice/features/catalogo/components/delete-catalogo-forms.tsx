@@ -2,6 +2,7 @@
 
 import {
   deleteEtapaAction,
+  deleteIndicadorAction,
   deletePruebaAction,
 } from "@/features/catalogo/actions";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
@@ -12,6 +13,25 @@ export function DeleteEtapaForm({ id }: { id: string }) {
       <input type="hidden" name="id" value={id} />
       <ConfirmSubmit message="¿Eliminar la etapa? También se eliminarán sus pruebas. Si hay evidencias, la operación se bloquea.">
         Eliminar etapa
+      </ConfirmSubmit>
+    </form>
+  );
+}
+
+export function DeleteIndicadorForm({
+  id,
+  nombre,
+}: {
+  id: string;
+  nombre: string;
+}) {
+  return (
+    <form action={deleteIndicadorAction}>
+      <input type="hidden" name="id" value={id} />
+      <ConfirmSubmit
+        message={`¿Eliminar el indicador "${nombre.slice(0, 80)}"? Esta acción no se puede deshacer.`}
+      >
+        Eliminar indicador
       </ConfirmSubmit>
     </form>
   );

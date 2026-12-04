@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarClock, Camera, Video } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarClock,
+  Camera,
+  Download,
+  Video,
+} from "lucide-react";
 
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -190,6 +196,13 @@ export default async function FichaJovenPage({
           .join(" · ")}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/usuarios/${joven.id}/ficha/export`}
+              className={buttonClasses({ variant: "outline", size: "sm" })}
+            >
+              <Download className="h-4 w-4" />
+              Exportar CSV
+            </Link>
             <Link
               href={`/usuarios/${joven.id}`}
               className={buttonClasses({ variant: "outline", size: "sm" })}

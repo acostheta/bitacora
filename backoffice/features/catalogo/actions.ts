@@ -7,13 +7,16 @@ import { recordAudit } from "@/features/auditoria/audit";
 import {
   catalogoFieldErrors,
   etapaSchema,
+  indicadorSchema,
   pruebaSchema,
   updateEtapaSchema,
+  updateIndicadorSchema,
   updatePruebaSchema,
   type CatalogoFormState,
 } from "@/features/catalogo/schema";
 import {
   getEtapaById,
+  getIndicadorById,
   getPruebaById,
 } from "@/features/catalogo/queries";
 import { requireAdmin } from "@/lib/auth/session";
@@ -397,6 +400,199 @@ export async function updatePruebaAction(
   revalidatePath(`/catalogo/${etapa.rama}/${etapa.id}`);
   revalidatePath(`/catalogo/${etapa.rama}/${etapa.id}/${prueba.id}`);
   return { error: null, success: "Prueba actualizada." };
+}
+
+export async function createIndicadorAction(
+  _prevState: CatalogoFormState,
+  formData: FormData,
+): Promise<CatalogoFormState> {
+  const { profile: actor } = await requireAdmin();
+  const etapaId = String(formData.get("etapa_id") ?? "");
+  const rama = String(formData.get("rama") ?? "");
+
+  if (!isRamaCatalogo(rama)) {
+    return { error: "La rama del catálogo no es válida." };
+  }
+
+  const etapa = await getEtapaById(etapaId);
+  if (!etapa || etapa.rama !== rama) {
+    return { error: "La etapa no existe o no pertenece a esa rama." };
+  }
+
+  const parsed = indicadorSchema.safeParse({
+    area: String(formData.get("area") ?? ""),
+    area_orden: String(formData.get("area_orden") ?? ""),
+    orden: String(formData.get("orden") ?? ""),
+    descripcion: String(formData.get("descripcion") ?? ""),
+  });
+
+  if (!parsed.success) {
+    return {
+      error: "Revisá los campos marcados.",
+      fieldErrors: catalogoFieldErrors(parsed.error),
+    };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("indicadores_logro")
+    .insert({
+      etapa_id: etapa.id,
+      rama,
+      area: parsed.data.area,
+      area_orden: parsed.data.area_orden,
+      orden: parsed.data.orden,
+      descripcion: parsed.data.descripcion,
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) {
+    return { error: humanizeDbError(error?.message) };
+  }
+
+  await recordAudit({
+    actor,
+    accion: "indicador.crear",
+    entidad: "indicadores_logro",
+    entidadId: data.id,
+    detalle: {
+      rama,
+      etapa_id: etapa.id,
+      area: parsed.data.area,
+      orden: parsed.data.orden,
+    },
+  });
+
+  revalidatePath(`/catalogo/${rama}/${etapa.id}`);
+  revalidatePath("/catalogo");
+  redirect(
+    `/catalogo/${rama}/${etapa.id}/indicadores/${data.id}?creado=1`,
+  );
+}
+
+export async function updateIndicadorAction(
+  _prevState: CatalogoFormState,
+  formData: FormData,
+): Promise<CatalogoFormState> {
+  const { profile: actor } = await requireAdmin();
+
+  const parsed = updateIndicadorSchema.safeParse({
+    id: String(formData.get("id") ?? ""),
+    area: String(formData.get("area") ?? ""),
+    area_orden: String(formData.get("area_orden") ?? ""),
+    orden: String(formData.get("orden") ?? ""),
+    descripcion: String(formData.get("descripcion") ?? ""),
+  });
+
+  if (!parsed.success) {
+    return {
+      error: "Revisá los campos marcados.",
+      fieldErrors: catalogoFieldErrors(parsed.error),
+    };
+  }
+
+  const indicador = await getIndicadorById(parsed.data.id);
+  if (!indicador) {
+    return { error: "El indicador no existe." };
+  }
+
+  const etapa = await getEtapaById(indicador.etapa_id);
+  if (!etapa || !isRamaCatalogo(etapa.rama)) {
+    return { error: "La etapa del indicador no es válida." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("indicadores_logro")
+    .update({
+      area: parsed.data.area,
+      area_orden: parsed.data.area_orden,
+      orden: parsed.data.orden,
+      descripcion: parsed.data.descripcion,
+    })
+    .eq("id", parsed.data.id);
+
+  if (error) {
+    return { error: humanizeDbError(error.message) };
+  }
+
+  await recordAudit({
+    actor,
+    accion: "indicador.actualizar",
+    entidad: "indicadores_logro",
+    entidadId: parsed.data.id,
+    detalle: {
+      rama: etapa.rama,
+      etapa_id: etapa.id,
+      area: parsed.data.area,
+      orden: parsed.data.orden,
+    },
+  });
+
+  revalidatePath(`/catalogo/${etapa.rama}/${etapa.id}`);
+  revalidatePath(
+    `/catalogo/${etapa.rama}/${etapa.id}/indicadores/${indicador.id}`,
+  );
+  return { error: null, success: "Indicador actualizado." };
+}
+
+export async function deleteIndicadorAction(formData: FormData) {
+  const { profile: actor } = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const indicador = id ? await getIndicadorById(id) : null;
+
+  if (!indicador) {
+    redirect("/catalogo?error=El%20indicador%20no%20existe.");
+  }
+
+  const etapa = await getEtapaById(indicador.etapa_id);
+  if (!etapa || !isRamaCatalogo(etapa.rama)) {
+    redirect("/catalogo?error=La%20etapa%20del%20indicador%20no%20es%20v%C3%A1lida.");
+  }
+
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("logros_joven")
+    .select("id", { count: "exact", head: true })
+    .eq("indicador_id", indicador.id);
+
+  if ((count ?? 0) > 0) {
+    redirect(
+      `/catalogo/${etapa.rama}/${etapa.id}/indicadores/${indicador.id}?error=${encodeURIComponent(
+        `No se puede eliminar: el indicador tiene ${count} logro(s) de jóvenes.`,
+      )}`,
+    );
+  }
+
+  const { error } = await supabase
+    .from("indicadores_logro")
+    .delete()
+    .eq("id", indicador.id);
+
+  if (error) {
+    redirect(
+      `/catalogo/${etapa.rama}/${etapa.id}?error=${encodeURIComponent(
+        humanizeDbError(error.message),
+      )}`,
+    );
+  }
+
+  await recordAudit({
+    actor,
+    accion: "indicador.eliminar",
+    entidad: "indicadores_logro",
+    entidadId: indicador.id,
+    detalle: {
+      rama: etapa.rama,
+      etapa_id: etapa.id,
+      area: indicador.area,
+      orden: indicador.orden,
+    },
+  });
+
+  revalidatePath(`/catalogo/${etapa.rama}/${etapa.id}`);
+  redirect(`/catalogo/${etapa.rama}/${etapa.id}?ok=1`);
 }
 
 export async function deletePruebaAction(formData: FormData) {

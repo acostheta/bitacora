@@ -72,8 +72,9 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
   - Adulto: jóvenes de su unidad; líder: jóvenes de su equipo.
   - Evidencias: solo lectura por unidad/equipo, con URLs firmadas.
   - Ficha unificada: progreso, logros, evidencias agrupadas y filtros.
-  - Catálogo: etapas/pruebas de Manada/Tropa/Clan y actividades de Clan.
+  - Catálogo: etapas/pruebas de Manada/Tropa/Clan, actividades de Clan e indicadores de logro.
   - Filtros por unidad, equipo, rol y estado.
+  - Exportación CSV de usuarios y ficha por alcance.
   - Auditoría de acciones sensibles.
   - Tests de progreso con `node:test`.
   - Migraciones `0011` a `0021` aplicadas.
@@ -81,8 +82,7 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
 ### Diferido
 
 - Panel completo del adulto en Flutter (el backoffice web lo cubre).
-- Exportación de reportes del backoffice.
-- CRUD de indicadores de logro en el catálogo.
+- Exportación masiva por unidad y reportes PDF.
 - Feed social y posts.
 - Notificaciones push.
 
@@ -230,7 +230,6 @@ Repo: <https://github.com/acostheta/bitacora>
 ## Próximo paso sugerido
 
 1. Validar el backoffice desplegado con admin, adulto y guía.
-2. Agregar exportación de progreso por unidad (CSV/PDF).
-3. Agregar CRUD de indicadores de logro al catálogo.
-4. Validar el auto-registro con unidades/equipos en el teléfono.
-5. Después: notificaciones o pulido/release.
+2. Agregar exportación masiva por unidad (CSV/PDF).
+3. Validar el auto-registro con unidades/equipos en el teléfono.
+4. Después: notificaciones o pulido/release.

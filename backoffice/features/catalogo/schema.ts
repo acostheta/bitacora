@@ -72,6 +72,30 @@ export const updatePruebaSchema = pruebaSchema.extend({
   id: z.string().uuid("Prueba inválida."),
 });
 
+const ordenPositivo = z.coerce
+  .number({ message: "Ingresá un número." })
+  .int("Debe ser un número entero.")
+  .min(1, "El orden empieza en 1.");
+
+export const indicadorSchema = z.object({
+  area: z
+    .string()
+    .trim()
+    .min(1, "Ingresá el área.")
+    .max(80, "Máximo 80 caracteres."),
+  area_orden: ordenPositivo,
+  orden: ordenPositivo,
+  descripcion: z
+    .string()
+    .trim()
+    .min(1, "Ingresá la descripción.")
+    .max(2000, "Máximo 2000 caracteres."),
+});
+
+export const updateIndicadorSchema = indicadorSchema.extend({
+  id: z.string().uuid("Indicador inválido."),
+});
+
 export type CatalogoFormState = {
   error: string | null;
   success?: string | null;

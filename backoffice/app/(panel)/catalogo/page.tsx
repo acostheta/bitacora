@@ -40,11 +40,11 @@ export default async function CatalogoPage() {
 
       {visible.length === 0 ? (
         <EmptyState
-          title="Tu rama no tiene catálogo"
-          description="Comunidad no tiene etapas ni pruebas de Adelanto Progresivo."
+          title="No hay catálogo disponible"
+          description="Tu unidad no tiene una rama con catálogo cargado."
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {visible.map((item) => (
             <Card key={item.rama} className="flex flex-col">
               <CardHeader>
@@ -69,9 +69,15 @@ export default async function CatalogoPage() {
                     <Badge tone="info">
                       {item.actividades} actividades
                     </Badge>
-                  ) : (
+                  ) : null}
+                  {item.pruebas > 0 ? (
                     <Badge tone="neutral">{item.pruebas} pruebas</Badge>
-                  )}
+                  ) : null}
+                  {item.indicadores > 0 ? (
+                    <Badge tone="success">
+                      {item.indicadores} logros
+                    </Badge>
+                  ) : null}
                 </div>
                 <div className="flex items-center gap-2">
                   <Link

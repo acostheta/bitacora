@@ -122,7 +122,7 @@ SUPABASE_SERVICE_ROLE_KEY
 | Estado y equipo del joven | Sí | Sí, su unidad | No |
 | Unidad y liderazgo | Sí | No | No |
 | Reset de contraseña | Sí | No | No |
-| Catálogo | CRUD | Lectura | Lectura |
+| Catálogo | CRUD de etapas, pruebas e indicadores | Lectura | Lectura |
 | Evidencias | Todas, solo lectura | Su unidad, solo lectura | Su equipo, solo lectura |
 | Ficha del joven | Todas | Su unidad | Su equipo |
 | Logros | Todos | Su unidad | Su equipo |
@@ -173,6 +173,21 @@ La contraseña es temporal y se comparte por un canal seguro.
 - Bucket privado con URLs firmadas de corta duración.
 - Solo lectura para los tres roles del backoffice.
 
+### Catálogo e indicadores
+
+- Admin: CRUD de etapas, pruebas e indicadores de logro.
+- Adulto y líder: lectura.
+- Los indicadores se agrupan por área y orden dentro de la etapa.
+- No se puede eliminar un indicador con logros de jóvenes asociados.
+- Comunidad usa indicadores; Manada, Tropa y Clan combinan pruebas/actividades con logros.
+
+### Reportes CSV
+
+- **Usuarios**: admin exporta todos; adulto su unidad; líder su equipo.
+- **Ficha**: exporta adelanto, cuotas de Clan, actividades y logros del joven.
+- Columnas incluyen unidad, equipo, liderazgo, estado, evidencias y avance.
+- Las rutas respetan el mismo alcance que la UI.
+
 ### Ficha del joven
 
 Es la pantalla principal de seguimiento.
@@ -211,6 +226,7 @@ Es la pantalla principal de seguimiento.
 | `0016`–`0019` | Indicadores de logro y etapas de Comunidad |
 | `0020_unidades_equipos.sql` | Unidades, equipos, Staff, RLS por unidad/equipo |
 | `0021_self_signup_unidad.sql` | Registro con unidad/equipo y RPC público |
+| `0022_fechas_metas.sql` | Fechas meta/reales de logros y metas de Clan |
 
 Aplicar:
 
@@ -234,12 +250,13 @@ python scripts/apply_supabase_api.py
 - RPC de registro sin exponer Staff.
 - Auto-registro con unidad/equipo y fallback a Staff.
 - RLS de evidencias y Storage por unidad/equipo.
+- CRUD de indicadores de logro desde el catálogo.
+- Exportación CSV de usuarios y ficha por rol.
 
 ## 11. Limitaciones
 
-- El CRUD de indicadores de logro no está en el backoffice; se muestran en la ficha.
-- El catálogo de Comunidad no tiene editor de indicadores.
-- No hay exportación de reportes.
 - El tipo de unidad es inmutable.
 - El líder no puede editar usuarios ni equipos.
 - No hay borrado de usuarios: se desactivan.
+- No hay reportes PDF; solo CSV.
+- No hay exportación masiva de fichas por unidad; se exporta por joven.

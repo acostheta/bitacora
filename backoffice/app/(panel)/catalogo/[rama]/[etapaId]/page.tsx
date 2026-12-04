@@ -27,10 +27,14 @@ import {
   DeleteEtapaForm,
 } from "@/features/catalogo/components/delete-catalogo-forms";
 import { EtapaForm } from "@/features/catalogo/components/etapa-form";
+import { IndicadorForm } from "@/features/catalogo/components/indicador-form";
 import { PruebaForm } from "@/features/catalogo/components/prueba-form";
 import {
+  agruparIndicadoresPorArea,
   getEtapaById,
+  listIndicadoresByEtapa,
   listPruebasByEtapa,
+  nextAreaOrden,
   nextGrupoOrden,
   nextOrden,
 } from "@/features/catalogo/queries";
@@ -61,7 +65,12 @@ export default async function EtapaDetailPage({
 
   const isAdmin = profile.rol === "admin";
   const isClan = rama === "clan";
-  const pruebas = isClan ? [] : await listPruebasByEtapa(etapa.id);
+  const isComunidad = rama === "comunidad";
+  const [pruebas, indicadores] = await Promise.all([
+    isClan || isComunidad ? Promise.resolve([]) : listPruebasByEtapa(etapa.id),
+    listIndicadoresByEtapa(etapa.id),
+  ]);
+  const areasIndicadores = agruparIndicadoresPorArea(indicadores);
 
   return (
     <div className="space-y-6">
@@ -84,6 +93,79 @@ export default async function EtapaDetailPage({
 
       <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
         <div className="space-y-4">
+          <Card>
+            <CardHeader className="flex-row items-start justify-between space-y-0">
+              <div className="space-y-1">
+                <CardTitle>Indicadores de logro</CardTitle>
+                <CardDescription>
+                  {indicadores.length} indicadores en {areasIndicadores.length}{" "}
+                  áreas.
+                </CardDescription>
+              </div>
+              <Badge tone="success">{indicadores.length}</Badge>
+            </CardHeader>
+            <CardContent>
+              {indicadores.length === 0 ? (
+                <EmptyState
+                  title="Sin indicadores"
+                  description={
+                    isAdmin
+                      ? "Creá el primer indicador con el formulario de abajo."
+                      : "Esta etapa todavía no tiene indicadores."
+                  }
+                />
+              ) : (
+                <div className="space-y-3">
+                  {areasIndicadores.map((area) => (
+                    <details
+                      key={area.area}
+                      className="rounded-lg border border-border bg-muted/20"
+                    >
+                      <summary className="flex cursor-pointer items-center justify-between gap-2 p-3 text-sm font-medium">
+                        <span>{area.area}</span>
+                        <Badge tone="neutral">{area.items.length}</Badge>
+                      </summary>
+                      <div className="border-t border-border p-2">
+                        <TableWrap>
+                          <Table>
+                            <THead>
+                              <TR>
+                                <TH className="w-16">Orden</TH>
+                                <TH>Indicador</TH>
+                                <TH className="text-right">Acciones</TH>
+                              </TR>
+                            </THead>
+                            <TBody>
+                              {area.items.map((indicador) => (
+                                <TR key={indicador.id}>
+                                  <TD className="tabular-nums text-muted-foreground">
+                                    {indicador.orden}
+                                  </TD>
+                                  <TD>{indicador.descripcion}</TD>
+                                  <TD className="text-right">
+                                    <Link
+                                      href={`/catalogo/${rama}/${etapa.id}/indicadores/${indicador.id}`}
+                                      className={buttonClasses({
+                                        variant: "outline",
+                                        size: "sm",
+                                      })}
+                                    >
+                                      {isAdmin ? "Editar" : "Ver"}
+                                    </Link>
+                                  </TD>
+                                </TR>
+                              ))}
+                            </TBody>
+                          </Table>
+                        </TableWrap>
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {isClan ? (
             <Card>
               <CardHeader>
@@ -114,7 +196,7 @@ export default async function EtapaDetailPage({
                 </Link>
               </CardContent>
             </Card>
-          ) : (
+          ) : isComunidad ? null : (
             <Card>
               <CardHeader className="flex-row items-start justify-between space-y-0">
                 <div className="space-y-1">
@@ -189,7 +271,7 @@ export default async function EtapaDetailPage({
             </Card>
           )}
 
-          {isAdmin && !isClan ? (
+          {isAdmin && !isClan && !isComunidad ? (
             <Card>
               <CardHeader>
                 <CardTitle>Nueva prueba</CardTitle>
@@ -205,6 +287,26 @@ export default async function EtapaDetailPage({
                   etapaId={etapa.id}
                   nextOrden={nextOrden(pruebas)}
                   nextGrupoOrden={nextGrupoOrden(pruebas)}
+                />
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {isAdmin ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Nuevo indicador</CardTitle>
+                <CardDescription>
+                  Los indicadores se agrupan por área y orden dentro de la etapa.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <IndicadorForm
+                  mode="create"
+                  rama={rama}
+                  etapaId={etapa.id}
+                  nextOrden={nextOrden(indicadores)}
+                  nextAreaOrden={nextAreaOrden(indicadores)}
                 />
               </CardContent>
             </Card>

@@ -382,7 +382,8 @@ supabase/
 │   ├── 0018_comunidad_etapas.sql
 │   ├── 0019_seed_comunidad_logros.sql
 │   ├── 0020_unidades_equipos.sql
-│   └── 0021_self_signup_unidad.sql
+│   ├── 0021_self_signup_unidad.sql
+│   └── 0022_fechas_metas.sql
 └── tests/
     └── 0001_rls.test.sql
 ```
