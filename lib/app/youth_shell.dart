@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/widgets/app_logo.dart';
+
 class YouthShell extends StatelessWidget {
   const YouthShell({super.key, required this.navigationShell});
 
@@ -65,11 +67,7 @@ class YouthShell extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                 child: Column(
                   children: [
-                    Icon(
-                      Icons.explore_outlined,
-                      size: 44,
-                      color: theme.colorScheme.primary,
-                    ),
+                    const AppLogo(size: 44),
                     const SizedBox(height: 8),
                     Text(
                       'Bitácora',

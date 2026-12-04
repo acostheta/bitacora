@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../providers/auth_providers.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -146,11 +147,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (showHeader) ...[
-              Icon(
-                Icons.explore_outlined,
-                size: 64,
-                color: theme.colorScheme.primary,
-              ),
+              const AppLogo(size: 64),
               const SizedBox(height: 16),
               Text(
                 'Bitácora',
@@ -308,11 +305,7 @@ class _DesktopBrandPanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.explore_outlined,
-                  size: 88,
-                  color: theme.colorScheme.primary,
-                ),
+                const AppLogo(size: 88),
                 const SizedBox(height: 24),
                 Text(
                   'Bitácora',

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/widgets/app_logo.dart';
+
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
@@ -11,11 +13,7 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.explore_outlined,
-              size: 72,
-              color: theme.colorScheme.primary,
-            ),
+            const AppLogo(size: 72),
             const SizedBox(height: 16),
             Text(
               'Bitácora',
