@@ -53,7 +53,7 @@ El backoffice es solo para `admin` y `adulto`. Una cuenta de joven no puede ingr
 | Adulto | Ninguno |
 | Admin | Ninguno |
 
-El catálogo de Adelanto solo existe para `manada`, `tropa` y `clan`. **Comunidad no tiene etapas ni pruebas.**
+El catálogo de Adelanto de Manada, Tropa y Clan usa etapas y pruebas. **Comunidad tiene etapas e indicadores de logro, pero no pruebas de Adelanto**; su avance se gestiona en **Mis logros**.
 
 ## Flujo de evidencia
 

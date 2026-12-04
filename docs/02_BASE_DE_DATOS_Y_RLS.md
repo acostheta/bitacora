@@ -160,7 +160,7 @@ Reglas:
 | `insignia_asset` | text | ruta del asset local |
 | `created_at` / `updated_at` | timestamptz | auditoría |
 
-Comunidad no puede tener etapas: lo impide el CHECK `etapas_solo_catalogo_check`.
+Comunidad tiene 2 etapas (`Comunidad 1` y `Comunidad 2`) y trabaja con indicadores de logro; no tiene pruebas de Adelanto.
 
 ### `pruebas`
 

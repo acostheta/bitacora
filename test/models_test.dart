@@ -4,8 +4,8 @@ import 'package:bitacora/data/models/user_profile_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('Comunidad no tiene catálogo', () {
-    expect(RamaScout.comunidad.tieneCatalogo, isFalse);
+  test('Comunidad tiene catálogo de indicadores', () {
+    expect(RamaScout.comunidad.tieneCatalogo, isTrue);
     expect(RamaScout.tropa.tieneCatalogo, isTrue);
     expect(RamaScout.tropa.admiteSubgrupo, isTrue);
     expect(RamaScout.manada.admiteSubgrupo, isFalse);

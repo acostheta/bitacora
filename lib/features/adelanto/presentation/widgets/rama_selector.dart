@@ -9,7 +9,12 @@ import '../providers/rama_seleccionada_provider.dart';
 class RamaSelector extends ConsumerWidget {
   const RamaSelector({super.key});
 
-  static const _ramas = [RamaScout.manada, RamaScout.tropa, RamaScout.clan];
+  static const _ramas = [
+    RamaScout.manada,
+    RamaScout.tropa,
+    RamaScout.comunidad,
+    RamaScout.clan,
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,7 +26,9 @@ class RamaSelector extends ConsumerWidget {
         profile == null
             ? 'Selecciona una rama para ver su catálogo.'
             : esPropia
-            ? 'Mi ruta mostrará el catálogo de ${seleccionada.label}.'
+            ? (seleccionada == RamaScout.comunidad
+                ? 'Comunidad avanza con sus indicadores en Mis logros.'
+                : 'Mi ruta mostrará el catálogo de ${seleccionada.label}.')
             : 'Vista previa de ${seleccionada.label} en solo lectura. Tu perfil es de ${profile.rama?.label ?? 'otra rama'}.';
 
     return Column(
@@ -40,22 +47,31 @@ class RamaSelector extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            for (var i = 0; i < _ramas.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: _RamaCard(
-                  rama: _ramas[i],
-                  selected: seleccionada == _ramas[i],
-                  onTap:
-                      () => ref
-                          .read(ramaSeleccionadaProvider.notifier)
-                          .seleccionar(_ramas[i]),
-                ),
-              ),
-            ],
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cardWidth =
+                constraints.maxWidth < 720
+                    ? (constraints.maxWidth - 8) / 2
+                    : 180.0;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final rama in _ramas)
+                  SizedBox(
+                    width: cardWidth,
+                    child: _RamaCard(
+                      rama: rama,
+                      selected: seleccionada == rama,
+                      onTap:
+                          () => ref
+                              .read(ramaSeleccionadaProvider.notifier)
+                              .seleccionar(rama),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 6),
         Text(nota, style: Theme.of(context).textTheme.bodySmall),
@@ -84,8 +100,8 @@ class _RamaCard extends StatelessWidget {
     final emoji = switch (rama) {
       RamaScout.manada => '🐺',
       RamaScout.tropa => '⚜️',
+      RamaScout.comunidad => '🧭',
       RamaScout.clan => '🚣',
-      RamaScout.comunidad => '👥',
     };
 
     return Material(

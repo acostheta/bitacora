@@ -56,7 +56,7 @@ enum RamaScout {
     }
   }
 
-  bool get tieneCatalogo => this != RamaScout.comunidad;
+  bool get tieneCatalogo => true;
 
   bool get admiteSubgrupo =>
       this == RamaScout.tropa || this == RamaScout.comunidad;

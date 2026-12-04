@@ -38,18 +38,18 @@
 
 | Rama | Catálogo | Subgrupo de jóvenes |
 |---|---|---|
-| `manada` | Sí | Ninguno |
-| `tropa` | Sí | Patrulla |
-| `comunidad` | **No** | Equipo |
-| `clan` | Sí | Ninguno |
+| `manada` | Sí (pruebas e indicadores) | Ninguno |
+| `tropa` | Sí (pruebas e indicadores) | Patrulla |
+| `comunidad` | Sí (indicadores de logro) | Equipo |
+| `clan` | Sí (actividades e indicadores) | Ninguno |
 
-### Regla crítica de Comunidad
+### Regla de Comunidad
 
-- No tiene etapas.
-- No tiene pruebas.
-- No puede crear evidencias.
-- La app muestra una pantalla “rama no disponible”.
-- El CHECK `etapas_solo_catalogo_check` impide crear etapas de Comunidad.
+- Tiene 2 etapas: `Comunidad 1` y `Comunidad 2` (4º y 5º etapa del PDF de indicadores).
+- No tiene pruebas de Adelanto.
+- No se cargan evidencias de pruebas para Comunidad.
+- Su avance se gestiona con **Mis logros**.
+- El CHECK `etapas_solo_catalogo_check` permite `manada`, `tropa`, `comunidad` y `clan`.
 
 ## 5. Subgrupos
 
@@ -272,6 +272,7 @@ Los indicadores de logro salen de `binarios/Indicadores-de-Logro-ASV.pdf` y est�
 |---|---:|---:|---|
 | Manada | 183 | 6 | 31, 30, 31, 30, 31, 30 |
 | Tropa | 101 | 4 | 24, 26, 26, 25 |
+| Comunidad | 198 | 2 | 100, 98 |
 | Clan | 39 | 5 | 8, 7, 8, 8, 8 |
 
 - Una etapa se completa cuando el joven marca todos los indicadores asignados a esa etapa.
@@ -303,7 +304,7 @@ Tablas:
 | Patrulla solo en Tropa | CHECK en `subgrupos` + trigger de perfil |
 | Equipo solo en Comunidad | CHECK en `subgrupos` + trigger de perfil |
 | Subgrupo nulo para admin/adulto/manada/clan | CHECK + trigger |
-| Comunidad sin catálogo | CHECK en `etapas` + RLS |
+| Comunidad sin pruebas de Adelanto | CHECK en `etapas` + RLS de `pruebas` |
 | Joven solo evidencia su propia prueba | RLS + trigger |
 | Prueba debe ser de la rama del joven | Trigger `validar_evidencia` |
 | Una prueba puede tener varias evidencias | Índice no único `(joven_id, prueba_id)` |

@@ -172,7 +172,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     RamaScout.manada => '🐺',
                                     RamaScout.tropa => '⚜️',
                                     RamaScout.clan => '🚣',
-                                    RamaScout.comunidad => '',
+                                    RamaScout.comunidad => '🧭',
                                   }),
                                   label: Text(rama.label),
                                   selected: seleccionada,

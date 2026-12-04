@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -52,6 +53,9 @@ class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
     final rama = ref.watch(ramaSeleccionadaProvider);
     if (rama == RamaScout.clan) {
       return const ClanCatalogoScreen();
+    }
+    if (rama == RamaScout.comunidad) {
+      return const _ComunidadRutaScreen();
     }
 
     final progresoAsync = ref.watch(progresoRamaProvider);
@@ -200,6 +204,61 @@ class _RutaError extends StatelessWidget {
             const SizedBox(height: 16),
             OutlinedButton(onPressed: onRetry, child: const Text('Reintentar')),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ComunidadRutaScreen extends StatelessWidget {
+  const _ComunidadRutaScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mi ruta')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.explore_outlined,
+                      size: 56,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Comunidad',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'El Adelanto Progresivo de Comunidad se trabaja con los indicadores de logro. '
+                      'Revisa tus etapas, porcentajes y barras en Mis logros.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 18),
+                    FilledButton.icon(
+                      onPressed: () => context.go('/joven/logros'),
+                      icon: const Icon(Icons.emoji_events_outlined),
+                      label: const Text('Ir a Mis logros'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

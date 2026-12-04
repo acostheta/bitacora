@@ -26,18 +26,6 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
     final progresoAsync = ref.watch(logrosProgresoProvider);
     final controllerState = ref.watch(logroControllerProvider);
 
-    if (rama == RamaScout.comunidad) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Mis logros')),
-        body: const _ComingSoon(
-          icon: Icons.emoji_events_outlined,
-          title: 'Comunidad',
-          message:
-              'Los indicadores de logro de Comunidad estarán disponibles próximamente.',
-        ),
-      );
-    }
-
     return Scaffold(
       appBar: AppBar(title: const Text('Mis logros')),
       body: RefreshIndicator(

@@ -91,8 +91,7 @@ class RouterNotifier extends ChangeNotifier {
       return isPending ? null : '/cuenta-pendiente';
     }
 
-    if (profile.rol == RolUsuario.joven &&
-        profile.rama != RamaScout.comunidad) {
+    if (profile.rol == RolUsuario.joven) {
       if (isLogin ||
           isSplash ||
           isPending ||
@@ -101,10 +100,6 @@ class RouterNotifier extends ChangeNotifier {
         return '/joven/inicio';
       }
       return null;
-    }
-
-    if (profile.rol == RolUsuario.joven) {
-      return isRamaUnavailable ? null : '/rama-no-disponible';
     }
 
     return isConstruction ? null : '/en-construccion';

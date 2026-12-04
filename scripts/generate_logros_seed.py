@@ -11,6 +11,7 @@ Uso:
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -22,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE = ROOT / ".env"
 INDICADORES = ROOT / "indicadores.md"
-OUT = ROOT / "supabase" / "migrations" / "0017_seed_indicadores_logro.sql"
+DEFAULT_OUT = "supabase/migrations/0017_seed_indicadores_logro.sql"
 
 AREA_ORDER = {
     "Corporalidad": 1,
@@ -35,6 +36,7 @@ AREA_ORDER = {
 STAGE_MAP = [
     ("Manada", "manada"),
     ("Tropa", "tropa"),
+    ("Comunidad", "comunidad"),
     ("Clan", "clan"),
 ]
 
@@ -115,6 +117,21 @@ def sql_quote(value: str) -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--ramas",
+        default="manada,tropa,clan",
+        help="Ramas separadas por coma: manada,tropa,comunidad,clan",
+    )
+    parser.add_argument(
+        "--out",
+        default=DEFAULT_OUT,
+        help="Ruta del archivo SQL de salida",
+    )
+    args = parser.parse_args()
+    selected = {value.strip() for value in args.ramas.split(",") if value.strip()}
+    out = ROOT / args.out
+
     env = load_env()
     base = env.get("SUPABASE_URL", "")
     key = env.get("SUPABASE_SERVICE_ROLE_KEY", "")
@@ -122,7 +139,15 @@ def main() -> None:
         print("Falta SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en .env", file=sys.stderr)
         sys.exit(1)
 
-    data = parse_markdown()
+    data = {
+        rama: areas
+        for rama, areas in parse_markdown().items()
+        if rama in selected
+    }
+    if not data:
+        print("No hay datos para las ramas seleccionadas", file=sys.stderr)
+        sys.exit(1)
+
     rows: list[tuple[str, int, str, int, int, str]] = []
     summary: dict[str, list[int]] = {}
 
@@ -223,8 +248,8 @@ def main() -> None:
         ]
     )
 
-    OUT.write_text("\n".join(lines), encoding="utf-8")
-    print("written", OUT, OUT.stat().st_size)
+    out.write_text("\n".join(lines), encoding="utf-8")
+    print("written", out, out.stat().st_size)
     for rama, counts in summary.items():
         print(rama, counts, sum(counts))
 

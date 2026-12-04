@@ -21,6 +21,7 @@ class InicioScreen extends ConsumerWidget {
     final profile = ref.watch(currentProfileProvider).value;
     final ramaSeleccionada = ref.watch(ramaSeleccionadaProvider);
     final esClan = ramaSeleccionada == RamaScout.clan;
+    final esComunidad = ramaSeleccionada == RamaScout.comunidad;
     final progresoAsync = ref.watch(progresoRamaProvider);
     final clanActividadesAsync =
         esClan ? ref.watch(clanActividadesProvider) : null;
@@ -90,7 +91,9 @@ class InicioScreen extends ConsumerWidget {
                 const SizedBox(height: 20),
                 const RamaSelector(),
                 const SizedBox(height: 16),
-                if (esClan)
+                if (esComunidad)
+                  const _ComunidadCard()
+                else if (esClan)
                   _ClanOverviewCard(
                     etapas: etapas.length,
                     subareas:
@@ -235,6 +238,49 @@ class _EmptyRamaCard extends StatelessWidget {
               'Cuando se cargue, aquí verás la etapa actual y el progreso.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ComunidadCard extends StatelessWidget {
+  const _ComunidadCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Icon(
+              Icons.explore_outlined,
+              size: 52,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Comunidad',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Tu Adelanto Progresivo se trabaja con los indicadores de logro. '
+              'Entra a Mis logros para ver tus etapas, porcentajes y barras de avance.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () => context.go('/joven/logros'),
+              icon: const Icon(Icons.emoji_events_outlined),
+              label: const Text('Ir a Mis logros'),
             ),
           ],
         ),
