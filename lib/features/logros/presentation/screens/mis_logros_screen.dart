@@ -755,7 +755,7 @@ class _IndicadorTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (puedeEditar)
+                if (puedeEditar && item.asignado)
                   PopupMenuButton<_AccionIndicador>(
                     tooltip: 'Acciones',
                     onSelected: (value) {
