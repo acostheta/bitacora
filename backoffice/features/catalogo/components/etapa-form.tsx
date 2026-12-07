@@ -111,6 +111,21 @@ export function EtapaForm({
       </div>
 
       <Field
+        label="Indicadores requeridos (IL)"
+        htmlFor="indicadores_requeridos"
+        hint="Cantidad de indicadores que el joven debe cumplir en esta etapa."
+        error={state.fieldErrors?.indicadores_requeridos}
+      >
+        <Input
+          id="indicadores_requeridos"
+          name="indicadores_requeridos"
+          type="number"
+          min={0}
+          defaultValue={etapa?.indicadores_requeridos ?? 0}
+        />
+      </Field>
+
+      <Field
         label="Descripción"
         htmlFor="descripcion"
         error={state.fieldErrors?.descripcion}

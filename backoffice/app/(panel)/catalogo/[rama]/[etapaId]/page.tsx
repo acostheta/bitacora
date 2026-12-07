@@ -32,7 +32,7 @@ import { PruebaForm } from "@/features/catalogo/components/prueba-form";
 import {
   agruparIndicadoresPorArea,
   getEtapaById,
-  listIndicadoresByEtapa,
+  listIndicadoresByRama,
   listPruebasByEtapa,
   nextAreaOrden,
   nextGrupoOrden,
@@ -68,7 +68,7 @@ export default async function EtapaDetailPage({
   const isComunidad = rama === "comunidad";
   const [pruebas, indicadores] = await Promise.all([
     isClan || isComunidad ? Promise.resolve([]) : listPruebasByEtapa(etapa.id),
-    listIndicadoresByEtapa(etapa.id),
+    listIndicadoresByRama(rama),
   ]);
   const areasIndicadores = agruparIndicadoresPorArea(indicadores);
 
@@ -98,8 +98,9 @@ export default async function EtapaDetailPage({
               <div className="space-y-1">
                 <CardTitle>Indicadores de logro</CardTitle>
                 <CardDescription>
-                  {indicadores.length} indicadores en {areasIndicadores.length}{" "}
-                  áreas.
+                  Catálogo de {RAMA_LABEL[rama]}: {indicadores.length}{" "}
+                  indicadores en {areasIndicadores.length} áreas. Meta de esta
+                  etapa: {etapa.indicadores_requeridos ?? 0}.
                 </CardDescription>
               </div>
               <Badge tone="success">{indicadores.length}</Badge>
@@ -297,7 +298,8 @@ export default async function EtapaDetailPage({
               <CardHeader>
                 <CardTitle>Nuevo indicador</CardTitle>
                 <CardDescription>
-                  Los indicadores se agrupan por área y orden dentro de la etapa.
+                  Los indicadores se agrupan por área y orden dentro del catálogo
+                  de la unidad. No pertenecen a una etapa.
                 </CardDescription>
               </CardHeader>
               <CardContent>

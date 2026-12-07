@@ -23,6 +23,7 @@ import {
   parseUserFilters,
   type UserFilters,
 } from "@/features/usuarios/queries";
+import { getEtapasActuales } from "@/features/logros/etapas-actuales";
 import { requireStaff } from "@/lib/auth/session";
 import {
   ROLES,
@@ -31,7 +32,7 @@ import {
   unidadLabel,
   type Profile,
 } from "@/lib/types";
-import { formatDate, fullName, initials } from "@/lib/utils";
+import { calcularEdad, formatDate, fullName, initials } from "@/lib/utils";
 
 export const metadata = { title: "Usuarios" };
 
@@ -85,6 +86,11 @@ export default async function UsuariosPage({
       totalPages: 1,
     };
   }
+
+  const jovenes = result.rows.filter((row) => row.rol === "joven");
+  const etapas = await getEtapasActuales(
+    jovenes.map((row) => ({ id: row.id, rama: row.rama })),
+  );
 
   return (
     <div className="space-y-6">
@@ -146,7 +152,7 @@ export default async function UsuariosPage({
             <option value="">Todas las unidades</option>
             {unidades.map((unidad) => (
               <option key={unidad.id} value={unidad.id}>
-                {unidad.es_staff ? "Staff (privada)" : unidad.nombre}
+                {unidadLabel(unidad)}
               </option>
             ))}
           </Select>
@@ -221,6 +227,8 @@ export default async function UsuariosPage({
             <THead>
               <TR>
                 <TH>Nombre</TH>
+                <TH>Edad</TH>
+                <TH>Etapa</TH>
                 <TH>Rol</TH>
                 <TH>Unidad</TH>
                 <TH>Equipo</TH>
@@ -244,6 +252,14 @@ export default async function UsuariosPage({
                         </p>
                       </div>
                     </div>
+                  </TD>
+                  <TD className="tabular-nums text-muted-foreground">
+                    {calcularEdad(row.fecha_nacimiento) ?? "—"}
+                  </TD>
+                  <TD className="text-muted-foreground">
+                    {row.rol === "joven"
+                      ? (etapas.get(row.id)?.nombre ?? "—")
+                      : "—"}
                   </TD>
                   <TD>
                     <div className="flex flex-wrap gap-1">

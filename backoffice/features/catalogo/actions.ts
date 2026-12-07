@@ -1,6 +1,6 @@
-"use server";
+﻿"use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { recordAudit } from "@/features/auditoria/audit";
@@ -35,6 +35,7 @@ function etapaPayload(values: {
   basicos_requeridos: number;
   opcionales_requeridos: number;
   personales_requeridos: number;
+  indicadores_requeridos: number;
 }) {
   return {
     codigo: values.codigo,
@@ -46,6 +47,7 @@ function etapaPayload(values: {
     basicos_requeridos: values.basicos_requeridos,
     opcionales_requeridos: values.opcionales_requeridos,
     personales_requeridos: values.personales_requeridos,
+    indicadores_requeridos: values.indicadores_requeridos,
   };
 }
 
@@ -121,7 +123,7 @@ export async function createEtapaAction(
   const rama = String(formData.get("rama") ?? "");
 
   if (!isRamaCatalogo(rama)) {
-    return { error: "La rama del catálogo no es válida." };
+    return { error: "La rama del catÃ¡logo no es vÃ¡lida." };
   }
 
   const parsed = etapaSchema.safeParse({
@@ -134,6 +136,9 @@ export async function createEtapaAction(
     basicos_requeridos: String(formData.get("basicos_requeridos") ?? "0"),
     opcionales_requeridos: String(formData.get("opcionales_requeridos") ?? "0"),
     personales_requeridos: String(formData.get("personales_requeridos") ?? "0"),
+    indicadores_requeridos: String(
+      formData.get("indicadores_requeridos") ?? "0",
+    ),
   });
 
   if (!parsed.success) {
@@ -163,6 +168,7 @@ export async function createEtapaAction(
   });
 
   revalidatePath("/catalogo");
+  updateTag("catalogo");
   revalidatePath(`/catalogo/${rama}`);
   redirect(`${etapaHref(rama, data.id)}?creado=1`);
 }
@@ -184,6 +190,9 @@ export async function updateEtapaAction(
     basicos_requeridos: String(formData.get("basicos_requeridos") ?? "0"),
     opcionales_requeridos: String(formData.get("opcionales_requeridos") ?? "0"),
     personales_requeridos: String(formData.get("personales_requeridos") ?? "0"),
+    indicadores_requeridos: String(
+      formData.get("indicadores_requeridos") ?? "0",
+    ),
   });
 
   if (!parsed.success) {
@@ -198,7 +207,7 @@ export async function updateEtapaAction(
     return { error: "La etapa no existe." };
   }
   if (!isRamaCatalogo(etapa.rama)) {
-    return { error: "Esta rama no tiene catálogo." };
+    return { error: "Esta rama no tiene catÃ¡logo." };
   }
 
   const supabase = await createClient();
@@ -228,6 +237,7 @@ export async function updateEtapaAction(
   });
 
   revalidatePath("/catalogo");
+  updateTag("catalogo");
   revalidatePath(`/catalogo/${etapa.rama}`);
   revalidatePath(etapaHref(etapa.rama, etapa.id));
   return { error: null, success: "Etapa actualizada." };
@@ -269,6 +279,7 @@ export async function deleteEtapaAction(formData: FormData) {
   });
 
   revalidatePath("/catalogo");
+  updateTag("catalogo");
   revalidatePath(`/catalogo/${etapa.rama}`);
   redirect(`/catalogo/${etapa.rama}?ok=1`);
 }
@@ -282,7 +293,7 @@ export async function createPruebaAction(
   const rama = String(formData.get("rama") ?? "");
 
   if (!isRamaCatalogo(rama)) {
-    return { error: "La rama del catálogo no es válida." };
+    return { error: "La rama del catÃ¡logo no es vÃ¡lida." };
   }
 
   const etapa = await getEtapaById(etapaId);
@@ -333,6 +344,7 @@ export async function createPruebaAction(
 
   revalidatePath(`/catalogo/${rama}/${etapa.id}`);
   revalidatePath("/catalogo");
+  updateTag("catalogo");
   redirect(`/catalogo/${rama}/${etapa.id}/${data.id}?creado=1`);
 }
 
@@ -367,7 +379,7 @@ export async function updatePruebaAction(
 
   const etapa = await getEtapaById(prueba.etapa_id);
   if (!etapa || !isRamaCatalogo(etapa.rama)) {
-    return { error: "La etapa de la prueba no es válida." };
+    return { error: "La etapa de la prueba no es vÃ¡lida." };
   }
 
   const supabase = await createClient();
@@ -407,16 +419,11 @@ export async function createIndicadorAction(
   formData: FormData,
 ): Promise<CatalogoFormState> {
   const { profile: actor } = await requireAdmin();
-  const etapaId = String(formData.get("etapa_id") ?? "");
   const rama = String(formData.get("rama") ?? "");
+  const contextoEtapaId = String(formData.get("etapa_id") ?? "");
 
   if (!isRamaCatalogo(rama)) {
-    return { error: "La rama del catálogo no es válida." };
-  }
-
-  const etapa = await getEtapaById(etapaId);
-  if (!etapa || etapa.rama !== rama) {
-    return { error: "La etapa no existe o no pertenece a esa rama." };
+    return { error: "La rama del catÃ¡logo no es vÃ¡lida." };
   }
 
   const parsed = indicadorSchema.safeParse({
@@ -437,7 +444,6 @@ export async function createIndicadorAction(
   const { data, error } = await supabase
     .from("indicadores_logro")
     .insert({
-      etapa_id: etapa.id,
       rama,
       area: parsed.data.area,
       area_orden: parsed.data.area_orden,
@@ -458,17 +464,21 @@ export async function createIndicadorAction(
     entidadId: data.id,
     detalle: {
       rama,
-      etapa_id: etapa.id,
       area: parsed.data.area,
       orden: parsed.data.orden,
     },
   });
 
-  revalidatePath(`/catalogo/${rama}/${etapa.id}`);
+  const contexto = contextoEtapaId ? await getEtapaById(contextoEtapaId) : null;
+  const etapa = contexto && contexto.rama === rama ? contexto : null;
   revalidatePath("/catalogo");
-  redirect(
-    `/catalogo/${rama}/${etapa.id}/indicadores/${data.id}?creado=1`,
-  );
+  updateTag("catalogo");
+  revalidatePath(`/catalogo/${rama}`);
+  if (etapa) {
+    revalidatePath(`/catalogo/${rama}/${etapa.id}`);
+    redirect(`/catalogo/${rama}/${etapa.id}/indicadores/${data.id}?creado=1`);
+  }
+  redirect(`/catalogo/${rama}?ok=1`);
 }
 
 export async function updateIndicadorAction(
@@ -493,13 +503,8 @@ export async function updateIndicadorAction(
   }
 
   const indicador = await getIndicadorById(parsed.data.id);
-  if (!indicador) {
+  if (!indicador || !isRamaCatalogo(indicador.rama)) {
     return { error: "El indicador no existe." };
-  }
-
-  const etapa = await getEtapaById(indicador.etapa_id);
-  if (!etapa || !isRamaCatalogo(etapa.rama)) {
-    return { error: "La etapa del indicador no es válida." };
   }
 
   const supabase = await createClient();
@@ -523,17 +528,23 @@ export async function updateIndicadorAction(
     entidad: "indicadores_logro",
     entidadId: parsed.data.id,
     detalle: {
-      rama: etapa.rama,
-      etapa_id: etapa.id,
+      rama: indicador.rama,
       area: parsed.data.area,
       orden: parsed.data.orden,
     },
   });
 
-  revalidatePath(`/catalogo/${etapa.rama}/${etapa.id}`);
-  revalidatePath(
-    `/catalogo/${etapa.rama}/${etapa.id}/indicadores/${indicador.id}`,
-  );
+  const contextoEtapaId = String(formData.get("etapa_id") ?? "");
+  const contexto = contextoEtapaId ? await getEtapaById(contextoEtapaId) : null;
+  revalidatePath("/catalogo");
+  updateTag("catalogo");
+  revalidatePath(`/catalogo/${indicador.rama}`);
+  if (contexto && contexto.rama === indicador.rama) {
+    revalidatePath(`/catalogo/${indicador.rama}/${contexto.id}`);
+    revalidatePath(
+      `/catalogo/${indicador.rama}/${contexto.id}/indicadores/${indicador.id}`,
+    );
+  }
   return { error: null, success: "Indicador actualizado." };
 }
 
@@ -542,13 +553,8 @@ export async function deleteIndicadorAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const indicador = id ? await getIndicadorById(id) : null;
 
-  if (!indicador) {
+  if (!indicador || !isRamaCatalogo(indicador.rama)) {
     redirect("/catalogo?error=El%20indicador%20no%20existe.");
-  }
-
-  const etapa = await getEtapaById(indicador.etapa_id);
-  if (!etapa || !isRamaCatalogo(etapa.rama)) {
-    redirect("/catalogo?error=La%20etapa%20del%20indicador%20no%20es%20v%C3%A1lida.");
   }
 
   const supabase = await createClient();
@@ -559,8 +565,8 @@ export async function deleteIndicadorAction(formData: FormData) {
 
   if ((count ?? 0) > 0) {
     redirect(
-      `/catalogo/${etapa.rama}/${etapa.id}/indicadores/${indicador.id}?error=${encodeURIComponent(
-        `No se puede eliminar: el indicador tiene ${count} logro(s) de jóvenes.`,
+      `/catalogo/${indicador.rama}?error=${encodeURIComponent(
+        `No se puede eliminar: el indicador tiene ${count} logro(s) de jÃ³venes.`,
       )}`,
     );
   }
@@ -572,7 +578,7 @@ export async function deleteIndicadorAction(formData: FormData) {
 
   if (error) {
     redirect(
-      `/catalogo/${etapa.rama}/${etapa.id}?error=${encodeURIComponent(
+      `/catalogo/${indicador.rama}?error=${encodeURIComponent(
         humanizeDbError(error.message),
       )}`,
     );
@@ -584,15 +590,16 @@ export async function deleteIndicadorAction(formData: FormData) {
     entidad: "indicadores_logro",
     entidadId: indicador.id,
     detalle: {
-      rama: etapa.rama,
-      etapa_id: etapa.id,
+      rama: indicador.rama,
       area: indicador.area,
       orden: indicador.orden,
     },
   });
 
-  revalidatePath(`/catalogo/${etapa.rama}/${etapa.id}`);
-  redirect(`/catalogo/${etapa.rama}/${etapa.id}?ok=1`);
+  revalidatePath("/catalogo");
+  updateTag("catalogo");
+  revalidatePath(`/catalogo/${indicador.rama}`);
+  redirect(`/catalogo/${indicador.rama}?ok=1`);
 }
 
 export async function deletePruebaAction(formData: FormData) {

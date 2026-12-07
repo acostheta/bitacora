@@ -101,12 +101,44 @@ export function liderLabel(rama: Rama | null | undefined) {
   return "Líder";
 }
 
-export function unidadLabel(unidad: {
+export function nombreVisibleUnidad(unidad: {
   nombre: string;
+  tipo?: Rama | null;
   es_staff: boolean;
-} | null | undefined) {
+}) {
+  const nombre = unidad.nombre.trim();
+
+  if (unidad.es_staff) {
+    const base = nombre.toLowerCase();
+    if (base === "staff" || base === "soporte") return "Soporte";
+    if (base.startsWith("soporte ")) return `Soporte${nombre.slice(7)}`;
+    if (base.startsWith("staff ")) return `Soporte${nombre.slice(5)}`;
+    return `Soporte ${nombre}`;
+  }
+
+  if (!unidad.tipo) return nombre;
+
+  const tipo = TIPO_UNIDAD_LABEL[unidad.tipo];
+  const base = nombre.toLowerCase();
+  const prefijo = tipo.toLowerCase();
+
+  if (base === prefijo) return tipo;
+  if (base.startsWith(`${prefijo} `)) {
+    return `${tipo}${nombre.slice(prefijo.length)}`;
+  }
+
+  return `${tipo} ${nombre}`;
+}
+
+export function unidadLabel(
+  unidad: {
+    nombre: string;
+    tipo?: Rama | null;
+    es_staff: boolean;
+  } | null | undefined,
+) {
   if (!unidad) return "Sin unidad";
-  return unidad.es_staff ? "Staff" : unidad.nombre;
+  return nombreVisibleUnidad(unidad);
 }
 
 export const TIPOS_UNIDAD = [...RAMAS, "soporte"] as const;
@@ -159,10 +191,10 @@ export type Etapa = {
   basicos_requeridos?: number;
   opcionales_requeridos?: number;
   personales_requeridos?: number;
+  indicadores_requeridos?: number;
   created_at: string;
   updated_at: string;
   pruebas?: { count: number }[];
-  indicadores_logro?: { count: number }[];
 };
 
 export type Prueba = {
@@ -181,7 +213,6 @@ export type Prueba = {
 
 export type IndicadorLogro = {
   id: string;
-  etapa_id: string;
   rama: Rama;
   area: string;
   area_orden: number;
@@ -189,6 +220,16 @@ export type IndicadorLogro = {
   descripcion: string;
   created_at: string;
   updated_at: string;
+};
+
+export type LogroIndicadorJoven = {
+  id: string;
+  joven_id: string;
+  indicador_id: string;
+  etapa_id: string;
+  fecha_meta: string | null;
+  fecha_real: string | null;
+  nota: string | null;
 };
 
 export type ClanActividad = {

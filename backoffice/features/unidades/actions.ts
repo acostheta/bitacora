@@ -1,6 +1,6 @@
-"use server";
+﻿"use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { recordAudit } from "@/features/auditoria/audit";
@@ -71,6 +71,7 @@ export async function createUnidadAction(
   });
 
   revalidatePath("/unidades");
+  updateTag("unidades");
   revalidatePath("/");
   redirect(`/unidades/${data.id}?ok=1`);
 }
@@ -120,6 +121,7 @@ export async function updateUnidadAction(
   });
 
   revalidatePath("/unidades");
+  updateTag("unidades");
   revalidatePath(`/unidades/${parsed.data.id}`);
   return { error: null, success: "Unidad actualizada." };
 }
@@ -169,6 +171,7 @@ export async function deleteUnidadAction(formData: FormData) {
   });
 
   revalidatePath("/unidades");
+  updateTag("unidades");
   revalidatePath("/");
   redirect("/unidades?ok=1");
 }
@@ -230,6 +233,7 @@ export async function createEquipoAction(
   });
 
   revalidatePath(`/unidades/${unidad.id}`);
+  updateTag("unidades");
   return { error: null, success: "Equipo creado." };
 }
 
@@ -288,6 +292,7 @@ export async function updateEquipoAction(
   });
 
   revalidatePath(`/unidades/${equipo.unidad_id}`);
+  updateTag("unidades");
   return { error: null, success: "Equipo actualizado." };
 }
 
@@ -339,6 +344,7 @@ export async function deleteEquipoAction(formData: FormData) {
   });
 
   revalidatePath(`/unidades/${unidad.id}`);
+  updateTag("unidades");
   revalidatePath("/");
   redirect(`/unidades/${unidad.id}?ok=1`);
 }

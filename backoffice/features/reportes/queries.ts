@@ -6,6 +6,7 @@ import {
   ROL_LABEL,
   TIPO_PRUEBA_LABEL,
   liderLabel,
+  unidadLabel,
   type Profile,
 } from "@/lib/types";
 import type { CsvRow } from "@/features/reportes/csv";
@@ -58,7 +59,7 @@ export async function getUsuariosReporte(
       profile.apellidos,
       profile.email,
       ROL_LABEL[profile.rol],
-      profile.unidad?.es_staff ? "Staff" : (profile.unidad?.nombre ?? ""),
+      unidadLabel(profile.unidad),
       profile.subgrupo?.nombre ?? "",
       profile.rol === "joven" && profile.es_lider
         ? liderLabel(profile.unidad?.tipo)
@@ -178,9 +179,9 @@ export function filasFicha(
           etapa.etapa.nombre,
           etapa.etapa.orden,
           area.area,
-          indicador.descripcion,
+          indicador.indicador.descripcion,
           "",
-          area.completados.has(indicador.id) ? "Logrado" : "Pendiente",
+          indicador.logrado ? "Logrado" : "Pendiente",
           "",
           Math.round(area.porcentaje * 100),
         ]);

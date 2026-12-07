@@ -49,7 +49,7 @@ export function LogrosSection({
     {
       label: "Logros",
       value: `${resumen.logrados}/${resumen.total}`,
-      detail: "Indicadores marcados",
+      detail: `${resumen.asignados} asignados`,
       icon: Layers,
     },
     {
@@ -65,10 +65,10 @@ export function LogrosSection({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-lg font-semibold tracking-tight">
-            Logros por etapa
+            Indicadores de logro por etapa
           </h2>
           <p className="text-sm text-muted-foreground">
-            Indicadores de logro del Adelanto Progresivo para esta unidad.
+            Catálogo único de la unidad, asignado por el joven a cada etapa.
           </p>
         </div>
         <Badge tone="brand">{porcentaje}%</Badge>
@@ -107,8 +107,8 @@ export function LogrosSection({
               <div className="space-y-1">
                 <CardTitle>{etapa.etapa.nombre}</CardTitle>
                 <CardDescription>
-                  Etapa {etapa.etapa.orden} · {etapa.areas.length} áreas ·{" "}
-                  {etapa.logrados}/{etapa.total} indicadores
+                  Etapa {etapa.etapa.orden} · {etapa.asignados}/{etapa.meta}{" "}
+                  asignados · {etapa.logrados}/{etapa.meta} cumplidos
                 </CardDescription>
               </div>
               <Badge tone={etapa.completa ? "success" : "neutral"}>
@@ -119,6 +119,12 @@ export function LogrosSection({
             </CardHeader>
             <CardContent className="space-y-4">
               <ProgressBar value={etapa.porcentaje} />
+              {etapa.asignados < etapa.meta ? (
+                <p className="text-xs text-muted-foreground">
+                  Faltan {etapa.meta - etapa.asignados} indicador(es) por asignar
+                  en esta etapa.
+                </p>
+              ) : null}
 
               <div className="space-y-2">
                 {etapa.areas.map((area) => (
@@ -149,10 +155,10 @@ export function LogrosSection({
 
                     <ul className="space-y-1 border-t border-border px-3 py-2">
                       {area.indicadores.map((indicador) => {
-                        const logrado = area.completados.has(indicador.id);
+                        const logrado = indicador.logrado;
                         return (
                           <li
-                            key={indicador.id}
+                            key={indicador.indicador.id}
                             className="flex items-start gap-2 py-1 text-sm"
                           >
                             {logrado ? (
@@ -165,7 +171,7 @@ export function LogrosSection({
                                 logrado ? "text-muted-foreground" : undefined
                               }
                             >
-                              {indicador.descripcion}
+                              {indicador.indicador.descripcion}
                             </span>
                           </li>
                         );

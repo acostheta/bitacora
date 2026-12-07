@@ -34,6 +34,7 @@ export const etapaSchema = z.object({
   basicos_requeridos: cantidad.default(0),
   opcionales_requeridos: cantidad.default(0),
   personales_requeridos: cantidad.default(0),
+  indicadores_requeridos: cantidad.default(0),
 });
 
 export const updateEtapaSchema = etapaSchema.extend({

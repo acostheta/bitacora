@@ -44,10 +44,10 @@ export function UnidadForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          label="Nombre"
+          label="Nombre de la unidad"
           htmlFor="nombre"
           error={state.fieldErrors?.nombre}
-          hint="Ej. Tropa San Felipe"
+          hint="Solo el nombre; se muestra como «Tropa Moriche», «Manada Tipuro»."
         >
           <Input
             id="nombre"

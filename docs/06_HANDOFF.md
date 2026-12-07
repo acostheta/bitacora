@@ -34,11 +34,11 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
   - Explorador.
   - Pionero.
   - **Scout de Bolívar** como cuarta slide de máxima insignia.
-- 19 etapas, 217 pruebas, 204 actividades de Clan y más de 500 indicadores de logro:
-  - Tropa: 4 etapas / 117 pruebas.
-  - Manada: 6 etapas / 100 pruebas.
-  - Comunidad: 4 etapas / 198 indicadores.
-  - Clan: 5 etapas / 204 actividades.
+- 19 etapas, 217 pruebas, 204 actividades de Clan y 521 indicadores de logro:
+  - Manada: 6 etapas / 100 pruebas / 183 indicadores.
+  - Tropa: 4 etapas / 117 pruebas / 196 indicadores.
+  - Comunidad: 4 etapas / 103 indicadores.
+  - Clan: 5 etapas / 204 actividades / 39 indicadores.
 - Clan:
   - 5 etapas con cuotas por etapa.
   - 3 áreas, 17 subáreas y 204 actividades compartidas.
@@ -69,12 +69,14 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
 - Backoffice web en `backoffice/` (Next.js + TypeScript):
   - Login para admin, adulto y joven líder; rechazo de joven sin liderazgo.
   - Unidades: CRUD en tabla con filtro, orden, edición y eliminación con doble verificación.
+  - Nombre visible = Tipo + Nombre (ej. Tropa Moriche, Manada Tipuro).
   - Tipo Soporte, además de Manada/Tropa/Comunidad/Clan.
   - Membresía por meta de jóvenes: 24/32/24/12.
-  - Detalle de unidad con ID, adultos, jóvenes, membresía, usuarios y equipos.
-  - Pequeños equipos: CRUD por admin y adulto de la unidad; “Sin asignar” protegido.
+  - Detalle de unidad con ID, adultos, jóvenes, membresía, usuarios (edad y etapa de adelanto) y equipos.
+  - Pequeños equipos: CRUD por admin y adulto de la unidad; "Sin asignar" protegido.
+  - Pequeños equipos visibles solo en Tropa y Comunidad; Manada y Clan no los muestran.
   - Soporte: unidad privada para perfiles sin rama, solo visible para admin.
-  - Usuarios: alta, rol, unidad, equipo, liderazgo, estado y reset de contraseña.
+  - Usuarios: alta, rol, unidad, equipo, liderazgo, estado y reset de contraseña; tabla con edad y etapa.
   - Adulto: jóvenes de su unidad; líder: jóvenes de su equipo.
   - Evidencias: solo lectura por unidad/equipo, con URLs firmadas.
   - Ficha unificada: progreso, logros, evidencias agrupadas y filtros.
@@ -125,6 +127,7 @@ supabase/migrations/0020_unidades_equipos.sql
 supabase/migrations/0021_self_signup_unidad.sql
 supabase/migrations/0022_fechas_metas.sql
 supabase/migrations/0023_evidencias_compartidas.sql
+supabase/migrations/0024_indicadores_por_unidad.sql
 ```
 
 Aplicar cambios:
@@ -204,6 +207,11 @@ adb install -r build\app\outputs\flutter-apk\app-debug.apk
 - Una evidencia puede compartirse con varios miembros de la unidad/patrulla/equipo y cuenta para todos.
 - El dueño de la evidencia es el único que puede etiquetar o eliminar; los etiquetados solo leen.
 - “Mis logros” usa solo indicadores de logro; las pruebas y actividades se trabajan en “Mi ruta”.
+- El catálogo de indicadores es único por unidad. Ningún indicador pertenece a una etapa.
+- Cada etapa tiene una meta de indicadores; la suma de metas iguala el catálogo.
+- El joven asigna indicadores del catálogo a las etapas. Las etapas futuras solo se reservan con fecha meta.
+- Un indicador solo se usa una vez por joven. Todos los indicadores deben cumplirse.
+- Si se desmarca una etapa ya completa, se reabre y las posteriores se bloquean.
 - El adulto solo lee evidencias y fichas de su unidad.
 - El joven líder solo lee evidencias y fichas de su pequeño equipo.
 - El admin lee evidencias de todas las unidades, sin editarlas.

@@ -177,9 +177,12 @@ Reglas:
 | `orden` | integer | > 0, único por rama |
 | `es_maxima_insignia` | boolean | default false |
 | `insignia_asset` | text | ruta del asset local |
+| `indicadores_requeridos` | integer | meta total de indicadores de la etapa |
 | `created_at` / `updated_at` | timestamptz | auditoría |
 
-Comunidad tiene 4 etapas (Peregrino, Precursor, Viajero y Caminante Visionario) y trabaja con indicadores de logro; no tiene pruebas de Adelanto.
+Comunidad tiene 4 etapas (Peregrino, Precursor, Viajero y Caminante Visionario) y no tiene pruebas de Adelanto Básico. Todas las unidades usan indicadores de logro en `Mis logros`.
+
+La suma de `indicadores_requeridos` de todas las etapas de una rama debe ser igual al total del catálogo de `indicadores_logro` de esa rama.
 
 ### `pruebas`
 
@@ -200,6 +203,42 @@ Restricciones:
 
 - `unique (etapa_id, grupo, nombre)`.
 - `unique (etapa_id, orden)`.
+
+### `indicadores_logro`
+
+| Columna | Tipo | Regla |
+|---|---|---|
+| `id` | uuid | PK |
+| `rama` | rama_scout | `manada`, `tropa`, `comunidad` o `clan` |
+| `area` | text | área de desarrollo |
+| `area_orden` | integer | orden del área |
+| `orden` | integer | orden dentro del área |
+| `descripcion` | text | indicador |
+| `created_at` / `updated_at` | timestamptz | auditoría |
+
+- Catálogo único por unidad; no tiene `etapa_id`.
+- `unique (rama, area, orden)`.
+- Manada usa las etapas 1 y 2 del documento IL; Tropa las etapas 3 y 4; Comunidad la etapa 5; Clan la etapa 6.
+- Totales: Manada 183, Tropa 196, Comunidad 103, Clan 39.
+
+### `logros_joven`
+
+| Columna | Tipo | Regla |
+|---|---|---|
+| `id` | uuid | PK |
+| `joven_id` | uuid | FK a `profiles`, cascade |
+| `indicador_id` | uuid | FK a `indicadores_logro`, cascade |
+| `etapa_id` | uuid | FK a `etapas`, cascade |
+| `fecha_meta` | date | fecha objetivo |
+| `fecha_real` | date | fecha de cumplimiento |
+| `nota` | text | opcional |
+| `created_at` | timestamptz | auditoría |
+
+- `unique (joven_id, indicador_id)`: un indicador solo se usa una vez por joven.
+- El joven asigna el indicador a una etapa. La etapa debe ser de su misma rama.
+- La cantidad de indicadores asignados a una etapa no puede superar `etapas.indicadores_requeridos`.
+- Las etapas futuras solo se reservan con `fecha_meta`; `fecha_real` se registra cuando la etapa es la actual.
+- Un trigger valida rama, etapa, autoría y capacidad.
 
 ### `evidencias`
 
@@ -405,7 +444,8 @@ supabase/
 │   ├── 0020_unidades_equipos.sql
 │   ├── 0021_self_signup_unidad.sql
 │   ├── 0022_fechas_metas.sql
-│   └── 0023_evidencias_compartidas.sql
+│   ├── 0023_evidencias_compartidas.sql
+│   └── 0024_indicadores_por_unidad.sql
 └── tests/
     └── 0001_rls.test.sql
 ```

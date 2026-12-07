@@ -59,9 +59,11 @@ El backoffice es solo para `admin`, `adulto` y jóvenes con liderazgo. Un joven 
 - Cada unidad tiene un equipo “Sin asignar” protegido.
 - Soporte agrupa perfiles sin rama y solo la ve el admin.
 - Al eliminar un equipo, sus jóvenes pasan a “Sin asignar”.
-- Manada, Tropa, Comunidad y Clan usan etapas. Manada/Tropa/Clan usan pruebas; Comunidad usa indicadores de logro. Todos usan logros.
-- “Mi ruta” muestra las pruebas/actividades del Adelanto Progresivo.
-- “Mis logros” está dedicado exclusivamente a los indicadores de logro de todas las unidades.
+- **Mi ruta** es el Adelanto Básico: pruebas en Manada/Tropa y actividades en Clan. Comunidad no tiene.
+- **Mis logros** es exclusivamente Indicadores de Logro en todas las unidades.
+- El catálogo de indicadores es único por unidad y está agrupado por área. Ningún indicador pertenece a una etapa.
+- Cada etapa tiene una meta de indicadores y el joven elige del catálogo los que asignará a cada etapa.
+- Manada tiene 183 indicadores; Tropa 196; Comunidad 103; Clan 39.
 - Una evidencia puede etiquetar a varios miembros y contar para todos ellos (`evidencia_participantes`).
 
 ## Flujo de evidencia

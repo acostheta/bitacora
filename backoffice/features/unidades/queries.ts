@@ -1,5 +1,8 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
+
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
   TIPOS_UNIDAD,
@@ -60,26 +63,17 @@ export function parseUnidadFilters(params: {
   };
 }
 
-export async function listUnidades(
-  viewer: Pick<Profile, "rol" | "unidad_id">,
-  filters: UnidadFilters = parseUnidadFilters({}),
-): Promise<UnidadConResumen[]> {
-  const supabase = await createClient();
-
-  let unitsQuery = supabase
-    .from("unidades")
-    .select(
-      "id, nombre, tipo, es_staff, created_at, updated_at, subgrupos(count)",
-    )
-    .order("es_staff")
-    .order("nombre");
-
-  if (viewer.rol !== "admin") {
-    unitsQuery = unitsQuery.eq("id", viewer.unidad_id).eq("es_staff", false);
-  }
+async function listUnidadesBaseImpl(): Promise<UnidadConResumen[]> {
+  const supabase = createAdminClient();
 
   const [unitsResult, profilesResult] = await Promise.all([
-    unitsQuery,
+    supabase
+      .from("unidades")
+      .select(
+        "id, nombre, tipo, es_staff, created_at, updated_at, subgrupos(count)",
+      )
+      .order("es_staff")
+      .order("nombre"),
     supabase.from("profiles").select("unidad_id, rol"),
   ]);
 
@@ -95,7 +89,7 @@ export async function listUnidades(
     conteos.set(unidadId, current);
   }
 
-  const rows: UnidadConResumen[] = (
+  return (
     (unitsResult.data ?? []) as unknown as (Unidad & {
       subgrupos?: { count: number }[];
     })[]
@@ -112,6 +106,26 @@ export async function listUnidades(
       porcentaje: porcentajeMembresia(counts.jovenes, tipo),
     };
   });
+}
+
+const listUnidadesBase = unstable_cache(
+  listUnidadesBaseImpl,
+  ["unidades-lista"],
+  { revalidate: 300, tags: ["unidades"] },
+);
+
+export async function listUnidades(
+  viewer: Pick<Profile, "rol" | "unidad_id">,
+  filters: UnidadFilters = parseUnidadFilters({}),
+): Promise<UnidadConResumen[]> {
+  const todas = await listUnidadesBase();
+
+  const rows =
+    viewer.rol === "admin"
+      ? todas
+      : todas.filter(
+          (unidad) => unidad.id === viewer.unidad_id && !unidad.es_staff,
+        );
 
   const search = filters.q.toLowerCase();
 
@@ -152,11 +166,8 @@ export async function listUnidades(
   return filtered;
 }
 
-export async function getUnidad(
-  id: string,
-  viewer: Pick<Profile, "rol" | "unidad_id">,
-): Promise<Unidad | null> {
-  const supabase = await createClient();
+async function getUnidadImpl(id: string): Promise<Unidad | null> {
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("unidades")
     .select("id, nombre, tipo, es_staff, created_at, updated_at")
@@ -164,8 +175,19 @@ export async function getUnidad(
     .maybeSingle();
 
   if (error) throw new Error(error.message);
+  return (data as Unidad | null) ?? null;
+}
 
-  const unidad = (data as Unidad | null) ?? null;
+const getUnidadCached = unstable_cache(getUnidadImpl, ["unidad"], {
+  revalidate: 300,
+  tags: ["unidades"],
+});
+
+export async function getUnidad(
+  id: string,
+  viewer: Pick<Profile, "rol" | "unidad_id">,
+): Promise<Unidad | null> {
+  const unidad = await getUnidadCached(id);
   if (!unidad) return null;
 
   if (
@@ -178,10 +200,8 @@ export async function getUnidad(
   return unidad;
 }
 
-export async function getEquipo(
-  id: string,
-): Promise<EquipoConResumen | null> {
-  const supabase = await createClient();
+async function getEquipoImpl(id: string): Promise<EquipoConResumen | null> {
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("subgrupos")
     .select(
@@ -194,10 +214,15 @@ export async function getEquipo(
   return (data as unknown as EquipoConResumen | null) ?? null;
 }
 
-export async function listEquipos(
+export const getEquipo = unstable_cache(getEquipoImpl, ["equipo"], {
+  revalidate: 300,
+  tags: ["unidades"],
+});
+
+async function listEquiposImpl(
   unidadId: string,
 ): Promise<EquipoConResumen[]> {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("subgrupos")
     .select(
@@ -211,23 +236,20 @@ export async function listEquipos(
   return (data ?? []) as unknown as EquipoConResumen[];
 }
 
-export async function listMiembros(unidadId: string): Promise<Profile[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("profiles")
-    .select(
-      "id, nombres, apellidos, email, rol, rama, unidad_id, subgrupo_id, es_lider, activo, created_at, updated_at, subgrupo:subgrupos(id, nombre, tipo, rama, unidad_id, es_sin_asignar)",
-    )
-    .eq("unidad_id", unidadId)
-    .order("rol")
-    .order("nombres");
+export const listEquipos = unstable_cache(listEquiposImpl, ["equipos"], {
+  revalidate: 300,
+  tags: ["unidades"],
+});
 
-  if (error) throw new Error(error.message);
-  return (data ?? []) as unknown as Profile[];
-}
+type EquipoOption = Pick<
+  Subgrupo,
+  "id" | "nombre" | "unidad_id" | "es_sin_asignar"
+>;
 
-export async function listEquiposOptions(unidadId: string) {
-  const supabase = await createClient();
+async function listEquiposOptionsImpl(
+  unidadId: string,
+): Promise<EquipoOption[]> {
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("subgrupos")
     .select("id, nombre, unidad_id, es_sin_asignar")
@@ -236,10 +258,30 @@ export async function listEquiposOptions(unidadId: string) {
     .order("nombre");
 
   if (error) throw new Error(error.message);
-  return (data ?? []) as Pick<
-    Subgrupo,
-    "id" | "nombre" | "unidad_id" | "es_sin_asignar"
-  >[];
+  return (data ?? []) as EquipoOption[];
+}
+
+export const listEquiposOptions: (
+  unidadId: string,
+) => Promise<EquipoOption[]> = unstable_cache(
+  listEquiposOptionsImpl,
+  ["equipos-options"],
+  { revalidate: 300, tags: ["unidades"] },
+);
+
+export async function listMiembros(unidadId: string): Promise<Profile[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "id, nombres, apellidos, email, fecha_nacimiento, rol, rama, unidad_id, subgrupo_id, es_lider, activo, created_at, updated_at, subgrupo:subgrupos(id, nombre, tipo, rama, unidad_id, es_sin_asignar)",
+    )
+    .eq("unidad_id", unidadId)
+    .order("rol")
+    .order("nombres");
+
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as Profile[];
 }
 
 export function resumenMiembros(miembros: Profile[]) {

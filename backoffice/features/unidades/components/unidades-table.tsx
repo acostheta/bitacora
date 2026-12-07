@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 export type UnidadRow = {
   id: string;
   nombre: string;
+  nombreVisible: string;
   tipoLabel: string;
   esStaff: boolean;
   adultos: number;
@@ -70,7 +71,7 @@ export function UnidadesTable({
               }}
             >
               <TD>
-                <p className="font-medium">{row.nombre}</p>
+                <p className="font-medium">{row.nombreVisible}</p>
                 <p className="font-mono text-[11px] text-muted-foreground">
                   {row.id.slice(0, 8)}…
                 </p>
@@ -126,7 +127,7 @@ export function UnidadesTable({
                         </Link>
                         <DeleteUnidadDialog
                           id={row.id}
-                          nombre={row.nombre}
+                          nombre={row.nombreVisible}
                         />
                       </>
                     )}

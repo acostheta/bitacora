@@ -87,18 +87,23 @@ SUPABASE_SERVICE_ROLE_KEY
   - Puede haber **varias unidades del mismo tipo**.
   - El tipo no se cambia después de crear la unidad.
   - `soporte` se representa con `tipo = null` y `es_staff = true`; es única.
+  - **Nombre visible = Tipo + Nombre**. El formulario pide solo el nombre:
+    - `Moriche` en tipo Tropa se muestra como **Tropa Moriche**.
+    - `Tipuro` en tipo Manada se muestra como **Manada Tipuro**.
   - Membresía: jóvenes registrados sobre la meta del tipo:
     - Manada 24, Tropa 32, Comunidad 24, Clan 12.
     - Soporte no tiene meta.
-  - La tabla de unidades muestra nombre, ID corto, tipo, adultos, jóvenes, membresía y equipos.
+  - La tabla de unidades muestra nombre visible, ID corto, tipo, adultos, jóvenes, membresía y equipos.
   - Filtro por nombre/ID y tipo; orden por nombre, tipo, adultos, jóvenes o membresía.
   - Alta en `/unidades/nuevo`, edición en `/unidades/:id/editar`.
-  - Eliminar exige escribir el nombre de la unidad (doble verificación) y solo se permite si no tiene miembros.
+  - Eliminar exige escribir el nombre visible de la unidad (doble verificación) y solo se permite si no tiene miembros.
   - Al hacer clic en una fila se abre `/unidades/:id` con la información, usuarios y equipos.
+  - El detalle muestra edad y etapa de adelanto de cada joven.
 - `subgrupos` (en la UI: **pequeños equipos**):
   - Pertenecen a una unidad.
   - Cada unidad tiene un equipo **“Sin asignar”**, protegido.
-  - Se permiten en las cuatro ramas.
+  - Se gestionan y muestran solo en **Tropa** y **Comunidad**.
+  - En Manada y Clan el detalle de la unidad no muestra pequeños equipos.
 - `profiles`:
   - `unidad_id` obligatorio.
   - Jóvenes: `subgrupo_id` obligatorio.
@@ -219,7 +224,9 @@ Es la pantalla principal de seguimiento.
 
 ## 8. Seguridad
 
-- La sesión se refresca en `proxy.ts`; el guard real está en el layout.
+- La sesión se verifica una sola vez con `getClaims()` en `proxy.ts` (verificación local del JWT).
+- El `sub` verificado viaja en el header interno `x-bitacora-user-id`; el layout solo carga el perfil.
+- Un cliente no puede inyectar ese header: el proxy siempre lo pisa.
 - Todas las consultas usan el JWT del usuario; RLS aplica siempre.
 - `service_role` se usa solo para:
   - crear/eliminar usuarios de Auth,
@@ -230,6 +237,14 @@ Es la pantalla principal de seguimiento.
 - Zod valida los formularios en el servidor.
 - `unidades_registro()` es la única lectura pública: nombres de unidades/equipos, sin miembros.
 - Staff está excluida de la RLS de no-admin.
+
+### Rendimiento y caché
+
+- Catálogo (etapas, pruebas, actividades de Clan, indicadores) se cachea con `unstable_cache` y el tag `catalogo` (5 minutos).
+- Unidades y equipos se cachean con el tag `unidades` (5 minutos); el filtrado por rol se hace después de leer la caché.
+- Las acciones llaman a `updateTag("catalogo")` o `updateTag("unidades")` para invalidar de inmediato.
+- Los perfiles y datos por joven no se cachean entre peticiones: cambian seguido y dependen de RLS.
+- Cada grupo de rutas tiene `loading.tsx` con esqueletos para que la navegación se sienta inmediata.
 
 ## 9. Migraciones
 
@@ -245,6 +260,7 @@ Es la pantalla principal de seguimiento.
 | `0021_self_signup_unidad.sql` | Registro con unidad/equipo y RPC público |
 | `0022_fechas_metas.sql` | Fechas meta/reales de logros y metas de Clan |
 | `0023_evidencias_compartidas.sql` | Etiquetas de participantes en evidencias y RLS de lectura compartida |
+| `0024_indicadores_por_unidad.sql` | Catálogo único de indicadores por unidad, metas por etapa y asignación por joven |
 
 Aplicar:
 

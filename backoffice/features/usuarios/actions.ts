@@ -1,6 +1,6 @@
-"use server";
+﻿"use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { recordAudit } from "@/features/auditoria/audit";
@@ -108,16 +108,16 @@ async function validarUnidadEquipo(values: {
 
   if (values.rol !== "joven") {
     if (values.subgrupo_id !== "") {
-      return { error: "Solo los jóvenes tienen pequeño equipo." };
+      return { error: "Solo los jÃ³venes tienen pequeÃ±o equipo." };
     }
     if (values.es_lider) {
-      return { error: "Solo los jóvenes pueden ser líderes." };
+      return { error: "Solo los jÃ³venes pueden ser lÃ­deres." };
     }
     return { unidad };
   }
 
   if (!values.subgrupo_id) {
-    return { error: "El joven debe tener un pequeño equipo." };
+    return { error: "El joven debe tener un pequeÃ±o equipo." };
   }
 
   const equipo = await fetchEquipo(values.subgrupo_id);
@@ -129,7 +129,7 @@ async function validarUnidadEquipo(values: {
     if (unidad.es_staff || !puedeSerLider(unidad.tipo)) {
       return {
         error:
-          "Solo los jóvenes de Tropa y Comunidad pueden ser líderes.",
+          "Solo los jÃ³venes de Tropa y Comunidad pueden ser lÃ­deres.",
       };
     }
   }
@@ -186,7 +186,7 @@ export async function createUserAction(
     return {
       error: humanizeDbError(
         profileError?.message ??
-          "No se pudo crear el perfil. Se revirtió el alta en Auth.",
+          "No se pudo crear el perfil. Se revirtiÃ³ el alta en Auth.",
       ),
     };
   }
@@ -208,6 +208,7 @@ export async function createUserAction(
 
   revalidatePath("/usuarios");
   revalidatePath("/unidades");
+  updateTag("unidades");
   revalidatePath("/");
   redirect(`/usuarios/${created.user.id}?creado=1`);
 }
@@ -223,7 +224,7 @@ export async function updateUserAction(
   }
 
   if (session.profile.rol === "joven") {
-    return { error: "Los líderes no pueden editar usuarios." };
+    return { error: "Los lÃ­deres no pueden editar usuarios." };
   }
 
   return updateUserAsAdmin(session.profile, formData);
@@ -234,7 +235,7 @@ async function updateUserAsAdmin(
   formData: FormData,
 ): Promise<UserFormState> {
   if (actor.rol !== "admin") {
-    return { error: "No tienes permiso para esta acción." };
+    return { error: "No tienes permiso para esta acciÃ³n." };
   }
 
   const parsed = updateUserSchema.safeParse({
@@ -323,6 +324,7 @@ async function updateUserAsAdmin(
   revalidatePath("/usuarios");
   revalidatePath(`/usuarios/${values.id}`);
   revalidatePath("/unidades");
+  updateTag("unidades");
   revalidatePath(`/unidades/${values.unidad_id}`);
   revalidatePath("/");
 
@@ -389,6 +391,7 @@ async function updateUserAsAdult(
   revalidatePath("/usuarios");
   revalidatePath(`/usuarios/${values.id}`);
   revalidatePath("/unidades");
+  updateTag("unidades");
   revalidatePath("/");
 
   return { error: null, success: "Cambios guardados." };
@@ -407,7 +410,7 @@ export async function resetPasswordAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisa la contraseña.",
+      error: "Revisa la contraseÃ±a.",
       fieldErrors: fieldErrorsFrom(parsed.error),
     };
   }
@@ -436,6 +439,6 @@ export async function resetPasswordAction(
 
   return {
     error: null,
-    success: "Contraseña actualizada. Compartila por un canal seguro.",
+    success: "ContraseÃ±a actualizada. Compartila por un canal seguro.",
   };
 }

@@ -21,6 +21,7 @@ import { requireStaff } from "@/lib/auth/session";
 import {
   RAMA_LABEL,
   TIPO_MEDIA_LABEL,
+  nombreVisibleUnidad,
   type Evidencia,
 } from "@/lib/types";
 import { formatDateTime, fullName, totalPages } from "@/lib/utils";
@@ -84,7 +85,7 @@ export default async function EvidenciasPage({
             <option value="">Todas las unidades</option>
             {unidades.map((unidad) => (
               <option key={unidad.id} value={unidad.id}>
-                {unidad.es_staff ? "Staff (privada)" : unidad.nombre}
+                {nombreVisibleUnidad(unidad)}
               </option>
             ))}
           </Select>
@@ -108,8 +109,12 @@ export default async function EvidenciasPage({
             <option key={joven.id} value={joven.id}>
               {fullName(joven)}
               {joven.equipo?.nombre ? ` · ${joven.equipo.nombre}` : ""}
-              {isAdmin && joven.unidad?.nombre
-                ? ` · ${joven.unidad.nombre}`
+              {isAdmin && joven.unidad
+                ? ` · ${nombreVisibleUnidad({
+                    nombre: joven.unidad.nombre,
+                    tipo: joven.rama,
+                    es_staff: joven.unidad.es_staff,
+                  })}`
                 : ""}
             </option>
           ))}
@@ -247,8 +252,12 @@ function EvidenciaCard({
           </p>
           <p className="text-xs text-muted-foreground">
             {joven ? fullName(joven) : "Joven"}
-            {showContext && joven?.unidad?.nombre
-              ? ` · ${joven.unidad.nombre}`
+            {showContext && joven?.unidad
+              ? ` · ${nombreVisibleUnidad({
+                  nombre: joven.unidad.nombre,
+                  tipo: joven.rama,
+                  es_staff: joven.unidad.es_staff,
+                })}`
               : ""}
             {showContext && joven?.equipo?.nombre
               ? ` · ${joven.equipo.nombre}`

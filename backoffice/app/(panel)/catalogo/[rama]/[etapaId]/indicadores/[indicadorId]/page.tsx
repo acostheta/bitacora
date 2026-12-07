@@ -43,7 +43,7 @@ export default async function IndicadorDetailPage({
   if (!etapa || etapa.rama !== rama) notFound();
 
   const indicador = await getIndicadorById(indicadorId);
-  if (!indicador || indicador.etapa_id !== etapa.id) notFound();
+  if (!indicador || indicador.rama !== rama) notFound();
 
   const isAdmin = profile.rol === "admin";
 

@@ -16,7 +16,12 @@ import {
   parseUnidadFilters,
 } from "@/features/unidades/queries";
 import { requireUnitManager } from "@/lib/auth/session";
-import { TIPO_UNIDAD_LABEL, TIPOS_UNIDAD, tipoUnidad } from "@/lib/types";
+import {
+  TIPO_UNIDAD_LABEL,
+  TIPOS_UNIDAD,
+  nombreVisibleUnidad,
+  tipoUnidad,
+} from "@/lib/types";
 
 export const metadata = { title: "Unidades" };
 
@@ -41,6 +46,7 @@ export default async function UnidadesPage({
   const rows: UnidadRow[] = unidades.map((unidad) => ({
     id: unidad.id,
     nombre: unidad.nombre,
+    nombreVisible: nombreVisibleUnidad(unidad),
     tipoLabel: TIPO_UNIDAD_LABEL[tipoUnidad(unidad)],
     esStaff: unidad.es_staff,
     adultos: unidad.adultos,

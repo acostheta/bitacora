@@ -131,7 +131,7 @@ export default async function CatalogoRamaPage({
                       </span>
                     ) : isComunidad ? (
                       <Badge tone="success">
-                        {etapa.indicadores_logro?.[0]?.count ?? 0}
+                        {etapa.indicadores_requeridos ?? 0}
                       </Badge>
                     ) : (
                       <Badge tone="neutral">

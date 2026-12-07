@@ -1,5 +1,8 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
+
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type {
   ClanActividad,
@@ -17,8 +20,8 @@ export type CatalogSummary = {
   indicadores: number;
 };
 
-export async function getCatalogSummary(): Promise<CatalogSummary[]> {
-  const supabase = await createClient();
+async function getCatalogSummaryImpl(): Promise<CatalogSummary[]> {
+  const supabase = createAdminClient();
 
   const [{ data: etapas }, { count: clanActividades }, { data: indicadores }] =
     await Promise.all([
@@ -77,14 +80,14 @@ export async function getCatalogSummary(): Promise<CatalogSummary[]> {
     .filter((item): item is CatalogSummary => Boolean(item));
 }
 
-export async function listEtapasByRama(
+async function listEtapasByRamaImpl(
   rama: RamaCatalogo,
 ): Promise<Etapa[]> {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("etapas")
     .select(
-      "id, rama, codigo, nombre, descripcion, orden, es_maxima_insignia, insignia_asset, basicos_requeridos, opcionales_requeridos, personales_requeridos, created_at, updated_at, pruebas(count), indicadores_logro(count)",
+      "id, rama, codigo, nombre, descripcion, orden, es_maxima_insignia, insignia_asset, basicos_requeridos, opcionales_requeridos, personales_requeridos, indicadores_requeridos, created_at, updated_at, pruebas(count)",
     )
     .eq("rama", rama)
     .order("orden");
@@ -98,7 +101,7 @@ export async function getEtapaById(id: string): Promise<Etapa | null> {
   const { data } = await supabase
     .from("etapas")
     .select(
-      "id, rama, codigo, nombre, descripcion, orden, es_maxima_insignia, insignia_asset, basicos_requeridos, opcionales_requeridos, personales_requeridos, created_at, updated_at",
+      "id, rama, codigo, nombre, descripcion, orden, es_maxima_insignia, insignia_asset, basicos_requeridos, opcionales_requeridos, personales_requeridos, indicadores_requeridos, created_at, updated_at",
     )
     .eq("id", id)
     .maybeSingle();
@@ -106,8 +109,8 @@ export async function getEtapaById(id: string): Promise<Etapa | null> {
   return (data as Etapa | null) ?? null;
 }
 
-export async function listPruebasByEtapa(etapaId: string): Promise<Prueba[]> {
-  const supabase = await createClient();
+async function listPruebasByEtapaImpl(etapaId: string): Promise<Prueba[]> {
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("pruebas")
     .select(
@@ -134,8 +137,10 @@ export async function getPruebaById(id: string): Promise<Prueba | null> {
   return (data as Prueba | null) ?? null;
 }
 
-export async function listClanActividades(q = ""): Promise<ClanActividad[]> {
-  const supabase = await createClient();
+async function listClanActividadesImpl(
+  q = "",
+): Promise<ClanActividad[]> {
+  const supabase = createAdminClient();
   let query = supabase
     .from("clan_actividades")
     .select(
@@ -174,16 +179,16 @@ export function nextGrupoOrden(items: { grupo_orden: number }[]) {
   return items.reduce((max, item) => Math.max(max, item.grupo_orden), 0) + 1;
 }
 
-export async function listIndicadoresByEtapa(
-  etapaId: string,
+async function listIndicadoresByRamaImpl(
+  rama: RamaCatalogo,
 ): Promise<IndicadorLogro[]> {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("indicadores_logro")
     .select(
-      "id, etapa_id, rama, area, area_orden, orden, descripcion, created_at, updated_at",
+      "id, rama, area, area_orden, orden, descripcion, created_at, updated_at",
     )
-    .eq("etapa_id", etapaId)
+    .eq("rama", rama)
     .order("area_orden")
     .order("orden");
 
@@ -198,7 +203,7 @@ export async function getIndicadorById(
   const { data } = await supabase
     .from("indicadores_logro")
     .select(
-      "id, etapa_id, rama, area, area_orden, orden, descripcion, created_at, updated_at",
+      "id, rama, area, area_orden, orden, descripcion, created_at, updated_at",
     )
     .eq("id", id)
     .maybeSingle();
@@ -209,6 +214,38 @@ export async function getIndicadorById(
 export function nextAreaOrden(items: { area_orden: number }[]) {
   return items.reduce((max, item) => Math.max(max, item.area_orden), 0) + 1;
 }
+
+export const getCatalogSummary: () => Promise<CatalogSummary[]> =
+  unstable_cache(getCatalogSummaryImpl, ["catalogo-summary"], {
+    revalidate: 300,
+    tags: ["catalogo"],
+  });
+
+export const listEtapasByRama: (rama: RamaCatalogo) => Promise<Etapa[]> =
+  unstable_cache(listEtapasByRamaImpl, ["catalogo-etapas"], {
+    revalidate: 300,
+    tags: ["catalogo"],
+  });
+
+export const listPruebasByEtapa: (etapaId: string) => Promise<Prueba[]> =
+  unstable_cache(listPruebasByEtapaImpl, ["catalogo-pruebas"], {
+    revalidate: 300,
+    tags: ["catalogo"],
+  });
+
+export const listClanActividades: (q?: string) => Promise<ClanActividad[]> =
+  unstable_cache(listClanActividadesImpl, ["catalogo-actividades-clan"], {
+    revalidate: 300,
+    tags: ["catalogo"],
+  });
+
+export const listIndicadoresByRama: (
+  rama: RamaCatalogo,
+) => Promise<IndicadorLogro[]> = unstable_cache(
+  listIndicadoresByRamaImpl,
+  ["catalogo-indicadores-rama"],
+  { revalidate: 300, tags: ["catalogo"] },
+);
 
 export function agruparIndicadoresPorArea(indicadores: IndicadorLogro[]) {
   const map = new Map<string, IndicadorLogro[]>();

@@ -24,6 +24,7 @@ import {
   TR,
 } from "@/components/ui/table";
 import { ProgressBar } from "@/features/progreso/components/progreso-cards";
+import { getEtapasActuales } from "@/features/logros/etapas-actuales";
 import { DeleteEquipoForm } from "@/features/unidades/components/delete-forms";
 import { EquipoForm } from "@/features/unidades/components/equipo-form";
 import {
@@ -40,10 +41,11 @@ import {
   TIPO_UNIDAD_LABEL,
   capacidadUnidad,
   liderLabel,
+  nombreVisibleUnidad,
   porcentajeMembresia,
   tipoUnidad,
 } from "@/lib/types";
-import { formatDate, fullName } from "@/lib/utils";
+import { calcularEdad, cn, formatDate, fullName } from "@/lib/utils";
 
 export default async function UnidadDetailPage({
   params,
@@ -59,23 +61,33 @@ export default async function UnidadDetailPage({
   const unidad = await getUnidad(id, actor);
   if (!unidad) notFound();
 
+  const tipo = tipoUnidad(unidad);
+  const muestraEquipos = tipo === "tropa" || tipo === "comunidad";
+
   const [equipos, miembros] = await Promise.all([
-    listEquipos(unidad.id),
+    muestraEquipos ? listEquipos(unidad.id) : Promise.resolve([]),
     listMiembros(unidad.id),
   ]);
+
+  const jovenes = miembros.filter((miembro) => miembro.rol === "joven");
+  const etapasActuales = await getEtapasActuales(
+    jovenes.map((joven) => ({ id: joven.id, rama: joven.rama })),
+  );
 
   const esAdmin = actor.rol === "admin";
   const puedeGestionarEquipos = esAdmin || actor.unidad_id === unidad.id;
   const resumen = resumenMiembros(miembros);
-  const tipo = tipoUnidad(unidad);
   const capacidad = capacidadUnidad(tipo);
   const porcentaje = porcentajeMembresia(resumen.jovenes, tipo);
+  const nombreVisible = nombreVisibleUnidad(unidad);
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title={unidad.nombre}
-        description={`${TIPO_UNIDAD_LABEL[tipo]} · ${equipos.length} equipos · ${miembros.length} usuarios`}
+        title={nombreVisible}
+        description={`${TIPO_UNIDAD_LABEL[tipo]} · ${
+          muestraEquipos ? `${equipos.length} equipos · ` : ""
+        }${miembros.length} usuarios`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {esAdmin && !unidad.es_staff ? (
@@ -108,7 +120,12 @@ export default async function UnidadDetailPage({
         </Alert>
       ) : null}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section
+        className={cn(
+          "grid gap-4 sm:grid-cols-2",
+          muestraEquipos ? "xl:grid-cols-4" : "xl:grid-cols-3",
+        )}
+      >
         <Card>
           <CardContent className="space-y-1 py-5">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -150,19 +167,21 @@ export default async function UnidadDetailPage({
             )}
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="space-y-1 py-5">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              Equipos
-            </p>
-            <p className="text-3xl font-semibold tabular-nums">
-              {equipos.length}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Incluye “Sin asignar”
-            </p>
-          </CardContent>
-        </Card>
+        {muestraEquipos ? (
+          <Card>
+            <CardContent className="space-y-1 py-5">
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                Equipos
+              </p>
+              <p className="text-3xl font-semibold tabular-nums">
+                {equipos.length}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Incluye “Sin asignar”
+              </p>
+            </CardContent>
+          </Card>
+        ) : null}
       </section>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
@@ -199,7 +218,7 @@ export default async function UnidadDetailPage({
                 <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                   Nombre
                 </dt>
-                <dd className="mt-1 font-medium">{unidad.nombre}</dd>
+                <dd className="mt-1 font-medium">{nombreVisible}</dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -260,8 +279,10 @@ export default async function UnidadDetailPage({
                 <THead>
                   <TR>
                     <TH>Nombre</TH>
+                    <TH>Edad</TH>
+                    <TH>Etapa</TH>
                     <TH>Rol</TH>
-                    <TH>Equipo</TH>
+                    {muestraEquipos ? <TH>Equipo</TH> : null}
                     <TH>Estado</TH>
                     <TH className="text-right">Acciones</TH>
                   </TR>
@@ -274,6 +295,14 @@ export default async function UnidadDetailPage({
                         <p className="text-xs text-muted-foreground">
                           {miembro.email}
                         </p>
+                      </TD>
+                      <TD className="tabular-nums text-muted-foreground">
+                        {calcularEdad(miembro.fecha_nacimiento) ?? "—"}
+                      </TD>
+                      <TD className="text-muted-foreground">
+                        {miembro.rol === "joven"
+                          ? (etapasActuales.get(miembro.id)?.nombre ?? "—")
+                          : "—"}
                       </TD>
                       <TD>
                         <div className="flex flex-wrap gap-1">
@@ -289,9 +318,11 @@ export default async function UnidadDetailPage({
                           ) : null}
                         </div>
                       </TD>
-                      <TD className="text-muted-foreground">
-                        {miembro.subgrupo?.nombre ?? "—"}
-                      </TD>
+                      {muestraEquipos ? (
+                        <TD className="text-muted-foreground">
+                          {miembro.subgrupo?.nombre ?? "—"}
+                        </TD>
+                      ) : null}
                       <TD>
                         <Badge tone={miembro.activo ? "success" : "warning"}>
                           {miembro.activo ? "Activo" : "Inactivo"}
@@ -329,8 +360,9 @@ export default async function UnidadDetailPage({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
+      {muestraEquipos ? (
+        <Card>
+          <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
           <div className="space-y-1">
             <CardTitle>Pequeños equipos</CardTitle>
             <CardDescription>
@@ -399,8 +431,9 @@ export default async function UnidadDetailPage({
               <EquipoForm mode="create" unidadId={unidad.id} />
             </div>
           ) : null}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   );
 }

@@ -1,15 +1,21 @@
 import "server-only";
 
 import { cache } from "react";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { USER_HEADER } from "@/lib/auth/constants";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 
+export type SessionUser = {
+  id: string;
+};
+
 export type Session = {
   supabase: SupabaseClient;
-  user: User | null;
+  user: SessionUser | null;
   profile: Profile | null;
 };
 
@@ -18,26 +24,38 @@ const PROFILE_SELECT =
 
 export const getSession = cache(async (): Promise<Session> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const requestHeaders = await headers();
 
-  if (!user) {
+  // El proxy ya verificó el JWT con getClaims() y dejó el id en este header.
+  // Si la ruta se ejecuta sin proxy, se verifica acá como respaldo.
+  let userId = requestHeaders.get(USER_HEADER);
+
+  if (!userId) {
+    const { data } = await supabase.auth.getClaims();
+    const sub = data?.claims?.sub;
+    userId = typeof sub === "string" ? sub : null;
+  }
+
+  if (!userId) {
     return { supabase, user: null, profile: null };
   }
 
   const { data } = await supabase
     .from("profiles")
     .select(PROFILE_SELECT)
-    .eq("id", user.id)
+    .eq("id", userId)
     .maybeSingle();
 
-  return { supabase, user, profile: (data as Profile | null) ?? null };
+  return {
+    supabase,
+    user: { id: userId },
+    profile: (data as Profile | null) ?? null,
+  };
 });
 
 export type StaffSession = {
   supabase: SupabaseClient;
-  user: User;
+  user: SessionUser;
   profile: Profile;
 };
 

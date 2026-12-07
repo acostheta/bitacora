@@ -279,35 +279,51 @@ El Clan usa un **catálogo compartido** de actividades: las mismas actividades a
 
 ## 10.1 Mis logros (indicadores de logro)
 
-**Mis logros** está dedicado exclusivamente a los indicadores de logro. Las pruebas del Adelanto Progresivo y las actividades de Clan se trabajan en **Mi ruta**.
+**Mis logros** está dedicado exclusivamente a los indicadores de logro.
+**Mi ruta** está dedicada al Adelanto Básico: pruebas en Manada/Tropa y actividades en Clan. Comunidad no tiene Adelanto Básico.
 
-Los indicadores de logro salen de `binarios/Indicadores-de-Logro-ASV.pdf` y están transcritos en `indicadores.md`.
+Los indicadores salen de `binarios/Indicadores-de-Logro-ASV.pdf` y están transcritos en `indicadores.md`. Para la app se agrupan por unidad según las etapas del documento:
 
-- 6 áreas: Corporalidad, Creatividad, Carácter, Afectividad, Sociabilidad y Espiritualidad.
-- Cada unidad usa sus propias etapas de Adelanto Progresivo.
-- Los indicadores de cada área se reparten entre las etapas de la unidad.
-- Una etapa se completa cuando el joven marca todos los indicadores asignados a esa etapa.
-- El joven puede marcar la etapa actual y las anteriores; las futuras quedan bloqueadas.
+- Manada: etapas 1 y 2 → 183 indicadores.
+- Tropa: etapas 3 y 4 → 196 indicadores.
+- Comunidad: etapa 5 → 103 indicadores.
+- Clan: etapa 6 → 39 indicadores.
+
+### Catálogo y metas
+
+- El catálogo es único por unidad y está organizado por área de desarrollo.
+- Ningún indicador pertenece a una etapa.
+- Cada etapa de la app tiene una meta total de indicadores en `etapas.indicadores_requeridos`.
+- La suma de metas de todas las etapas es igual al total del catálogo de la unidad.
+- Metas iniciales:
+  - Manada: 31, 30, 31, 30, 31, 30.
+  - Tropa: 49, 49, 49, 49.
+  - Comunidad: 26, 26, 26, 25.
+  - Clan: 8, 7, 8, 8, 8.
+- El joven elige del catálogo completo los indicadores que va a cumplir para cada etapa.
+- Puede reservar indicadores de etapas futuras con fecha meta. Las etapas futuras no se marcan como cumplidas hasta que sean la etapa actual.
+- La etapa actual se completa cuando sus indicadores cumplidos alcanzan la meta.
+- Un indicador cumplido queda consumido y no se reutiliza en otra etapa.
+- Todos los indicadores del catálogo deben cumplirse.
+- Se pueden desmarcar y editar indicadores con mensaje de confirmación.
+- Si una etapa ya completada baja de su meta, se reabre y las etapas posteriores quedan bloqueadas hasta completarla de nuevo.
 - En la vista de otra rama, los indicadores se muestran en solo lectura.
-- En Manada, Tropa y Clan los indicadores son una guía de crecimiento y no sustituyen las pruebas o actividades de Mi ruta.
-- En Comunidad no hay pruebas de Adelanto: sus indicadores son el catálogo principal.
-- Cada indicador guarda `fecha_meta`, `fecha_real` y `nota`; al marcarlo como logrado se elige la fecha real.
 
-| Unidad | Indicadores | Etapas |
+| Unidad | Indicadores | Etapas de la app |
 |---|---:|---:|
 | Manada | 183 | 6 |
-| Tropa | 101 | 4 |
-| Comunidad | 198 | 4 |
+| Tropa | 196 | 4 |
+| Comunidad | 103 | 4 |
 | Clan | 39 | 5 |
 
 Tablas:
 
-- `indicadores_logro`: catálogo de indicadores por rama, etapa, área y orden.
-- `logros_joven`: indicadores marcados por cada joven, único por joven e indicador, con `fecha_meta`, `fecha_real` y `nota`.
+- `indicadores_logro`: catálogo de indicadores por rama, área y orden. No tiene `etapa_id`.
+- `logros_joven`: indicador asignado por el joven a una etapa, con `etapa_id`, `fecha_meta`, `fecha_real` y `nota`. Único por joven e indicador.
+- `etapas.indicadores_requeridos`: meta total de indicadores de la etapa.
 - `clan_metas_joven`: metas de Clan por joven, etapa y actividad/personal, con `fecha_meta`, `fecha_real` y `nota`.
 - `evidencia_participantes`: jóvenes etiquetados en una evidencia compartida.
 - En Clan, la fecha real puede tomarse de la fecha de la primera evidencia.
-- En los indicadores, al marcar como logrado se elige la fecha real.
 
 ### Evidencias compartidas
 

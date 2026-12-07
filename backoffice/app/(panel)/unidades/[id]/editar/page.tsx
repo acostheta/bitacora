@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { UnidadForm } from "@/features/unidades/components/unidad-form";
 import { getUnidad } from "@/features/unidades/queries";
 import { requireAdmin } from "@/lib/auth/session";
-import { TIPO_UNIDAD_LABEL, tipoUnidad } from "@/lib/types";
+import { nombreVisibleUnidad } from "@/lib/types";
 
 export default async function EditarUnidadPage({
   params,
@@ -31,7 +31,7 @@ export default async function EditarUnidadPage({
     <div className="space-y-6">
       <PageHeader
         title="Editar unidad"
-        description={`${unidad.nombre} · ${TIPO_UNIDAD_LABEL[tipoUnidad(unidad)]}`}
+        description={nombreVisibleUnidad(unidad)}
         actions={
           <Link
             href={`/unidades/${unidad.id}`}
