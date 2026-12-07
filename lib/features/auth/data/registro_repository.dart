@@ -14,18 +14,14 @@ class RegistroRepository {
 
   Future<List<UnidadRegistroModel>> getUnidades() async {
     try {
-      final data = await _client
-          .rpc('unidades_registro')
-          .timeout(_timeout);
+      final data = await _client.rpc('unidades_registro').timeout(_timeout);
       return UnidadRegistroModel.fromRows(data as List);
     } on TimeoutException {
       throw const AppException(
-        'La conexión tardó demasiado. Revisá tu internet e intentá de nuevo.',
+        'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.',
       );
     } on PostgrestException {
-      throw const AppException(
-        'No pudimos cargar las unidades disponibles.',
-      );
+      throw const AppException('No pudimos cargar las unidades disponibles.');
     }
   }
 }

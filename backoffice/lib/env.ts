@@ -1,7 +1,7 @@
 function required(value: string | undefined, name: string): string {
   if (!value) {
     throw new Error(
-      `Falta la variable de entorno ${name}. Revisá backoffice/.env.local.`,
+      `Falta la variable de entorno ${name}. Revisa backoffice/.env.local.`,
     );
   }
   return value;

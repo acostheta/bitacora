@@ -94,7 +94,7 @@ export default async function UnidadDetailPage({
       {unidad.es_staff ? (
         <Alert tone="info">
           Staff es una unidad privada. Solo el admin la ve y administra. Los
-          perfiles sin rama se asignan acá.
+          perfiles sin rama se asignan aquí.
         </Alert>
       ) : null}
 
@@ -107,7 +107,7 @@ export default async function UnidadDetailPage({
             </CardTitle>
             <CardDescription>
               {puedeEditarUnidad
-                ? "El tipo queda fijo; podés cambiar el nombre."
+                ? "El tipo queda fijo; puedes cambiar el nombre."
                 : "La edición del nombre está reservada al admin."}
             </CardDescription>
           </CardHeader>
@@ -169,7 +169,7 @@ export default async function UnidadDetailPage({
           {equipos.length === 0 ? (
             <EmptyState
               title="Sin equipos"
-              description="Creá el primer pequeño equipo de la unidad."
+              description="Crea el primer pequeño equipo de la unidad."
             />
           ) : (
             <div className="space-y-2">
@@ -238,7 +238,7 @@ export default async function UnidadDetailPage({
           {miembros.length === 0 ? (
             <EmptyState
               title="Sin miembros"
-              description="Asigná usuarios a esta unidad desde la ficha de cada usuario."
+              description="Asigna usuarios a esta unidad desde la ficha de cada usuario."
             />
           ) : (
             <TableWrap>

@@ -16,7 +16,7 @@ export function EvidenciaGrid({
     return (
       <EmptyState
         title="Sin evidencias para este filtro"
-        description="Cuando el joven suba fotos o videos, van a aparecer acá."
+        description="Cuando el joven suba fotos o videos, van a aparecer aquí."
       />
     );
   }

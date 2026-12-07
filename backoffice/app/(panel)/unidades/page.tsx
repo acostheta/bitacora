@@ -41,7 +41,7 @@ export default async function UnidadesPage({
         title={esAdmin ? "Unidades" : "Mi unidad"}
         description={
           esAdmin
-            ? "Creá las unidades del grupo y administrá sus pequeños equipos y miembros."
+            ? "Crea las unidades del grupo y administrá sus pequeños equipos y miembros."
             : "Tu unidad, sus pequeños equipos y los jóvenes que la integran."
         }
       />
@@ -69,8 +69,8 @@ export default async function UnidadesPage({
           title="No hay unidades"
           description={
             esAdmin
-              ? "Creá la primera unidad para empezar."
-              : "Todavía no tenés una unidad asignada."
+              ? "Crea la primera unidad para empezar."
+              : "Todavía no tienes una unidad asignada."
           }
         />
       ) : (

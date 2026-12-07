@@ -150,7 +150,7 @@ export async function createUserAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá los campos marcados.",
+      error: "Revisa los campos marcados.",
       fieldErrors: fieldErrorsFrom(parsed.error),
     };
   }
@@ -234,7 +234,7 @@ async function updateUserAsAdmin(
   formData: FormData,
 ): Promise<UserFormState> {
   if (actor.rol !== "admin") {
-    return { error: "No tenés permiso para esta acción." };
+    return { error: "No tienes permiso para esta acción." };
   }
 
   const parsed = updateUserSchema.safeParse({
@@ -244,7 +244,7 @@ async function updateUserAsAdmin(
 
   if (!parsed.success) {
     return {
-      error: "Revisá los campos marcados.",
+      error: "Revisa los campos marcados.",
       fieldErrors: fieldErrorsFrom(parsed.error),
     };
   }
@@ -253,7 +253,7 @@ async function updateUserAsAdmin(
   const target = await getProfileById(values.id);
 
   if (!target) {
-    return { error: "El usuario no existe o no tenés acceso." };
+    return { error: "El usuario no existe o no tienes acceso." };
   }
 
   if (values.id === actor.id) {
@@ -265,7 +265,7 @@ async function updateUserAsAdmin(
     ) {
       return {
         error:
-          "No podés quitarte el rol de administrador ni desactivar tu propia cuenta.",
+          "No puedes quitarte el rol de administrador ni desactivar tu propia cuenta.",
       };
     }
   }
@@ -341,7 +341,7 @@ async function updateUserAsAdult(
 
   if (!parsed.success) {
     return {
-      error: "Revisá los campos marcados.",
+      error: "Revisa los campos marcados.",
       fieldErrors: fieldErrorsFrom(parsed.error),
     };
   }
@@ -407,7 +407,7 @@ export async function resetPasswordAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá la contraseña.",
+      error: "Revisa la contraseña.",
       fieldErrors: fieldErrorsFrom(parsed.error),
     };
   }

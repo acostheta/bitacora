@@ -221,7 +221,7 @@ export function AdminUserForm({
             value={unidadId}
             onChange={(event) => cambiarUnidad(event.target.value)}
           >
-            <option value="">Elegí una unidad</option>
+            <option value="">Elige una unidad</option>
             {unidades.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.es_staff

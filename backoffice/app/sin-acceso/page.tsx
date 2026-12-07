@@ -23,7 +23,7 @@ const MOTIVOS: Record<string, { titulo: string; detalle: string }> = {
       "Un administrador debe activar tu cuenta para que puedas ingresar.",
   },
   permiso: {
-    titulo: "No tenés permiso para esta sección",
+    titulo: "No tienes permiso para esta sección",
     detalle: "Esta pantalla está reservada para administradores o adultos.",
   },
   staff: {
@@ -44,7 +44,7 @@ export default async function SinAccesoPage({
   const params = await searchParams;
   const motivo = MOTIVOS[params.motivo ?? ""] ?? {
     titulo: "No pudimos mostrarte esta pantalla",
-    detalle: "Volvé al inicio o iniciá sesión con otra cuenta.",
+    detalle: "Vuelve al inicio o inicia sesión con otra cuenta.",
   };
 
   return (

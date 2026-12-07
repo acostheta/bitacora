@@ -6,9 +6,9 @@ export const unidadSchema = z.object({
   nombre: z
     .string()
     .trim()
-    .min(1, "Ingresá el nombre de la unidad.")
+    .min(1, "Ingresa el nombre de la unidad.")
     .max(80, "Máximo 80 caracteres."),
-  tipo: z.enum(RAMAS, { message: "Elegí el tipo de unidad." }),
+  tipo: z.enum(RAMAS, { message: "Elige el tipo de unidad." }),
 });
 
 export const updateUnidadSchema = z.object({
@@ -16,7 +16,7 @@ export const updateUnidadSchema = z.object({
   nombre: z
     .string()
     .trim()
-    .min(1, "Ingresá el nombre de la unidad.")
+    .min(1, "Ingresa el nombre de la unidad.")
     .max(80, "Máximo 80 caracteres."),
 });
 
@@ -24,7 +24,7 @@ export const equipoSchema = z.object({
   nombre: z
     .string()
     .trim()
-    .min(1, "Ingresá el nombre del equipo.")
+    .min(1, "Ingresa el nombre del equipo.")
     .max(80, "Máximo 80 caracteres."),
 });
 

@@ -94,8 +94,8 @@ export default async function UsuariosPage({
           isAdmin
             ? "Altas, roles, unidades, equipos y liderazgo."
             : isLeader
-              ? "Jóvenes de tu pequeño equipo. Podés ver su ficha y evidencias."
-              : "Jóvenes de tu unidad. Podés activarlos y asignarles equipo."
+              ? "Jóvenes de tu pequeño equipo. Puedes ver su ficha y evidencias."
+              : "Jóvenes de tu unidad. Puedes activarlos y asignarles equipo."
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -200,9 +200,9 @@ export default async function UsuariosPage({
             filters.rol !== "todos" ||
             filters.unidad ||
             filters.equipo
-              ? "Probá con otros filtros o limpiá la búsqueda."
+              ? "Prueba con otros filtros o limpiá la búsqueda."
               : isAdmin
-                ? "Creá el primer usuario para empezar."
+                ? "Crea el primer usuario para empezar."
                 : isLeader
                   ? "Todavía no hay jóvenes en tu equipo."
                   : "Todavía no hay jóvenes en tu unidad."

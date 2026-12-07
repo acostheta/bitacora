@@ -57,11 +57,11 @@ export function humanizeDbError(message: string | null | undefined): string {
   }
 
   if (m.includes("row-level security")) {
-    return "No tenés permiso para esta acción.";
+    return "No tienes permiso para esta acción.";
   }
 
   if (m.includes("jwt") || m.includes("session")) {
-    return "Tu sesión expiró. Volvé a iniciar sesión.";
+    return "Tu sesión expiró. Vuelve a iniciar sesión.";
   }
 
   return raw;
@@ -86,7 +86,7 @@ export function humanizeAuthError(message: string | null | undefined): string {
   }
 
   if (m.includes("rate limit")) {
-    return "Se hicieron demasiados intentos. Esperá un momento y volvé a probar.";
+    return "Se hicieron demasiados intentos. Espera un momento y vuelve a probar.";
   }
 
   return raw;

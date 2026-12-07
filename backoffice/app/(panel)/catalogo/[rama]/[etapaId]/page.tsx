@@ -110,7 +110,7 @@ export default async function EtapaDetailPage({
                   title="Sin indicadores"
                   description={
                     isAdmin
-                      ? "Creá el primer indicador con el formulario de abajo."
+                      ? "Crea el primer indicador con el formulario de abajo."
                       : "Esta etapa todavía no tiene indicadores."
                   }
                 />
@@ -213,7 +213,7 @@ export default async function EtapaDetailPage({
                     title="Sin pruebas"
                     description={
                       isAdmin
-                        ? "Creá la primera prueba con el formulario de abajo."
+                        ? "Crea la primera prueba con el formulario de abajo."
                         : "Esta etapa todavía no tiene pruebas cargadas."
                     }
                   />

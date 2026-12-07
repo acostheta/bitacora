@@ -179,7 +179,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                         return 'Ingresa una contraseña.';
                       }
                       if (value.length < 8) {
-                        return 'Usá al menos 8 caracteres.';
+                        return 'Usa al menos 8 caracteres.';
                       }
                       return null;
                     },
@@ -212,7 +212,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Repetí la contraseña.';
+                        return 'Repite la contraseña.';
                       }
                       if (value != _passwordController.text) {
                         return 'Las contraseñas no coinciden.';

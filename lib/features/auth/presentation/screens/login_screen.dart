@@ -269,7 +269,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Crea tu cuenta, elegí tu unidad y equipo, y entrá directo. Sin espera.',
+              'Crea tu cuenta, elige tu unidad y equipo, y entra directo. Sin espera.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),

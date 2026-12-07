@@ -115,7 +115,7 @@ export default async function DashboardPage() {
         title={`Hola, ${profile.nombres}`}
         description={
           isAdmin
-            ? "Administrá unidades, usuarios y catálogo. Revisá evidencias y fichas en solo lectura."
+            ? "Administrá unidades, usuarios y catálogo. Revisa evidencias y fichas en solo lectura."
             : isLeader
               ? `Panel de ${profile.subgrupo?.nombre ?? "tu equipo"} para acompañar a sus jóvenes.`
               : `Panel de ${unidadLabel(profile.unidad)} para acompañar a los jóvenes y revisar sus evidencias.`

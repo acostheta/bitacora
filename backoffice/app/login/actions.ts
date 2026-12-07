@@ -18,7 +18,7 @@ export async function loginAction(
   const redirectTo = safeRedirect(String(formData.get("redirectTo") ?? ""));
 
   if (!email || !password) {
-    return { error: "Ingresá tu email y contraseña." };
+    return { error: "Ingresa tu email y contraseña." };
   }
 
   const supabase = await createClient();
@@ -36,7 +36,7 @@ export async function loginAction(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "No se pudo iniciar la sesión. Intentá de nuevo." };
+    return { error: "No se pudo iniciar la sesión. Intenta de nuevo." };
   }
 
   const { data: profile } = await supabase
@@ -55,14 +55,14 @@ export async function loginAction(
   if (!profile) {
     await supabase.auth.signOut();
     return {
-      error: "Tu usuario no tiene perfil en Bitácora. Contactá al administrador.",
+      error: "Tu usuario no tiene perfil en Bitácora. Contacta al administrador.",
     };
   }
 
   if (!profile.activo) {
     await supabase.auth.signOut();
     return {
-      error: "Tu cuenta está inactiva. Contactá al administrador para activarla.",
+      error: "Tu cuenta está inactiva. Contacta al administrador para activarla.",
     };
   }
 

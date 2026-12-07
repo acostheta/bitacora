@@ -89,7 +89,7 @@ export default async function CatalogoRamaPage({
           title="No hay etapas cargadas"
           description={
             isAdmin
-              ? "Creá la primera etapa con el formulario de abajo."
+              ? "Crea la primera etapa con el formulario de abajo."
               : "Todavía no hay etapas cargadas para esta rama."
           }
         />

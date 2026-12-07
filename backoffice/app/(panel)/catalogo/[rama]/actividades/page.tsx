@@ -94,7 +94,7 @@ export default async function ActividadesClanPage({
       {actividades.length === 0 ? (
         <EmptyState
           title="No hay actividades"
-          description="Probá con otra búsqueda o limpiá el filtro."
+          description="Prueba con otra búsqueda o limpiá el filtro."
         />
       ) : (
         <div className="space-y-6">

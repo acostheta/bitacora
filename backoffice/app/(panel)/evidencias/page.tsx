@@ -144,12 +144,12 @@ export default async function EvidenciasPage({
             filters.tipo !== "todos" ||
             filters.unidad ||
             filters.equipo
-              ? "Probá con otros filtros."
+              ? "Prueba con otros filtros."
               : isAdmin
-                ? "Cuando los jóvenes suban fotos o videos, van a aparecer acá."
+                ? "Cuando los jóvenes suban fotos o videos, van a aparecer aquí."
                 : isLeader
-                  ? "Cuando tu equipo suba fotos o videos, van a aparecer acá."
-                  : "Cuando los jóvenes de tu unidad suban fotos o videos, van a aparecer acá."
+                  ? "Cuando tu equipo suba fotos o videos, van a aparecer aquí."
+                  : "Cuando los jóvenes de tu unidad suban fotos o videos, van a aparecer aquí."
           }
         />
       ) : (

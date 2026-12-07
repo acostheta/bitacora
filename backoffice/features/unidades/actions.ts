@@ -34,7 +34,7 @@ export async function createUnidadAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá los campos marcados.",
+      error: "Revisa los campos marcados.",
       fieldErrors: unidadFieldErrors(parsed.error),
     };
   }
@@ -84,7 +84,7 @@ export async function updateUnidadAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá los campos marcados.",
+      error: "Revisa los campos marcados.",
       fieldErrors: unidadFieldErrors(parsed.error),
     };
   }
@@ -178,7 +178,7 @@ export async function createEquipoAction(
 
   const unidad = await getUnidad(unidadId, actor);
   if (!unidad) {
-    return { error: "La unidad no existe o no tenés acceso." };
+    return { error: "La unidad no existe o no tienes acceso." };
   }
 
   const parsed = equipoSchema.safeParse({
@@ -187,7 +187,7 @@ export async function createEquipoAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá el nombre.",
+      error: "Revisa el nombre.",
       fieldErrors: unidadFieldErrors(parsed.error),
     };
   }
@@ -242,7 +242,7 @@ export async function updateEquipoAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá el nombre.",
+      error: "Revisa el nombre.",
       fieldErrors: unidadFieldErrors(parsed.error),
     };
   }
@@ -254,7 +254,7 @@ export async function updateEquipoAction(
 
   const unidad = await getUnidad(equipo.unidad_id, actor);
   if (!unidad) {
-    return { error: "No tenés acceso a esa unidad." };
+    return { error: "No tienes acceso a esa unidad." };
   }
 
   if (equipo.es_sin_asignar) {

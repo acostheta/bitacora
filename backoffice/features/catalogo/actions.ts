@@ -138,7 +138,7 @@ export async function createEtapaAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá los campos marcados.",
+      error: "Revisa los campos marcados.",
       fieldErrors: catalogoFieldErrors(parsed.error),
     };
   }
@@ -188,7 +188,7 @@ export async function updateEtapaAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá los campos marcados.",
+      error: "Revisa los campos marcados.",
       fieldErrors: catalogoFieldErrors(parsed.error),
     };
   }
@@ -302,7 +302,7 @@ export async function createPruebaAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá los campos marcados.",
+      error: "Revisa los campos marcados.",
       fieldErrors: catalogoFieldErrors(parsed.error),
     };
   }
@@ -355,7 +355,7 @@ export async function updatePruebaAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá los campos marcados.",
+      error: "Revisa los campos marcados.",
       fieldErrors: catalogoFieldErrors(parsed.error),
     };
   }
@@ -428,7 +428,7 @@ export async function createIndicadorAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá los campos marcados.",
+      error: "Revisa los campos marcados.",
       fieldErrors: catalogoFieldErrors(parsed.error),
     };
   }
@@ -487,7 +487,7 @@ export async function updateIndicadorAction(
 
   if (!parsed.success) {
     return {
-      error: "Revisá los campos marcados.",
+      error: "Revisa los campos marcados.",
       fieldErrors: catalogoFieldErrors(parsed.error),
     };
   }

@@ -7,14 +7,14 @@ const emailSchema = z
   .trim()
   .toLowerCase()
   .max(160, "El email es demasiado largo.")
-  .regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, "Ingresá un email válido.");
+  .regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, "Ingresa un email válido.");
 
 const fechaSchema = z
   .string()
   .trim()
   .refine(
     (value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value),
-    "Ingresá una fecha válida.",
+    "Ingresa una fecha válida.",
   );
 
 const baseUserSchema = z
@@ -22,13 +22,13 @@ const baseUserSchema = z
     nombres: z
       .string()
       .trim()
-      .min(1, "Ingresá el nombre.")
+      .min(1, "Ingresa el nombre.")
       .max(80, "Máximo 80 caracteres."),
     apellidos: z.string().trim().max(80, "Máximo 80 caracteres."),
     email: emailSchema,
     fecha_nacimiento: fechaSchema,
-    rol: z.enum(ROLES, { message: "Elegí un rol válido." }),
-    unidad_id: z.string().uuid("Elegí una unidad."),
+    rol: z.enum(ROLES, { message: "Elige un rol válido." }),
+    unidad_id: z.string().uuid("Elige una unidad."),
     subgrupo_id: z.union([z.string().uuid(), z.literal("")]),
     es_lider: z.enum(["true", "false"]).transform((value) => value === "true"),
     activo: z.enum(["true", "false"]).transform((value) => value === "true"),
@@ -76,7 +76,7 @@ export const updateUserSchema = baseUserSchema.extend({
 export const adultUpdateSchema = z.object({
   id: z.string().uuid("Usuario inválido."),
   activo: z.enum(["true", "false"]).transform((value) => value === "true"),
-  subgrupo_id: z.string().uuid("Elegí un equipo."),
+  subgrupo_id: z.string().uuid("Elige un equipo."),
 });
 
 export const passwordSchema = z.object({

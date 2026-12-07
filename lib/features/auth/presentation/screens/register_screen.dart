@@ -70,7 +70,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Ese correo ya tiene una cuenta. Iniciá sesión o recuperá tu contraseña.',
+            'Ese correo ya tiene una cuenta. Inicia sesión o recuperá tu contraseña.',
           ),
         ),
       );
@@ -135,7 +135,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Regístrate con tu correo, elegí tu unidad y tu pequeño '
+                      'Regístrate con tu correo, elige tu unidad y tu pequeño '
                       'equipo. Tu cuenta se activa al instante.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
@@ -206,7 +206,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       data: (unidades) {
                         if (unidades.isEmpty) {
                           return Text(
-                            'No hay unidades disponibles. Contactá al administrador.',
+                            'No hay unidades disponibles. Contacta al administrador.',
                             style: TextStyle(
                               color: theme.colorScheme.error,
                               fontSize: 12,
@@ -247,7 +247,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             if (_unidadError) ...[
                               const SizedBox(height: 6),
                               Text(
-                                'Elegí tu unidad para continuar.',
+                                'Elige tu unidad para continuar.',
                                 style: TextStyle(
                                   color: theme.colorScheme.error,
                                   fontSize: 12,
@@ -289,7 +289,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               if (_equipoError) ...[
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Elegí tu pequeño equipo para continuar.',
+                                  'Elige tu pequeño equipo para continuar.',
                                   style: TextStyle(
                                     color: theme.colorScheme.error,
                                     fontSize: 12,
@@ -352,7 +352,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           return 'Ingresa una contraseña.';
                         }
                         if (value.length < 8) {
-                          return 'Usá al menos 8 caracteres.';
+                          return 'Usa al menos 8 caracteres.';
                         }
                         return null;
                       },
@@ -385,7 +385,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Repetí la contraseña.';
+                          return 'Repite la contraseña.';
                         }
                         if (value != _passwordController.text) {
                           return 'Las contraseñas no coinciden.';

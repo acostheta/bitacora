@@ -61,7 +61,7 @@ export default async function AuditoriaPage() {
       {rows.length === 0 ? (
         <EmptyState
           title="Sin acciones registradas"
-          description="Las altas, cambios de rol y resets de contraseña van a aparecer acá."
+          description="Las altas, cambios de rol y resets de contraseña van a aparecer aquí."
         />
       ) : (
         <TableWrap>

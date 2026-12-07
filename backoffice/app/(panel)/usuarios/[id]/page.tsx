@@ -99,7 +99,7 @@ export default async function UsuarioDetailPage({
 
       {creado ? (
         <Alert tone="success">
-          Usuario creado. Compartí la contraseña temporal por un canal seguro.
+          Usuario creado. Comparte la contraseña temporal por un canal seguro.
         </Alert>
       ) : null}
 
@@ -174,7 +174,7 @@ export default async function UsuarioDetailPage({
             {!isAdmin ? (
               <p className="flex gap-2 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-                Como adulto podés activar al joven y asignarle equipo dentro de
+                Como adulto puedes activar al joven y asignarle equipo dentro de
                 tu unidad. El rol, la unidad, el liderazgo y el email los
                 administra el equipo de Bitácora.
               </p>
@@ -213,7 +213,7 @@ export default async function UsuarioDetailPage({
               <CardHeader>
                 <CardTitle>Contraseña</CardTitle>
                 <CardDescription>
-                  Asigná una contraseña temporal si el usuario no puede ingresar.
+                  Asigna una contraseña temporal si el usuario no puede ingresar.
                 </CardDescription>
               </CardHeader>
               <CardContent>
