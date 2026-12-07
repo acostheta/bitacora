@@ -10,7 +10,7 @@ import '../../../adelanto/presentation/widgets/stage_insignia.dart';
 import '../../domain/logros_progreso.dart';
 import '../providers/logros_providers.dart';
 
-enum _FiltroEstado { todos, disponibles, reservados, cumplidos }
+enum _FiltroEstado { disponibles, reservados, cumplidos, todos }
 
 class MisLogrosScreen extends ConsumerStatefulWidget {
   const MisLogrosScreen({super.key});
@@ -22,7 +22,7 @@ class MisLogrosScreen extends ConsumerStatefulWidget {
 class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
   String? _etapaSeleccionadaId;
   String? _areaSeleccionada;
-  _FiltroEstado _filtroEstado = _FiltroEstado.todos;
+  _FiltroEstado _filtroEstado = _FiltroEstado.disponibles;
   bool _vistaLista = false;
 
   @override
@@ -272,7 +272,6 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
                     progreso,
                     seleccionada,
                     puedeEditar: puedeEditar,
-                    soloDisponibles: true,
                   )
                   : null,
           onTileTap:
@@ -311,7 +310,6 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
     LogrosIndicadoresProgreso progreso,
     LogroIndicadoresEtapa etapa, {
     required bool puedeEditar,
-    bool soloDisponibles = false,
   }) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -323,7 +321,6 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
             heightFactor: 0.92,
             child: _CatalogoSheet(
               etapaSeleccionadaId: etapa.etapa.id,
-              soloDisponibles: soloDisponibles,
               puedeEditar: puedeEditar,
               onAsignar:
                   (item, p) => _abrirFormulario(
@@ -795,38 +792,59 @@ class _Filtros extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            ChoiceChip(
-              label: const Text('Todas las áreas'),
-              selected: areaSeleccionada == null,
-              onSelected: (_) => onArea(null),
+        Expanded(
+          child: DropdownButtonFormField<String>(
+            value: areaSeleccionada ?? '',
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Área de desarrollo',
+              border: OutlineInputBorder(),
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
             ),
-            for (final area in areas)
-              ChoiceChip(
-                label: Text(area),
-                selected: areaSeleccionada == area,
-                onSelected: (_) => onArea(area),
-              ),
-          ],
+            items: [
+              const DropdownMenuItem(value: '', child: Text('Todas las áreas')),
+              for (final area in areas)
+                DropdownMenuItem(
+                  value: area,
+                  child: Text(area, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged:
+                (value) =>
+                    onArea(value == null || value.isEmpty ? null : value),
+          ),
         ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final filtro in _FiltroEstado.values)
-              ChoiceChip(
-                label: Text(_etiquetaFiltro(filtro)),
-                selected: filtroEstado == filtro,
-                onSelected: (_) => onEstado(filtro),
+        const SizedBox(width: 12),
+        Expanded(
+          child: DropdownButtonFormField<_FiltroEstado>(
+            value: filtroEstado,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Estado',
+              border: OutlineInputBorder(),
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
               ),
-          ],
+            ),
+            items: [
+              for (final filtro in _FiltroEstado.values)
+                DropdownMenuItem(
+                  value: filtro,
+                  child: Text(_etiquetaFiltro(filtro)),
+                ),
+            ],
+            onChanged: (value) {
+              if (value != null) onEstado(value);
+            },
+          ),
         ),
       ],
     );
@@ -1939,7 +1957,6 @@ class _LeyendaItem extends StatelessWidget {
 class _CatalogoSheet extends ConsumerStatefulWidget {
   const _CatalogoSheet({
     required this.etapaSeleccionadaId,
-    required this.soloDisponibles,
     required this.puedeEditar,
     required this.onAsignar,
     required this.onMarcar,
@@ -1949,7 +1966,6 @@ class _CatalogoSheet extends ConsumerStatefulWidget {
   });
 
   final String etapaSeleccionadaId;
-  final bool soloDisponibles;
   final bool puedeEditar;
   final void Function(IndicadorEstado item, LogrosIndicadoresProgreso progreso)
   onAsignar;
@@ -1966,8 +1982,7 @@ class _CatalogoSheet extends ConsumerStatefulWidget {
 
 class _CatalogoSheetState extends ConsumerState<_CatalogoSheet> {
   String? _area;
-  late _FiltroEstado _filtro =
-      widget.soloDisponibles ? _FiltroEstado.disponibles : _FiltroEstado.todos;
+  _FiltroEstado _filtro = _FiltroEstado.disponibles;
 
   @override
   Widget build(BuildContext context) {
