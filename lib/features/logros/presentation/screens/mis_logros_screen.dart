@@ -1298,6 +1298,118 @@ class _EmptyLogros extends StatelessWidget {
   }
 }
 
+class _InsigniaProgress extends StatelessWidget {
+  const _InsigniaProgress({
+    required this.value,
+    required this.size,
+    required this.inset,
+    required this.strokeWidth,
+    required this.radius,
+    required this.child,
+  });
+
+  final double value;
+  final double size;
+  final double inset;
+  final double strokeWidth;
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _SquareProgressPainter(
+                value: value,
+                trackColor: theme.colorScheme.surfaceContainerHighest,
+                progressColor: theme.colorScheme.primary,
+                strokeWidth: strokeWidth,
+                radius: radius,
+              ),
+            ),
+          ),
+          Padding(padding: EdgeInsets.all(inset), child: child),
+        ],
+      ),
+    );
+  }
+}
+
+class _SquareProgressPainter extends CustomPainter {
+  const _SquareProgressPainter({
+    required this.value,
+    required this.trackColor,
+    required this.progressColor,
+    required this.strokeWidth,
+    required this.radius,
+  });
+
+  final double value;
+  final Color trackColor;
+  final Color progressColor;
+  final double strokeWidth;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromLTWH(
+      strokeWidth / 2,
+      strokeWidth / 2,
+      size.width - strokeWidth,
+      size.height - strokeWidth,
+    );
+    final path =
+        Path()
+          ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
+
+    final trackPaint =
+        Paint()
+          ..color = trackColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth
+          ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(path, trackPaint);
+
+    if (value <= 0) return;
+
+    final progressPaint =
+        Paint()
+          ..color = progressColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round;
+
+    final metrics = path.computeMetrics().toList();
+    final total = metrics.fold<double>(0, (sum, metric) => sum + metric.length);
+    if (total <= 0) return;
+    var remaining = total * value.clamp(0.0, 1.0);
+
+    for (final metric in metrics) {
+      if (remaining <= 0) break;
+      final length = remaining < metric.length ? remaining : metric.length;
+      canvas.drawPath(metric.extractPath(0, length), progressPaint);
+      remaining -= length;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SquareProgressPainter oldDelegate) {
+    return oldDelegate.value != value ||
+        oldDelegate.trackColor != trackColor ||
+        oldDelegate.progressColor != progressColor ||
+        oldDelegate.strokeWidth != strokeWidth ||
+        oldDelegate.radius != radius;
+  }
+}
+
 class _StageTrail extends StatelessWidget {
   const _StageTrail({
     required this.progreso,
@@ -1381,20 +1493,16 @@ class _StageTrailNode extends StatelessWidget {
           child: Column(
             children: [
               Stack(
-                alignment: Alignment.center,
+                clipBehavior: Clip.none,
                 children: [
-                  SizedBox(
-                    width: 62,
-                    height: 62,
-                    child: CircularProgressIndicator(
-                      value: progreso.porcentaje,
-                      strokeWidth: 5,
-                      backgroundColor:
-                          theme.colorScheme.surfaceContainerHighest,
-                      color: theme.colorScheme.primary,
-                    ),
+                  _InsigniaProgress(
+                    value: progreso.porcentaje,
+                    size: 62,
+                    inset: 7,
+                    strokeWidth: 5,
+                    radius: 16,
+                    child: StageInsignia(etapa: progreso.etapa, size: 48),
                   ),
-                  StageInsignia(etapa: progreso.etapa, size: 48),
                   if (progreso.completa)
                     Positioned(
                       right: 0,
@@ -1457,21 +1565,13 @@ class _MosaicoHeader extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(
-                  width: 90,
-                  height: 90,
-                  child: CircularProgressIndicator(
-                    value: progreso.porcentaje,
-                    strokeWidth: 7,
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                StageInsignia(etapa: progreso.etapa, size: 72),
-              ],
+            _InsigniaProgress(
+              value: progreso.porcentaje,
+              size: 90,
+              inset: 9,
+              strokeWidth: 7,
+              radius: 20,
+              child: StageInsignia(etapa: progreso.etapa, size: 72),
             ),
             const SizedBox(width: 14),
             Expanded(
