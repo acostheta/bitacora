@@ -91,6 +91,8 @@ SUPABASE_SERVICE_ROLE_KEY
     - `Moriche` en tipo Tropa se muestra como **Tropa Moriche**.
     - `Tipuro` en tipo Manada se muestra como **Manada Tipuro**.
   - El nombre puede repetirse entre unidades: `Moriche` puede existir en Tropa, Manada y Clan a la vez.
+  - Cada unidad guarda **lugar**, **hora** y **día de reunión**; el día por defecto es sábado.
+  - En el formulario de alta se elige primero la unidad y después el nombre.
   - Membresía: jóvenes registrados sobre la meta del tipo:
     - Manada 24, Tropa 32, Comunidad 24, Clan 12.
     - Soporte no tiene meta.
@@ -158,9 +160,10 @@ Reglas:
 ### Alta de unidad
 
 1. Admin entra a **Unidades → Nueva unidad**.
-2. Elige nombre y tipo (Manada, Tropa, Comunidad, Clan o Soporte).
-3. El trigger de base crea el equipo “Sin asignar”.
-4. Se registra en auditoría.
+2. Elige primero la unidad (Manada, Tropa, Comunidad, Clan o Soporte) y luego el nombre.
+3. Completa lugar, hora y día de reunión (sábado por defecto).
+4. El trigger de base crea el equipo “Sin asignar”.
+5. Se registra en auditoría.
 
 ### Listado y detalle de unidades
 
@@ -263,6 +266,7 @@ Es la pantalla principal de seguimiento.
 | `0023_evidencias_compartidas.sql` | Etiquetas de participantes en evidencias y RLS de lectura compartida |
 | `0024_indicadores_por_unidad.sql` | Catálogo único de indicadores por unidad, metas por etapa y asignación por joven |
 | `0025_unidades_nombre_duplicado.sql` | Permite repetir el nombre de unidad entre tipos |
+| `0026_unidades_reunion.sql` | Lugar, hora y día de reunión de la unidad |
 
 Aplicar:
 

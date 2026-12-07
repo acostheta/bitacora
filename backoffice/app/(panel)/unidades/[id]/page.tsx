@@ -36,6 +36,7 @@ import {
 } from "@/features/unidades/queries";
 import { requireUnitManager } from "@/lib/auth/session";
 import {
+  DIA_SEMANA_LABEL,
   ROL_LABEL,
   TIPO_SUBGRUPO_LABEL,
   TIPO_UNIDAD_LABEL,
@@ -225,6 +226,25 @@ export default async function UnidadDetailPage({
                   Creada
                 </dt>
                 <dd className="mt-1">{formatDate(unidad.created_at)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+                  Lugar de reunión
+                </dt>
+                <dd className="mt-1">{unidad.lugar_reunion ?? "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+                  Día y hora
+                </dt>
+                <dd className="mt-1">
+                  {unidad.dia_reunion
+                    ? DIA_SEMANA_LABEL[unidad.dia_reunion]
+                    : "—"}
+                  {unidad.hora_reunion
+                    ? ` · ${unidad.hora_reunion.slice(0, 5)}`
+                    : ""}
+                </dd>
               </div>
             </dl>
           </CardContent>

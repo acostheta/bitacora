@@ -113,6 +113,9 @@ create type public.tipo_media as enum ('foto', 'video');
 | `nombre` | text | puede repetirse entre unidades; se distingue por `tipo` |
 | `tipo` | rama_scout | `manada`, `tropa`, `comunidad` o `clan`; null en Soporte |
 | `es_staff` | boolean | solo una unidad Soporte, privada |
+| `lugar_reunion` | text | lugar habitual de reunión, opcional |
+| `hora_reunion` | time | hora habitual de reunión, opcional |
+| `dia_reunion` | dia_semana | día habitual de reunión; por defecto `sabado` |
 | `created_at` / `updated_at` | timestamptz | auditoría |
 
 - Puede haber varias unidades del mismo tipo.

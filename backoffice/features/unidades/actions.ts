@@ -28,8 +28,11 @@ export async function createUnidadAction(
   const { profile: actor } = await requireAdmin();
 
   const parsed = unidadSchema.safeParse({
-    nombre: String(formData.get("nombre") ?? ""),
     tipo: String(formData.get("tipo") ?? ""),
+    nombre: String(formData.get("nombre") ?? ""),
+    lugar_reunion: String(formData.get("lugar_reunion") ?? ""),
+    hora_reunion: String(formData.get("hora_reunion") ?? ""),
+    dia_reunion: String(formData.get("dia_reunion") ?? "sabado"),
   });
 
   if (!parsed.success) {
@@ -47,6 +50,9 @@ export async function createUnidadAction(
       nombre: parsed.data.nombre,
       tipo: esSoporte ? null : parsed.data.tipo,
       es_staff: esSoporte,
+      lugar_reunion: parsed.data.lugar_reunion || null,
+      hora_reunion: parsed.data.hora_reunion || null,
+      dia_reunion: parsed.data.dia_reunion,
     })
     .select("id")
     .single();
@@ -85,6 +91,9 @@ export async function updateUnidadAction(
   const parsed = updateUnidadSchema.safeParse({
     id: String(formData.get("id") ?? ""),
     nombre: String(formData.get("nombre") ?? ""),
+    lugar_reunion: String(formData.get("lugar_reunion") ?? ""),
+    hora_reunion: String(formData.get("hora_reunion") ?? ""),
+    dia_reunion: String(formData.get("dia_reunion") ?? "sabado"),
   });
 
   if (!parsed.success) {
@@ -102,7 +111,12 @@ export async function updateUnidadAction(
   const supabase = await createClient();
   const { error } = await supabase
     .from("unidades")
-    .update({ nombre: parsed.data.nombre })
+    .update({
+      nombre: parsed.data.nombre,
+      lugar_reunion: parsed.data.lugar_reunion || null,
+      hora_reunion: parsed.data.hora_reunion || null,
+      dia_reunion: parsed.data.dia_reunion,
+    })
     .eq("id", parsed.data.id);
 
   if (error) {

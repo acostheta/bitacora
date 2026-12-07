@@ -1,14 +1,32 @@
 import { z } from "zod";
 
-import { TIPOS_UNIDAD } from "@/lib/types";
+import { DIAS_SEMANA, TIPOS_UNIDAD } from "@/lib/types";
+
+const horaReunion = z
+  .string()
+  .trim()
+  .refine(
+    (value) => value === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(value),
+    "Usa una hora válida (HH:MM).",
+  );
+
+const datosReunion = {
+  lugar_reunion: z
+    .string()
+    .trim()
+    .max(120, "Máximo 120 caracteres."),
+  hora_reunion: horaReunion,
+  dia_reunion: z.enum(DIAS_SEMANA, { message: "Elige un día de reunión." }),
+};
 
 export const unidadSchema = z.object({
+  tipo: z.enum(TIPOS_UNIDAD, { message: "Elige la unidad." }),
   nombre: z
     .string()
     .trim()
     .min(1, "Ingresa el nombre de la unidad.")
     .max(80, "Máximo 80 caracteres."),
-  tipo: z.enum(TIPOS_UNIDAD, { message: "Elige el tipo de unidad." }),
+  ...datosReunion,
 });
 
 export const updateUnidadSchema = z.object({
@@ -18,6 +36,7 @@ export const updateUnidadSchema = z.object({
     .trim()
     .min(1, "Ingresa el nombre de la unidad.")
     .max(80, "Máximo 80 caracteres."),
+  ...datosReunion,
 });
 
 export const equipoSchema = z.object({

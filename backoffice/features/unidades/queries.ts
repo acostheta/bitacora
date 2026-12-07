@@ -170,7 +170,9 @@ async function getUnidadImpl(id: string): Promise<Unidad | null> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("unidades")
-    .select("id, nombre, tipo, es_staff, created_at, updated_at")
+    .select(
+      "id, nombre, tipo, es_staff, lugar_reunion, hora_reunion, dia_reunion, created_at, updated_at",
+    )
     .eq("id", id)
     .maybeSingle();
 

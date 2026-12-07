@@ -70,6 +70,7 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
   - Login para admin, adulto y joven líder; rechazo de joven sin liderazgo.
   - Unidades: CRUD en tabla con filtro, orden, edición y eliminación con doble verificación.
   - Nombre visible = Tipo + Nombre (ej. Tropa Moriche, Manada Tipuro).
+  - Lugar, hora y día de reunión por unidad; sábado por defecto.
   - Tipo Soporte, además de Manada/Tropa/Comunidad/Clan.
   - Membresía por meta de jóvenes: 24/32/24/12.
   - Detalle de unidad con ID, adultos, jóvenes, membresía, usuarios (edad y etapa de adelanto) y equipos.

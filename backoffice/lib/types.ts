@@ -4,6 +4,27 @@ export type Rol = (typeof ROLES)[number];
 export const RAMAS = ["manada", "tropa", "comunidad", "clan"] as const;
 export type Rama = (typeof RAMAS)[number];
 
+export const DIAS_SEMANA = [
+  "lunes",
+  "martes",
+  "miercoles",
+  "jueves",
+  "viernes",
+  "sabado",
+  "domingo",
+] as const;
+export type DiaSemana = (typeof DIAS_SEMANA)[number];
+
+export const DIA_SEMANA_LABEL: Record<DiaSemana, string> = {
+  lunes: "Lunes",
+  martes: "Martes",
+  miercoles: "Miércoles",
+  jueves: "Jueves",
+  viernes: "Viernes",
+  sabado: "Sábado",
+  domingo: "Domingo",
+};
+
 export const RAMAS_CATALOGO = [
   "manada",
   "tropa",
@@ -54,6 +75,9 @@ export type Unidad = {
   nombre: string;
   tipo: Rama | null;
   es_staff: boolean;
+  lugar_reunion?: string | null;
+  hora_reunion?: string | null;
+  dia_reunion?: DiaSemana;
   created_at: string;
   updated_at: string;
 };
