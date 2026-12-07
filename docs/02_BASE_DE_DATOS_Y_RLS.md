@@ -111,13 +111,14 @@ create type public.tipo_media as enum ('foto', 'video');
 |---|---|---|
 | `id` | uuid | PK |
 | `nombre` | text | único por `lower(nombre)` |
-| `tipo` | rama_scout | `manada`, `tropa`, `comunidad` o `clan`; null en Staff |
-| `es_staff` | boolean | solo una unidad Staff, privada |
+| `tipo` | rama_scout | `manada`, `tropa`, `comunidad` o `clan`; null en Soporte |
+| `es_staff` | boolean | solo una unidad Soporte, privada |
 | `created_at` / `updated_at` | timestamptz | auditoría |
 
 - Puede haber varias unidades del mismo tipo.
 - El tipo no se cambia después de crear la unidad.
 - Al crear una unidad se crea su equipo “Sin asignar”.
+- La membresía no se guarda: se calcula en el backoffice con jóvenes registrados / meta del tipo (Manada 24, Tropa 32, Comunidad 24, Clan 12; Soporte sin meta).
 
 ### `subgrupos` (pequeños equipos)
 

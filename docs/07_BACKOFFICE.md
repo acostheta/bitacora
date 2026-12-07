@@ -83,9 +83,18 @@ SUPABASE_SERVICE_ROLE_KEY
 
 ## 5. Modelo de unidades
 
-- `unidades`: instancia real con nombre y tipo (`manada`, `tropa`, `comunidad`, `clan`).
+- `unidades`: instancia real con nombre y tipo (`manada`, `tropa`, `comunidad`, `clan`, `soporte`).
   - Puede haber **varias unidades del mismo tipo**.
   - El tipo no se cambia después de crear la unidad.
+  - `soporte` se representa con `tipo = null` y `es_staff = true`; es única.
+  - Membresía: jóvenes registrados sobre la meta del tipo:
+    - Manada 24, Tropa 32, Comunidad 24, Clan 12.
+    - Soporte no tiene meta.
+  - La tabla de unidades muestra nombre, ID corto, tipo, adultos, jóvenes, membresía y equipos.
+  - Filtro por nombre/ID y tipo; orden por nombre, tipo, adultos, jóvenes o membresía.
+  - Alta en `/unidades/nuevo`, edición en `/unidades/:id/editar`.
+  - Eliminar exige escribir el nombre de la unidad (doble verificación) y solo se permite si no tiene miembros.
+  - Al hacer clic en una fila se abre `/unidades/:id` con la información, usuarios y equipos.
 - `subgrupos` (en la UI: **pequeños equipos**):
   - Pertenecen a una unidad.
   - Cada unidad tiene un equipo **“Sin asignar”**, protegido.
@@ -95,10 +104,11 @@ SUPABASE_SERVICE_ROLE_KEY
   - Jóvenes: `subgrupo_id` obligatorio.
   - Adultos: sin equipo.
   - Jóvenes de Tropa/Comunidad: `es_lider`.
-- **Staff**:
+- **Soporte**:
   - Unidad privada para perfiles sin rama (admin, cuentas pendientes).
   - Solo la ve el admin.
   - No aparece en el registro público ni en listados de adultos/líderes.
+  - No se elimina desde la tabla; se muestra como “Protegida”.
 - Al eliminar un equipo, sus jóvenes pasan al “Sin asignar” de la unidad.
 - Una unidad con miembros no se elimina.
 
@@ -116,7 +126,7 @@ SUPABASE_SERVICE_ROLE_KEY
 | Sección | Admin | Adulto | Joven líder |
 |---|---|---|---|
 | Inicio | Métricas globales | Su unidad | Su equipo |
-| Unidades | CRUD; Staff solo lectura | Su unidad, CRUD de equipos | Sin acceso |
+| Unidades | CRUD; Soporte protegida | Su unidad, lectura y CRUD de equipos | Sin acceso |
 | Usuarios | Todos, alta y edición total | Jóvenes de su unidad | Jóvenes de su equipo |
 | Alta de usuarios | Sí | No | No |
 | Estado y equipo del joven | Sí | Sí, su unidad | No |
@@ -142,9 +152,16 @@ Reglas:
 ### Alta de unidad
 
 1. Admin entra a **Unidades → Nueva unidad**.
-2. Elige nombre y tipo.
+2. Elige nombre y tipo (Manada, Tropa, Comunidad, Clan o Soporte).
 3. El trigger de base crea el equipo “Sin asignar”.
 4. Se registra en auditoría.
+
+### Listado y detalle de unidades
+
+- La tabla permite filtrar, ordenar, crear, editar y eliminar.
+- El detalle muestra ID, tipo, nombre, adultos, jóvenes, membresía, equipos y usuarios.
+- La tabla de usuarios es informativa; la asignación de usuarios se hace desde la ficha de cada usuario.
+- Los equipos siguen gestionándose desde el detalle de la unidad.
 
 ### Alta de usuario
 
@@ -243,6 +260,8 @@ python scripts/apply_supabase_api.py
 - Admin ve Staff; adulto y líder no.
 - Adulto ve solo su unidad; líder solo su equipo.
 - Crear unidad y equipo; el equipo “Sin asignar” se crea solo.
+- CRUD de unidades desde tabla, con filtro, orden y doble confirmación.
+- Detalle de unidad con adultos, jóvenes, membresía y usuarios.
 - Borrar equipo reasigna a “Sin asignar”.
 - Unidad con miembros no se elimina.
 - Crear joven con unidad, equipo y liderazgo.

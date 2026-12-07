@@ -24,6 +24,10 @@ export function humanizeDbError(message: string | null | undefined): string {
     return "Ya existe una unidad con ese nombre.";
   }
 
+  if (m.includes("unidades_staff_unique")) {
+    return "Ya existe una unidad de tipo Soporte.";
+  }
+
   if (m.includes("subgrupos_unidad_nombre_unique")) {
     return "Ya existe un equipo con ese nombre en la unidad.";
   }

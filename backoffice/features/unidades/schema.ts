@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { RAMAS } from "@/lib/types";
+import { TIPOS_UNIDAD } from "@/lib/types";
 
 export const unidadSchema = z.object({
   nombre: z
@@ -8,7 +8,7 @@ export const unidadSchema = z.object({
     .trim()
     .min(1, "Ingresa el nombre de la unidad.")
     .max(80, "Máximo 80 caracteres."),
-  tipo: z.enum(RAMAS, { message: "Elige el tipo de unidad." }),
+  tipo: z.enum(TIPOS_UNIDAD, { message: "Elige el tipo de unidad." }),
 });
 
 export const updateUnidadSchema = z.object({

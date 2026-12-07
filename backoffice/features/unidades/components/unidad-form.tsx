@@ -14,7 +14,12 @@ import { Field } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { RAMAS, RAMA_LABEL, type Unidad } from "@/lib/types";
+import {
+  TIPOS_UNIDAD,
+  TIPO_UNIDAD_LABEL,
+  tipoUnidad,
+  type Unidad,
+} from "@/lib/types";
 
 export function UnidadForm({
   mode,
@@ -56,9 +61,9 @@ export function UnidadForm({
         {mode === "create" ? (
           <Field label="Tipo" htmlFor="tipo" error={state.fieldErrors?.tipo}>
             <Select id="tipo" name="tipo" defaultValue="tropa">
-              {RAMAS.map((rama) => (
-                <option key={rama} value={rama}>
-                  {RAMA_LABEL[rama]}
+              {TIPOS_UNIDAD.map((tipo) => (
+                <option key={tipo} value={tipo}>
+                  {TIPO_UNIDAD_LABEL[tipo]}
                 </option>
               ))}
             </Select>
@@ -69,8 +74,8 @@ export function UnidadForm({
               Tipo
             </p>
             <p className="flex h-10 items-center rounded-lg border border-border bg-muted px-3 text-sm">
-              {unidad?.tipo ? RAMA_LABEL[unidad.tipo] : "Staff"} · el tipo no se
-              puede cambiar
+              {unidad ? TIPO_UNIDAD_LABEL[tipoUnidad(unidad)] : "—"} · el tipo no
+              se puede cambiar
             </p>
           </div>
         )}

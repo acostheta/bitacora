@@ -54,8 +54,10 @@ El backoffice es solo para `admin`, `adulto` y jóvenes con liderazgo. Un joven 
 | Joven líder | Obligatoria | Obligatorio |
 
 - Puede haber varias unidades del mismo tipo.
+- Los tipos son Manada, Tropa, Comunidad, Clan y Soporte.
+- Membresía objetivo: Manada 24, Tropa 32, Comunidad 24, Clan 12 jóvenes.
 - Cada unidad tiene un equipo “Sin asignar” protegido.
-- Staff agrupa perfiles sin rama y solo la ve el admin.
+- Soporte agrupa perfiles sin rama y solo la ve el admin.
 - Al eliminar un equipo, sus jóvenes pasan a “Sin asignar”.
 - Manada, Tropa, Comunidad y Clan usan etapas. Manada/Tropa/Clan usan pruebas; Comunidad usa indicadores de logro. Todos usan logros.
 - “Mi ruta” muestra las pruebas/actividades del Adelanto Progresivo.

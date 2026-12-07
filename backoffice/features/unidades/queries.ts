@@ -1,38 +1,155 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
-import type { Profile, Rama, Subgrupo, Unidad } from "@/lib/types";
+import {
+  TIPOS_UNIDAD,
+  capacidadUnidad,
+  porcentajeMembresia,
+  tipoUnidad,
+  type Profile,
+  type Rama,
+  type Subgrupo,
+  type TipoUnidad,
+  type Unidad,
+} from "@/lib/types";
 
 export type UnidadConResumen = Unidad & {
-  subgrupos?: { count: number }[];
-  profiles?: { count: number }[];
+  equipos: number;
+  adultos: number;
+  jovenes: number;
+  capacidad: number | null;
+  porcentaje: number | null;
+};
+
+export type UnidadFilters = {
+  q: string;
+  tipo: TipoUnidad | "todos";
+  sort: "nombre" | "tipo" | "adultos" | "jovenes" | "porcentaje";
+  dir: "asc" | "desc";
 };
 
 export type EquipoConResumen = Subgrupo & {
   profiles?: { count: number }[];
 };
 
+export function parseUnidadFilters(params: {
+  q?: string;
+  tipo?: string;
+  sort?: string;
+  dir?: string;
+}): UnidadFilters {
+  const tipo = TIPOS_UNIDAD.includes(params.tipo as TipoUnidad)
+    ? (params.tipo as TipoUnidad)
+    : "todos";
+  const sort = [
+    "nombre",
+    "tipo",
+    "adultos",
+    "jovenes",
+    "porcentaje",
+  ].includes(params.sort ?? "")
+    ? (params.sort as UnidadFilters["sort"])
+    : "nombre";
+  const dir = params.dir === "desc" ? "desc" : "asc";
+
+  return {
+    q: (params.q ?? "").trim().slice(0, 80),
+    tipo,
+    sort,
+    dir,
+  };
+}
+
 export async function listUnidades(
   viewer: Pick<Profile, "rol" | "unidad_id">,
+  filters: UnidadFilters = parseUnidadFilters({}),
 ): Promise<UnidadConResumen[]> {
   const supabase = await createClient();
-  let query = supabase
+
+  let unitsQuery = supabase
     .from("unidades")
     .select(
-      "id, nombre, tipo, es_staff, created_at, updated_at, subgrupos(count), profiles(count)",
+      "id, nombre, tipo, es_staff, created_at, updated_at, subgrupos(count)",
     )
     .order("es_staff")
-    .order("tipo")
     .order("nombre");
 
   if (viewer.rol !== "admin") {
-    query = query.eq("id", viewer.unidad_id).eq("es_staff", false);
+    unitsQuery = unitsQuery.eq("id", viewer.unidad_id).eq("es_staff", false);
   }
 
-  const { data, error } = await query;
-  if (error) throw new Error(error.message);
+  const [unitsResult, profilesResult] = await Promise.all([
+    unitsQuery,
+    supabase.from("profiles").select("unidad_id, rol"),
+  ]);
 
-  return (data ?? []) as unknown as UnidadConResumen[];
+  if (unitsResult.error) throw new Error(unitsResult.error.message);
+  if (profilesResult.error) throw new Error(profilesResult.error.message);
+
+  const conteos = new Map<string, { adultos: number; jovenes: number }>();
+  for (const profile of profilesResult.data ?? []) {
+    const unidadId = profile.unidad_id as string;
+    const current = conteos.get(unidadId) ?? { adultos: 0, jovenes: 0 };
+    if (profile.rol === "adulto") current.adultos += 1;
+    if (profile.rol === "joven") current.jovenes += 1;
+    conteos.set(unidadId, current);
+  }
+
+  const rows: UnidadConResumen[] = (
+    (unitsResult.data ?? []) as unknown as (Unidad & {
+      subgrupos?: { count: number }[];
+    })[]
+  ).map((unidad) => {
+    const tipo = tipoUnidad(unidad);
+    const counts = conteos.get(unidad.id) ?? { adultos: 0, jovenes: 0 };
+
+    return {
+      ...unidad,
+      equipos: unidad.subgrupos?.[0]?.count ?? 0,
+      adultos: counts.adultos,
+      jovenes: counts.jovenes,
+      capacidad: capacidadUnidad(tipo),
+      porcentaje: porcentajeMembresia(counts.jovenes, tipo),
+    };
+  });
+
+  const search = filters.q.toLowerCase();
+
+  const filtered = rows.filter((unidad) => {
+    if (filters.tipo !== "todos" && tipoUnidad(unidad) !== filters.tipo) {
+      return false;
+    }
+    if (!search) return true;
+    return (
+      unidad.nombre.toLowerCase().includes(search) ||
+      unidad.id.toLowerCase().includes(search)
+    );
+  });
+
+  filtered.sort((a, b) => {
+    let result = 0;
+
+    switch (filters.sort) {
+      case "tipo":
+        result = tipoUnidad(a).localeCompare(tipoUnidad(b));
+        break;
+      case "adultos":
+        result = a.adultos - b.adultos;
+        break;
+      case "jovenes":
+        result = a.jovenes - b.jovenes;
+        break;
+      case "porcentaje":
+        result = (a.porcentaje ?? -1) - (b.porcentaje ?? -1);
+        break;
+      default:
+        result = a.nombre.localeCompare(b.nombre);
+    }
+
+    return filters.dir === "desc" ? -result : result;
+  });
+
+  return filtered;
 }
 
 export async function getUnidad(
@@ -51,7 +168,10 @@ export async function getUnidad(
   const unidad = (data as Unidad | null) ?? null;
   if (!unidad) return null;
 
-  if (viewer.rol !== "admin" && (unidad.es_staff || unidad.id !== viewer.unidad_id)) {
+  if (
+    viewer.rol !== "admin" &&
+    (unidad.es_staff || unidad.id !== viewer.unidad_id)
+  ) {
     return null;
   }
 
@@ -122,6 +242,17 @@ export async function listEquiposOptions(unidadId: string) {
   >[];
 }
 
+export function resumenMiembros(miembros: Profile[]) {
+  const adultos = miembros.filter(
+    (miembro) => miembro.rol === "adulto",
+  ).length;
+  const jovenes = miembros.filter(
+    (miembro) => miembro.rol === "joven",
+  ).length;
+
+  return { adultos, jovenes };
+}
+
 export function puedeGestionarUnidad(
   profile: Pick<Profile, "rol" | "unidad_id">,
   unidadId: string,
@@ -138,11 +269,7 @@ export function tipoEquipoParaRama(rama: Rama | null) {
 }
 
 export function contarEquipos(unidad: UnidadConResumen) {
-  return unidad.subgrupos?.[0]?.count ?? 0;
-}
-
-export function contarMiembros(unidad: UnidadConResumen) {
-  return unidad.profiles?.[0]?.count ?? 0;
+  return unidad.equipos;
 }
 
 export function contarMiembrosEquipo(equipo: EquipoConResumen) {

@@ -109,6 +109,44 @@ export function unidadLabel(unidad: {
   return unidad.es_staff ? "Staff" : unidad.nombre;
 }
 
+export const TIPOS_UNIDAD = [...RAMAS, "soporte"] as const;
+export type TipoUnidad = (typeof TIPOS_UNIDAD)[number];
+
+export const TIPO_UNIDAD_LABEL: Record<TipoUnidad, string> = {
+  manada: "Manada",
+  tropa: "Tropa",
+  comunidad: "Comunidad",
+  clan: "Clan",
+  soporte: "Soporte",
+};
+
+export const CAPACIDAD_JOVENES: Record<Rama, number> = {
+  manada: 24,
+  tropa: 32,
+  comunidad: 24,
+  clan: 12,
+};
+
+export function tipoUnidad(unidad: {
+  tipo: Rama | null;
+  es_staff: boolean;
+}): TipoUnidad {
+  return unidad.es_staff || !unidad.tipo ? "soporte" : unidad.tipo;
+}
+
+export function capacidadUnidad(tipo: TipoUnidad): number | null {
+  return tipo === "soporte" ? null : CAPACIDAD_JOVENES[tipo];
+}
+
+export function porcentajeMembresia(
+  jovenes: number,
+  tipo: TipoUnidad,
+): number | null {
+  const capacidad = capacidadUnidad(tipo);
+  if (!capacidad) return null;
+  return Math.min(100, Math.round((jovenes / capacidad) * 100));
+}
+
 export type Etapa = {
   id: string;
   rama: Rama;

@@ -39,13 +39,14 @@ export async function createUnidadAction(
     };
   }
 
+  const esSoporte = parsed.data.tipo === "soporte";
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("unidades")
     .insert({
       nombre: parsed.data.nombre,
-      tipo: parsed.data.tipo,
-      es_staff: false,
+      tipo: esSoporte ? null : parsed.data.tipo,
+      es_staff: esSoporte,
     })
     .select("id")
     .single();
@@ -63,7 +64,10 @@ export async function createUnidadAction(
     accion: "unidad.crear",
     entidad: "unidades",
     entidadId: data.id,
-    detalle: { nombre: parsed.data.nombre, tipo: parsed.data.tipo },
+    detalle: {
+      nombre: parsed.data.nombre,
+      tipo: parsed.data.tipo,
+    },
   });
 
   revalidatePath("/unidades");

@@ -1,39 +1,54 @@
 import Link from "next/link";
-import { Building2, Lock, Users } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
-import { UnidadForm } from "@/features/unidades/components/unidad-form";
+import { Select } from "@/components/ui/select";
 import {
-  contarEquipos,
-  contarMiembros,
+  UnidadesTable,
+  type UnidadRow,
+} from "@/features/unidades/components/unidades-table";
+import {
   listUnidades,
-  puedeCrearUnidad,
+  parseUnidadFilters,
 } from "@/features/unidades/queries";
 import { requireUnitManager } from "@/lib/auth/session";
-import { RAMA_LABEL } from "@/lib/types";
+import { TIPO_UNIDAD_LABEL, TIPOS_UNIDAD, tipoUnidad } from "@/lib/types";
 
 export const metadata = { title: "Unidades" };
 
 export default async function UnidadesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; error?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    tipo?: string;
+    sort?: string;
+    dir?: string;
+    ok?: string;
+    error?: string;
+  }>;
 }) {
   const { profile: actor } = await requireUnitManager();
   const params = await searchParams;
-  const unidades = await listUnidades(actor);
-  const esAdmin = puedeCrearUnidad(actor);
+  const filters = parseUnidadFilters(params);
+  const unidades = await listUnidades(actor, filters);
+  const esAdmin = actor.rol === "admin";
+
+  const rows: UnidadRow[] = unidades.map((unidad) => ({
+    id: unidad.id,
+    nombre: unidad.nombre,
+    tipoLabel: TIPO_UNIDAD_LABEL[tipoUnidad(unidad)],
+    esStaff: unidad.es_staff,
+    adultos: unidad.adultos,
+    jovenes: unidad.jovenes,
+    capacidad: unidad.capacidad,
+    porcentaje: unidad.porcentaje,
+    equipos: unidad.equipos,
+  }));
 
   return (
     <div className="space-y-6">
@@ -41,86 +56,108 @@ export default async function UnidadesPage({
         title={esAdmin ? "Unidades" : "Mi unidad"}
         description={
           esAdmin
-            ? "Crea las unidades del grupo y administrá sus pequeños equipos y miembros."
-            : "Tu unidad, sus pequeños equipos y los jóvenes que la integran."
+            ? "Crea, filtra, ordena y administra las unidades del grupo. La membresía se calcula sobre los jóvenes registrados."
+            : "Datos de membresía y usuarios de tu unidad."
+        }
+        actions={
+          esAdmin ? (
+            <Link href="/unidades/nuevo" className={buttonClasses()}>
+              <Plus className="h-4 w-4" />
+              Nueva unidad
+            </Link>
+          ) : undefined
         }
       />
 
       {params.ok ? <Alert tone="success">Operación realizada.</Alert> : null}
       {params.error ? <Alert tone="error">{params.error}</Alert> : null}
 
-      {esAdmin ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Nueva unidad</CardTitle>
-            <CardDescription>
-              El tipo no se puede cambiar después. Cada unidad crea su equipo
-              “Sin asignar”.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <UnidadForm mode="create" />
-          </CardContent>
-        </Card>
-      ) : null}
+      <form
+        action="/unidades"
+        className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-6"
+      >
+        <div className="relative lg:col-span-2">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            name="q"
+            defaultValue={filters.q}
+            placeholder="Buscar por nombre o ID"
+            className="pl-9"
+          />
+        </div>
 
-      {unidades.length === 0 ? (
+        {esAdmin ? (
+          <Select name="tipo" defaultValue={filters.tipo}>
+            <option value="todos">Todos los tipos</option>
+            {TIPOS_UNIDAD.map((tipo) => (
+              <option key={tipo} value={tipo}>
+                {TIPO_UNIDAD_LABEL[tipo]}
+              </option>
+            ))}
+          </Select>
+        ) : null}
+
+        <Select name="sort" defaultValue={filters.sort}>
+          <option value="nombre">Nombre</option>
+          <option value="tipo">Tipo</option>
+          <option value="adultos">Adultos</option>
+          <option value="jovenes">Jóvenes</option>
+          <option value="porcentaje">Membresía</option>
+        </Select>
+
+        <Select name="dir" defaultValue={filters.dir}>
+          <option value="asc">Ascendente</option>
+          <option value="desc">Descendente</option>
+        </Select>
+
+        <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-6">
+          <button type="submit" className={buttonClasses({ size: "sm" })}>
+            Filtrar
+          </button>
+          <Link
+            href="/unidades"
+            className={buttonClasses({ variant: "ghost", size: "sm" })}
+          >
+            Limpiar
+          </Link>
+          <span className="ml-auto text-xs text-muted-foreground">
+            {rows.length} {rows.length === 1 ? "unidad" : "unidades"}
+          </span>
+        </div>
+      </form>
+
+      {rows.length === 0 ? (
         <EmptyState
-          title="No hay unidades"
+          title="No hay unidades para mostrar"
           description={
-            esAdmin
-              ? "Crea la primera unidad para empezar."
-              : "Todavía no tienes una unidad asignada."
+            filters.q || filters.tipo !== "todos"
+              ? "Prueba con otros filtros o limpia la búsqueda."
+              : esAdmin
+                ? "Crea la primera unidad para empezar."
+                : "Todavía no tienes una unidad asignada."
+          }
+          action={
+            esAdmin ? (
+              <Link href="/unidades/nuevo" className={buttonClasses()}>
+                Nueva unidad
+              </Link>
+            ) : undefined
           }
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {unidades.map((unidad) => (
-            <Card key={unidad.id} className="flex flex-col">
-              <CardHeader>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <CardTitle className="flex items-center gap-2">
-                      {unidad.nombre}
-                      {unidad.es_staff ? (
-                        <Lock className="h-4 w-4 text-muted-foreground" />
-                      ) : null}
-                    </CardTitle>
-                    <CardDescription>
-                      {unidad.es_staff
-                        ? "Unidad privada de administración"
-                        : unidad.tipo
-                          ? RAMA_LABEL[unidad.tipo]
-                          : "Sin tipo"}
-                    </CardDescription>
-                  </div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-primary">
-                    <Building2 className="h-4 w-4" />
-                  </span>
-                </div>
-              </CardHeader>
-              <CardContent className="flex flex-1 flex-col justify-between gap-4">
-                <div className="flex flex-wrap gap-1.5">
-                  <Badge tone="brand">{contarEquipos(unidad)} equipos</Badge>
-                  <Badge tone="neutral">
-                    <Users className="h-3 w-3" />
-                    {contarMiembros(unidad)} miembros
-                  </Badge>
-                  {unidad.es_staff ? (
-                    <Badge tone="warning">Solo admin</Badge>
-                  ) : null}
-                </div>
-                <Link
-                  href={`/unidades/${unidad.id}`}
-                  className={buttonClasses({ size: "sm" })}
-                >
-                  {esAdmin ? "Gestionar unidad" : "Abrir mi unidad"}
-                </Link>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <UnidadesTable
+          rows={rows}
+          showAdultos={esAdmin}
+          canManage={esAdmin}
+        />
       )}
+
+      {esAdmin ? (
+        <p className="text-xs text-muted-foreground">
+          Cada unidad mantiene su pequeño equipo “Sin asignar”. Al eliminar otro
+          equipo, sus jóvenes pasan allí.
+        </p>
+      ) : null}
     </div>
   );
 }

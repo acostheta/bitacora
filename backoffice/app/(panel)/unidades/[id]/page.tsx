@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Building2, Lock, Users } from "lucide-react";
+import { ArrowLeft, Lock, Pencil, Users } from "lucide-react";
 
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -23,23 +23,27 @@ import {
   THead,
   TR,
 } from "@/components/ui/table";
-import { DeleteEquipoForm, DeleteUnidadForm } from "@/features/unidades/components/delete-forms";
+import { ProgressBar } from "@/features/progreso/components/progreso-cards";
+import { DeleteEquipoForm } from "@/features/unidades/components/delete-forms";
 import { EquipoForm } from "@/features/unidades/components/equipo-form";
-import { UnidadForm } from "@/features/unidades/components/unidad-form";
 import {
   contarMiembrosEquipo,
   getUnidad,
   listEquipos,
   listMiembros,
+  resumenMiembros,
 } from "@/features/unidades/queries";
 import { requireUnitManager } from "@/lib/auth/session";
 import {
-  RAMA_LABEL,
   ROL_LABEL,
   TIPO_SUBGRUPO_LABEL,
+  TIPO_UNIDAD_LABEL,
+  capacidadUnidad,
   liderLabel,
+  porcentajeMembresia,
+  tipoUnidad,
 } from "@/lib/types";
-import { fullName } from "@/lib/utils";
+import { formatDate, fullName } from "@/lib/utils";
 
 export default async function UnidadDetailPage({
   params,
@@ -61,30 +65,36 @@ export default async function UnidadDetailPage({
   ]);
 
   const esAdmin = actor.rol === "admin";
-  const puedeEditarUnidad = esAdmin && !unidad.es_staff;
   const puedeGestionarEquipos = esAdmin || actor.unidad_id === unidad.id;
+  const resumen = resumenMiembros(miembros);
+  const tipo = tipoUnidad(unidad);
+  const capacidad = capacidadUnidad(tipo);
+  const porcentaje = porcentajeMembresia(resumen.jovenes, tipo);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={unidad.nombre}
-        description={[
-          unidad.es_staff
-            ? "Unidad privada de administración"
-            : unidad.tipo
-              ? RAMA_LABEL[unidad.tipo]
-              : "Sin tipo",
-          `${equipos.length} equipos`,
-          `${miembros.length} miembros`,
-        ].join(" · ")}
+        description={`${TIPO_UNIDAD_LABEL[tipo]} · ${equipos.length} equipos · ${miembros.length} usuarios`}
         actions={
-          <Link
-            href="/unidades"
-            className={buttonClasses({ variant: "outline", size: "sm" })}
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Volver
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {esAdmin && !unidad.es_staff ? (
+              <Link
+                href={`/unidades/${unidad.id}/editar`}
+                className={buttonClasses({ variant: "outline", size: "sm" })}
+              >
+                <Pencil className="h-4 w-4" />
+                Editar
+              </Link>
+            ) : null}
+            <Link
+              href="/unidades"
+              className={buttonClasses({ variant: "outline", size: "sm" })}
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Volver
+            </Link>
+          </div>
         }
       />
 
@@ -93,151 +103,155 @@ export default async function UnidadDetailPage({
 
       {unidad.es_staff ? (
         <Alert tone="info">
-          Staff es una unidad privada. Solo el admin la ve y administra. Los
-          perfiles sin rama se asignan aquí.
+          Soporte es una unidad privada para perfiles sin rama. Solo el admin la
+          ve y administra.
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Building2 className="h-4 w-4" />
-              Datos de la unidad
-            </CardTitle>
-            <CardDescription>
-              {puedeEditarUnidad
-                ? "El tipo queda fijo; puedes cambiar el nombre."
-                : "La edición del nombre está reservada al admin."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {puedeEditarUnidad ? (
-              <UnidadForm mode="edit" unidad={unidad} />
+          <CardContent className="space-y-1 py-5">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              Adultos
+            </p>
+            <p className="text-3xl font-semibold tabular-nums">
+              {esAdmin ? resumen.adultos : "—"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {esAdmin ? "En la unidad" : "No visible para tu rol"}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="space-y-1 py-5">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              Jóvenes
+            </p>
+            <p className="text-3xl font-semibold tabular-nums">
+              {resumen.jovenes}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {capacidad ? `Meta: ${capacidad}` : "Sin meta de membresía"}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="space-y-2 py-5">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              Membresía
+            </p>
+            <p className="text-3xl font-semibold tabular-nums">
+              {porcentaje === null ? "—" : `${porcentaje}%`}
+            </p>
+            {porcentaje === null ? (
+              <p className="text-xs text-muted-foreground">No aplica</p>
             ) : (
-              <dl className="space-y-2 text-sm">
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted-foreground">Tipo</dt>
-                  <dd className="font-medium">
-                    {unidad.es_staff
-                      ? "Staff"
-                      : unidad.tipo
-                        ? RAMA_LABEL[unidad.tipo]
-                        : "—"}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted-foreground">Miembros</dt>
-                  <dd className="font-medium tabular-nums">{miembros.length}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted-foreground">Equipos</dt>
-                  <dd className="font-medium tabular-nums">{equipos.length}</dd>
-                </div>
-              </dl>
+              <ProgressBar value={porcentaje / 100} />
             )}
           </CardContent>
         </Card>
+        <Card>
+          <CardContent className="space-y-1 py-5">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              Equipos
+            </p>
+            <p className="text-3xl font-semibold tabular-nums">
+              {equipos.length}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Incluye “Sin asignar”
+            </p>
+          </CardContent>
+        </Card>
+      </section>
 
-        {esAdmin && !unidad.es_staff ? (
-          <Card className="h-fit">
-            <CardHeader>
-              <CardTitle>Zona de riesgo</CardTitle>
-              <CardDescription>
-                Solo se puede eliminar una unidad sin miembros.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <DeleteUnidadForm id={unidad.id} />
-            </CardContent>
-          </Card>
-        ) : null}
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              Información de la unidad
+              {unidad.es_staff ? (
+                <Lock className="h-4 w-4 text-muted-foreground" />
+              ) : null}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+                  ID
+                </dt>
+                <dd className="mt-1 break-all font-mono text-xs">
+                  {unidad.id}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+                  Tipo
+                </dt>
+                <dd className="mt-1">
+                  <Badge tone={unidad.es_staff ? "warning" : "brand"}>
+                    {TIPO_UNIDAD_LABEL[tipo]}
+                  </Badge>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+                  Nombre
+                </dt>
+                <dd className="mt-1 font-medium">{unidad.nombre}</dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+                  Creada
+                </dt>
+                <dd className="mt-1">{formatDate(unidad.created_at)}</dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Membresía</CardTitle>
+            <CardDescription>
+              Jóvenes registrados sobre la meta de la unidad.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Jóvenes</span>
+              <span className="font-medium tabular-nums">
+                {resumen.jovenes}
+                {capacidad ? ` / ${capacidad}` : ""}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Porcentaje</span>
+              <span className="font-medium tabular-nums">
+                {porcentaje === null ? "No aplica" : `${porcentaje}%`}
+              </span>
+            </div>
+            {porcentaje !== null ? (
+              <ProgressBar value={porcentaje / 100} />
+            ) : null}
+          </CardContent>
+        </Card>
       </div>
 
       <Card>
-        <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
-          <div className="space-y-1">
-            <CardTitle>Pequeños equipos</CardTitle>
-            <CardDescription>
-              El equipo “Sin asignar” recibe a los jóvenes cuando se elimina
-              otro equipo.
-            </CardDescription>
-          </div>
-          {unidad.es_staff ? <Lock className="h-4 w-4 text-muted-foreground" /> : null}
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {equipos.length === 0 ? (
-            <EmptyState
-              title="Sin equipos"
-              description="Crea el primer pequeño equipo de la unidad."
-            />
-          ) : (
-            <div className="space-y-2">
-              {equipos.map((equipo) => (
-                <div
-                  key={equipo.id}
-                  className="rounded-lg border border-border p-3"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{equipo.nombre}</span>
-                      <Badge tone={equipo.es_sin_asignar ? "warning" : "neutral"}>
-                        {equipo.es_sin_asignar
-                          ? "Sin asignar"
-                          : TIPO_SUBGRUPO_LABEL[equipo.tipo]}
-                      </Badge>
-                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Users className="h-3 w-3" />
-                        {contarMiembrosEquipo(equipo)}
-                      </span>
-                    </div>
-                    {equipo.es_sin_asignar ? (
-                      <Badge tone="neutral">Protegido</Badge>
-                    ) : (
-                      <details className="w-full sm:w-auto">
-                        <summary className="cursor-pointer text-xs font-medium text-primary">
-                          Editar
-                        </summary>
-                        <div className="mt-3 space-y-3 border-t border-border pt-3">
-                          <EquipoForm
-                            mode="edit"
-                            unidadId={unidad.id}
-                            equipo={equipo}
-                          />
-                          <DeleteEquipoForm
-                            id={equipo.id}
-                            nombre={equipo.nombre}
-                          />
-                        </div>
-                      </details>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {puedeGestionarEquipos ? (
-            <div className="border-t border-border pt-4">
-              <EquipoForm mode="create" unidadId={unidad.id} />
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      <Card>
         <CardHeader>
-          <CardTitle>Miembros</CardTitle>
+          <CardTitle>Usuarios de la unidad</CardTitle>
           <CardDescription>
             {esAdmin
-              ? "Adultos y jóvenes de la unidad."
+              ? "Adultos y jóvenes asignados a esta unidad."
               : "Jóvenes de tu unidad."}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {miembros.length === 0 ? (
             <EmptyState
-              title="Sin miembros"
+              title="Sin usuarios"
               description="Asigna usuarios a esta unidad desde la ficha de cada usuario."
             />
           ) : (
@@ -263,7 +277,9 @@ export default async function UnidadDetailPage({
                       </TD>
                       <TD>
                         <div className="flex flex-wrap gap-1">
-                          <Badge tone={miembro.rol === "joven" ? "neutral" : "brand"}>
+                          <Badge
+                            tone={miembro.rol === "joven" ? "neutral" : "brand"}
+                          >
                             {ROL_LABEL[miembro.rol]}
                           </Badge>
                           {miembro.rol === "joven" && miembro.es_lider ? (
@@ -310,6 +326,79 @@ export default async function UnidadDetailPage({
               </Table>
             </TableWrap>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
+          <div className="space-y-1">
+            <CardTitle>Pequeños equipos</CardTitle>
+            <CardDescription>
+              El equipo “Sin asignar” recibe a los jóvenes cuando se elimina otro
+              equipo.
+            </CardDescription>
+          </div>
+          <Users className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {equipos.length === 0 ? (
+            <EmptyState
+              title="Sin equipos"
+              description="Crea el primer pequeño equipo de la unidad."
+            />
+          ) : (
+            <div className="space-y-2">
+              {equipos.map((equipo) => (
+                <div
+                  key={equipo.id}
+                  className="rounded-lg border border-border p-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{equipo.nombre}</span>
+                      <Badge
+                        tone={equipo.es_sin_asignar ? "warning" : "neutral"}
+                      >
+                        {equipo.es_sin_asignar
+                          ? "Sin asignar"
+                          : TIPO_SUBGRUPO_LABEL[equipo.tipo]}
+                      </Badge>
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Users className="h-3 w-3" />
+                        {contarMiembrosEquipo(equipo)}
+                      </span>
+                    </div>
+                    {equipo.es_sin_asignar ? (
+                      <Badge tone="neutral">Protegido</Badge>
+                    ) : (
+                      <details className="w-full sm:w-auto">
+                        <summary className="cursor-pointer text-xs font-medium text-primary">
+                          Editar
+                        </summary>
+                        <div className="mt-3 space-y-3 border-t border-border pt-3">
+                          <EquipoForm
+                            mode="edit"
+                            unidadId={unidad.id}
+                            equipo={equipo}
+                          />
+                          <DeleteEquipoForm
+                            id={equipo.id}
+                            nombre={equipo.nombre}
+                          />
+                        </div>
+                      </details>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {puedeGestionarEquipos ? (
+            <div className="border-t border-border pt-4">
+              <EquipoForm mode="create" unidadId={unidad.id} />
+            </div>
+          ) : null}
         </CardContent>
       </Card>
     </div>

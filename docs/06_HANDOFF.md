@@ -68,9 +68,12 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
 - RLS verificado con usuarios reales.
 - Backoffice web en `backoffice/` (Next.js + TypeScript):
   - Login para admin, adulto y joven líder; rechazo de joven sin liderazgo.
-  - Unidades: varias por tipo, con nombre y tipo inmutable.
+  - Unidades: CRUD en tabla con filtro, orden, edición y eliminación con doble verificación.
+  - Tipo Soporte, además de Manada/Tropa/Comunidad/Clan.
+  - Membresía por meta de jóvenes: 24/32/24/12.
+  - Detalle de unidad con ID, adultos, jóvenes, membresía, usuarios y equipos.
   - Pequeños equipos: CRUD por admin y adulto de la unidad; “Sin asignar” protegido.
-  - Staff: unidad privada para perfiles sin rama, solo visible para admin.
+  - Soporte: unidad privada para perfiles sin rama, solo visible para admin.
   - Usuarios: alta, rol, unidad, equipo, liderazgo, estado y reset de contraseña.
   - Adulto: jóvenes de su unidad; líder: jóvenes de su equipo.
   - Evidencias: solo lectura por unidad/equipo, con URLs firmadas.
