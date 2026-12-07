@@ -17,11 +17,13 @@ import {
 } from "@/components/ui/table";
 import { DeleteUnidadDialog } from "@/features/unidades/components/delete-unidad-dialog";
 import { cn } from "@/lib/utils";
+import type { TipoUnidad } from "@/lib/types";
 
 export type UnidadRow = {
   id: string;
   nombre: string;
   nombreVisible: string;
+  tipo: TipoUnidad;
   tipoLabel: string;
   esStaff: boolean;
   adultos: number;
@@ -29,6 +31,14 @@ export type UnidadRow = {
   capacidad: number | null;
   porcentaje: number | null;
   equipos: number;
+};
+
+const TIPO_BADGE: Record<TipoUnidad, string> = {
+  manada: "bg-amber-100 text-amber-800",
+  tropa: "bg-emerald-100 text-emerald-800",
+  comunidad: "bg-sky-100 text-sky-800",
+  clan: "bg-red-100 text-red-800",
+  soporte: "bg-[#efe0e6] text-[#5b1736]",
 };
 
 export function UnidadesTable({
@@ -77,7 +87,7 @@ export function UnidadesTable({
                 </p>
               </TD>
               <TD>
-                <Badge tone={row.esStaff ? "warning" : "brand"}>
+                <Badge tone="neutral" className={TIPO_BADGE[row.tipo]}>
                   {row.tipoLabel}
                 </Badge>
               </TD>

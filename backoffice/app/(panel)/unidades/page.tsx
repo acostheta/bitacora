@@ -47,6 +47,7 @@ export default async function UnidadesPage({
     id: unidad.id,
     nombre: unidad.nombre,
     nombreVisible: nombreVisibleUnidad(unidad),
+    tipo: tipoUnidad(unidad),
     tipoLabel: TIPO_UNIDAD_LABEL[tipoUnidad(unidad)],
     esStaff: unidad.es_staff,
     adultos: unidad.adultos,
