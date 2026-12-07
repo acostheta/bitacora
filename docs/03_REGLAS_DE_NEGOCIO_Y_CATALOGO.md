@@ -277,28 +277,21 @@ El Clan usa un **catálogo compartido** de actividades: las mismas actividades a
 
 **Scout de Bolívar** se muestra como la **cuarta slide** de Mi ruta y está marcada como máxima insignia. Sus grupos electivos usan `grupo_minimo = 2`: el total cuenta solo 2 opcionales requeridas, aunque haya 5 o 6 disponibles.
 
-## 10.1 Mis logros y cupos
+## 10.1 Mis logros (indicadores de logro)
 
-### Cupos de etapa (progreso principal)
-
-- En Manada y Tropa, cada etapa/área muestra cupos según las pruebas requeridas: básicas más el mínimo de opcionales del grupo.
-- En Clan, cada etapa muestra cupos de básicas, opcionales y personales según las cuotas de la etapa.
-- Los cupos se llenan automáticamente con las pruebas o actividades que tengan evidencia. Los cupos pendientes quedan vacíos.
-- Una etapa se completa cuando todos sus cupos requeridos están llenos.
-- Las pruebas opcionales extra se muestran como cupos adicionales y no cambian el porcentaje requerido.
-- En Comunidad no hay pruebas: sus indicadores son el catálogo y se marcan directamente.
-
-### Indicadores de logro (guía adicional)
+**Mis logros** está dedicado exclusivamente a los indicadores de logro. Las pruebas del Adelanto Progresivo y las actividades de Clan se trabajan en **Mi ruta**.
 
 Los indicadores de logro salen de `binarios/Indicadores-de-Logro-ASV.pdf` y están transcritos en `indicadores.md`.
 
 - 6 áreas: Corporalidad, Creatividad, Carácter, Afectividad, Sociabilidad y Espiritualidad.
 - Cada unidad usa sus propias etapas de Adelanto Progresivo.
-- Se mantienen como una guía adicional editable con `fecha_meta`, `fecha_real` y `nota`.
-- En Manada, Tropa y Clan no definen por sí solos el avance: el avance se mide con los cupos de las pruebas/actividades.
-- En Comunidad son el catálogo principal y se marcan directamente.
+- Los indicadores de cada área se reparten entre las etapas de la unidad.
+- Una etapa se completa cuando el joven marca todos los indicadores asignados a esa etapa.
 - El joven puede marcar la etapa actual y las anteriores; las futuras quedan bloqueadas.
 - En la vista de otra rama, los indicadores se muestran en solo lectura.
+- En Manada, Tropa y Clan los indicadores son una guía de crecimiento y no sustituyen las pruebas o actividades de Mi ruta.
+- En Comunidad no hay pruebas de Adelanto: sus indicadores son el catálogo principal.
+- Cada indicador guarda `fecha_meta`, `fecha_real` y `nota`; al marcarlo como logrado se elige la fecha real.
 
 | Unidad | Indicadores | Etapas |
 |---|---:|---:|

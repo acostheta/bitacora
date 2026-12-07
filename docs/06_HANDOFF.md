@@ -55,8 +55,8 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
 - Evidencias con varias fotos y videos por prueba.
 - Evidencias compartidas: se puede etiquetar a varios miembros y la prueba cuenta para todos.
 - Galería, visor, eliminación individual y reemplazo.
-- “Mis logros” con cupos por etapa/área que se llenan con pruebas/actividades cumplidas.
-- Indicadores de logro como guía adicional editable con fechas y nota.
+- “Mis logros” dedicado exclusivamente a los indicadores de logro, con fechas meta/reales y nota.
+- “Mi ruta” dedicada a las pruebas/actividades del Adelanto Progresivo.
 - Swipe vertical en el detalle de prueba:
   - Arriba: siguiente.
   - Abajo: anterior.
@@ -200,7 +200,7 @@ adb install -r build\app\outputs\flutter-apk\app-debug.apk
 - Una prueba puede tener varias evidencias.
 - Una evidencia puede compartirse con varios miembros de la unidad/patrulla/equipo y cuenta para todos.
 - El dueño de la evidencia es el único que puede etiquetar o eliminar; los etiquetados solo leen.
-- En Manada/Tropa/Clan, “Mis logros” usa cupos llenados por pruebas/actividades; los indicadores son una guía adicional.
+- “Mis logros” usa solo indicadores de logro; las pruebas y actividades se trabajan en “Mi ruta”.
 - El adulto solo lee evidencias y fichas de su unidad.
 - El joven líder solo lee evidencias y fichas de su pequeño equipo.
 - El admin lee evidencias de todas las unidades, sin editarlas.

@@ -1,17 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/enums.dart';
 import '../../../../core/supabase/supabase_providers.dart';
 import '../../../../data/models/clan_meta_model.dart';
 import '../../../../data/models/indicador_logro_model.dart';
 import '../../../../data/models/logro_joven_model.dart';
 import '../../../adelanto/presentation/providers/adelanto_providers.dart';
-import '../../../adelanto/presentation/providers/clan_providers.dart';
 import '../../../adelanto/presentation/providers/rama_seleccionada_provider.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/clan_metas_repository.dart';
 import '../../data/logros_repository.dart';
-import '../../domain/logros_cupos.dart';
 import '../../domain/logros_progreso.dart';
 
 final logrosRepositoryProvider = Provider<LogrosRepository>(
@@ -39,34 +36,6 @@ final clanMetasJovenProvider = FutureProvider<List<ClanMetaModel>>((ref) async {
   final profile = await ref.watch(currentProfileProvider.future);
   if (profile == null || profile.rama?.dbValue != 'clan') return [];
   return ref.watch(clanMetasRepositoryProvider).getMetas(profile.id);
-});
-
-final logrosCuposProgresoProvider = FutureProvider<List<LogroCupoEtapa>>((
-  ref,
-) async {
-  final rama = ref.watch(ramaSeleccionadaProvider);
-  if (rama == RamaScout.comunidad) return [];
-
-  final etapas = await ref.watch(etapasRamaProvider.future);
-  final evidencias = await ref.watch(evidenciasJovenProvider.future);
-
-  if (rama == RamaScout.clan) {
-    final actividades = await ref.watch(clanActividadesProvider.future);
-    final personales = await ref.watch(clanPersonalesJovenProvider.future);
-    return construirCuposClan(
-      etapas: etapas,
-      actividades: actividades,
-      personales: personales,
-      evidencias: evidencias,
-    );
-  }
-
-  final pruebas = await ref.watch(pruebasRamaProvider.future);
-  return construirCuposPruebas(
-    etapas: etapas,
-    pruebas: pruebas,
-    evidencias: evidencias,
-  );
 });
 
 final logrosProgresoProvider = FutureProvider<List<LogroEtapaProgreso>>((
