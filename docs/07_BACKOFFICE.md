@@ -261,3 +261,12 @@ python scripts/apply_supabase_api.py
 - No hay borrado de usuarios: se desactivan.
 - No hay reportes PDF; solo CSV.
 - No hay exportación masiva de fichas por unidad; se exporta por joven.
+
+## 12. Problemas frecuentes
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| Hydration mismatch con `__processed_<uuid>__` en `<body>` | Extensión del navegador que inyecta atributos antes de hidratar | Ya está `suppressHydrationWarning` en `<html>` y `<body>`; probar en incógnito si persiste |
+| Redirige a `/login` en bucle | Cookies de sesión inválidas o reloj desfasado | Cerrar sesión y borrar cookies de `localhost` |
+| “La tabla de auditoría no existe” | Migración 0011 sin aplicar | `python scripts/apply_supabase_api.py` |
+| El adulto no puede guardar equipo | El equipo no pertenece a su unidad | Revisar unidad/equipo en la ficha |
