@@ -44,9 +44,10 @@ class LogrosRepository {
     }, 'No se pudieron cargar tus logros.');
   }
 
-  Future<void> saveMeta({
+  Future<void> saveLogro({
     required String jovenId,
     required String indicadorId,
+    required String etapaId,
     DateTime? fechaMeta,
     DateTime? fechaReal,
     String? nota,
@@ -55,11 +56,26 @@ class LogrosRepository {
       () => _client.from('logros_joven').upsert({
         'joven_id': jovenId,
         'indicador_id': indicadorId,
+        'etapa_id': etapaId,
         'fecha_meta': fechaMeta == null ? null : _dateOnly(fechaMeta),
         'fecha_real': fechaReal == null ? null : _dateOnly(fechaReal),
         'nota': nota == null || nota.trim().isEmpty ? null : nota.trim(),
       }, onConflict: 'joven_id,indicador_id'),
-      'No se pudo guardar la meta del indicador.',
+      'No se pudo guardar el indicador.',
+    );
+  }
+
+  Future<void> deleteLogro({
+    required String jovenId,
+    required String indicadorId,
+  }) {
+    return _guard(
+      () => _client
+          .from('logros_joven')
+          .delete()
+          .eq('joven_id', jovenId)
+          .eq('indicador_id', indicadorId),
+      'No se pudo quitar el indicador de la etapa.',
     );
   }
 
@@ -78,7 +94,12 @@ class LogrosRepository {
         'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.',
       );
     } on PostgrestException catch (error) {
-      throw AppException(message, code: error.code, cause: error);
+      final detalle = error.message.trim();
+      throw AppException(
+        detalle.isEmpty ? message : detalle,
+        code: error.code,
+        cause: error,
+      );
     } on Exception catch (error) {
       throw AppException(
         'No pudimos conectar con el servidor. Revisa tu internet e intenta de nuevo.',

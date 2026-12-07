@@ -14,6 +14,7 @@ class EtapaModel {
     this.basicosRequeridos = 0,
     this.opcionalesRequeridos = 0,
     this.personalesRequeridos = 0,
+    this.indicadoresRequeridos = 0,
     this.createdAt,
     this.updatedAt,
   });
@@ -29,6 +30,7 @@ class EtapaModel {
   final int basicosRequeridos;
   final int opcionalesRequeridos;
   final int personalesRequeridos;
+  final int indicadoresRequeridos;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -45,6 +47,7 @@ class EtapaModel {
       basicosRequeridos: parseInt(json['basicos_requeridos']),
       opcionalesRequeridos: parseInt(json['opcionales_requeridos']),
       personalesRequeridos: parseInt(json['personales_requeridos']),
+      indicadoresRequeridos: parseInt(json['indicadores_requeridos']),
       createdAt: parseDate(json['created_at']),
       updatedAt: parseDate(json['updated_at']),
     );
@@ -63,6 +66,7 @@ class EtapaModel {
       'basicos_requeridos': basicosRequeridos,
       'opcionales_requeridos': opcionalesRequeridos,
       'personales_requeridos': personalesRequeridos,
+      'indicadores_requeridos': indicadoresRequeridos,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
     };
@@ -77,6 +81,7 @@ class EtapaModel {
     int? basicosRequeridos,
     int? opcionalesRequeridos,
     int? personalesRequeridos,
+    int? indicadoresRequeridos,
   }) {
     return EtapaModel(
       id: id,
@@ -90,6 +95,8 @@ class EtapaModel {
       basicosRequeridos: basicosRequeridos ?? this.basicosRequeridos,
       opcionalesRequeridos: opcionalesRequeridos ?? this.opcionalesRequeridos,
       personalesRequeridos: personalesRequeridos ?? this.personalesRequeridos,
+      indicadoresRequeridos:
+          indicadoresRequeridos ?? this.indicadoresRequeridos,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );

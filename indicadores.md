@@ -4,17 +4,16 @@ Transcripción de `binarios/Indicadores-de-Logro-ASV.pdf` (Asociación de Scouts
 
 ## Equivalencia de etapas
 
-| Etapa del documento | Unidad / etapa |
+| Etapa del documento | Unidad de la app |
 |---|---|
-| 1º etapa | Manada — etapa 1 |
-| 2º etapa | Manada — etapa 2 |
-| 3º etapa | Tropa |
-| 4º y 5º etapa | Comunidad — Peregrino, Precursor, Viajero y Caminante Visionario |
-| 6º etapa | Clan |
+| 1ª y 2ª etapa | Manada |
+| 3ª y 4ª etapa | Tropa |
+| 5ª etapa | Comunidad |
+| 6ª etapa | Clan |
 
-> Los indicadores de Comunidad de las etapas 4º y 5º del PDF se redistribuyen
-> entre las cuatro etapas de la app: Peregrino, Precursor, Viajero y
-> Caminante Visionario (máxima insignia).
+> Los indicadores se agrupan en un catálogo único por unidad. No se asignan
+> directamente a una etapa de la app: cada etapa tiene una meta y el joven elige
+> del catálogo los indicadores que asignará a cada una.
 
 ## Resumen de indicadores
 

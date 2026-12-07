@@ -38,22 +38,17 @@ final clanMetasJovenProvider = FutureProvider<List<ClanMetaModel>>((ref) async {
   return ref.watch(clanMetasRepositoryProvider).getMetas(profile.id);
 });
 
-final logrosProgresoProvider = FutureProvider<List<LogroEtapaProgreso>>((
+final logrosProgresoProvider = FutureProvider<LogrosIndicadoresProgreso>((
   ref,
 ) async {
   final etapas = await ref.watch(etapasRamaProvider.future);
   final indicadores = await ref.watch(indicadoresRamaProvider.future);
   final logros = await ref.watch(logrosJovenProvider.future);
 
-  final completados = <String>{
-    for (final logro in logros)
-      if (logro.fechaReal != null) logro.indicadorId,
-  };
-
-  return construirLogrosProgreso(
+  return construirLogrosIndicadoresProgreso(
     etapas: etapas,
     indicadores: indicadores,
-    completados: completados,
+    logros: logros,
   );
 });
 
@@ -61,9 +56,10 @@ class LogroController extends AsyncNotifier<void> {
   @override
   Future<void> build() async {}
 
-  Future<void> saveMeta({
+  Future<void> saveLogro({
     required String jovenId,
     required String indicadorId,
+    required String etapaId,
     DateTime? fechaMeta,
     DateTime? fechaReal,
     String? nota,
@@ -72,13 +68,28 @@ class LogroController extends AsyncNotifier<void> {
     state = await AsyncValue.guard(() async {
       await ref
           .read(logrosRepositoryProvider)
-          .saveMeta(
+          .saveLogro(
             jovenId: jovenId,
             indicadorId: indicadorId,
+            etapaId: etapaId,
             fechaMeta: fechaMeta,
             fechaReal: fechaReal,
             nota: nota,
           );
+      ref.invalidate(logrosJovenProvider);
+      ref.invalidate(logrosProgresoProvider);
+    });
+  }
+
+  Future<void> deleteLogro({
+    required String jovenId,
+    required String indicadorId,
+  }) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      await ref
+          .read(logrosRepositoryProvider)
+          .deleteLogro(jovenId: jovenId, indicadorId: indicadorId);
       ref.invalidate(logrosJovenProvider);
       ref.invalidate(logrosProgresoProvider);
     });

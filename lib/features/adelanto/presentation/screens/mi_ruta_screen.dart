@@ -61,7 +61,7 @@ class _MiRutaScreenState extends ConsumerState<MiRutaScreen> {
     final progresoAsync = ref.watch(progresoRamaProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mi ruta')),
+      appBar: AppBar(title: const Text('Mi ruta · Adelanto Básico')),
       body: progresoAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error:
@@ -217,7 +217,7 @@ class _ComunidadRutaScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Mi ruta')),
+      appBar: AppBar(title: const Text('Mi ruta · Adelanto Básico')),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -243,8 +243,8 @@ class _ComunidadRutaScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'El Adelanto Progresivo de Comunidad se trabaja con los indicadores de logro. '
-                      'Revisa tus etapas, porcentajes y barras en Mis logros.',
+                      'Comunidad no tiene pruebas de Adelanto Básico. '
+                      'Tu avance se gestiona en Mis logros con los indicadores de logro.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
                     ),

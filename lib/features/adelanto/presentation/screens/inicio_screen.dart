@@ -6,6 +6,8 @@ import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../auth/presentation/widgets/profile_avatar.dart';
+import '../../../logros/domain/logros_progreso.dart';
+import '../../../logros/presentation/providers/logros_providers.dart';
 import '../../domain/clan_progreso.dart';
 import '../providers/adelanto_providers.dart';
 import '../providers/clan_providers.dart';
@@ -23,6 +25,7 @@ class InicioScreen extends ConsumerWidget {
     final esClan = ramaSeleccionada == RamaScout.clan;
     final esComunidad = ramaSeleccionada == RamaScout.comunidad;
     final progresoAsync = ref.watch(progresoRamaProvider);
+    final indicadoresAsync = ref.watch(logrosProgresoProvider);
     final clanActividadesAsync =
         esClan ? ref.watch(clanActividadesProvider) : null;
     final clanProgresoAsync = esClan ? ref.watch(clanProgresoProvider) : null;
@@ -38,6 +41,9 @@ class InicioScreen extends ConsumerWidget {
           ref.invalidate(clanProgresoProvider);
           ref.invalidate(clanEvidenciasJovenProvider);
           ref.invalidate(clanPersonalesJovenProvider);
+          ref.invalidate(indicadoresRamaProvider);
+          ref.invalidate(logrosJovenProvider);
+          ref.invalidate(logrosProgresoProvider);
         },
         child: progresoAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -201,6 +207,8 @@ class InicioScreen extends ConsumerWidget {
                     ],
                   ),
                 ],
+                const SizedBox(height: 16),
+                _IndicadoresOverviewCard(progreso: indicadoresAsync.value),
               ],
             );
           },
@@ -254,33 +262,33 @@ class _ComunidadCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
               Icons.explore_outlined,
-              size: 52,
+              size: 36,
               color: theme.colorScheme.primary,
             ),
-            const SizedBox(height: 10),
-            Text(
-              'Comunidad',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Comunidad no tiene Adelanto Básico',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Tu avance se gestiona en Mis logros con los indicadores de logro.',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Tu Adelanto Progresivo se trabaja con los indicadores de logro. '
-              'Entra a Mis logros para ver tus etapas, porcentajes y barras de avance.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: () => context.go('/joven/logros'),
-              icon: const Icon(Icons.emoji_events_outlined),
-              label: const Text('Ir a Mis logros'),
             ),
           ],
         ),
@@ -456,6 +464,89 @@ class _StatCard extends StatelessWidget {
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             Text(label, style: Theme.of(context).textTheme.labelSmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IndicadoresOverviewCard extends StatelessWidget {
+  const _IndicadoresOverviewCard({required this.progreso});
+
+  final LogrosIndicadoresProgreso? progreso;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final data = progreso;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.emoji_events_outlined,
+                  color: theme.colorScheme.primary,
+                  size: 28,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Indicadores de Logro',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (data != null)
+                  Text(
+                    '${(data.porcentajeGlobal * 100).round()}%',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (data == null)
+              const LinearProgressIndicator()
+            else ...[
+              Text(
+                '${data.totalCumplidos} de ${data.totalIndicadores} indicadores cumplidos',
+                style: theme.textTheme.bodyMedium,
+              ),
+              if (data.etapaActual != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  'Etapa actual: ${data.etapaActual!.etapa.nombre}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: data.porcentajeGlobal,
+                  minHeight: 8,
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: () => context.go('/joven/logros'),
+              icon: const Icon(Icons.emoji_events_outlined),
+              label: const Text('Ir a Mis logros'),
+            ),
           ],
         ),
       ),

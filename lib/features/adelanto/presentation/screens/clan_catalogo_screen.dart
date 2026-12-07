@@ -47,7 +47,7 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
 
     if (error != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Mi ruta · Clan')),
+        appBar: AppBar(title: const Text('Mi ruta · Adelanto Básico')),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -64,7 +64,7 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
         !evidenciasAsync.hasValue ||
         !metasAsync.hasValue) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Mi ruta · Clan')),
+        appBar: AppBar(title: const Text('Mi ruta · Adelanto Básico')),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -78,7 +78,7 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
 
     if (etapas.isEmpty || actividades.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Mi ruta · Clan')),
+        appBar: AppBar(title: const Text('Mi ruta · Adelanto Básico')),
         body: const Center(
           child: Text('El catálogo de Clan todavía está vacío.'),
         ),
@@ -174,7 +174,7 @@ class _ClanCatalogoScreenState extends ConsumerState<ClanCatalogoScreen> {
         profile?.rol == RolUsuario.joven && profile?.rama == RamaScout.clan;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mi ruta · Clan')),
+      appBar: AppBar(title: const Text('Mi ruta · Adelanto Básico')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
