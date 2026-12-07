@@ -1383,9 +1383,38 @@ class _SquareProgressPainter extends CustomPainter {
       size.width - strokeWidth,
       size.height - strokeWidth,
     );
+    final maxRadius = (rect.width < rect.height ? rect.width : rect.height) / 2;
+    final r = radius.clamp(0.0, maxRadius);
+    // Empieza en el centro superior y avanza en sentido horario.
     final path =
         Path()
-          ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
+          ..moveTo(rect.center.dx, rect.top)
+          ..lineTo(rect.right - r, rect.top)
+          ..arcToPoint(
+            Offset(rect.right, rect.top + r),
+            radius: Radius.circular(r),
+            clockwise: true,
+          )
+          ..lineTo(rect.right, rect.bottom - r)
+          ..arcToPoint(
+            Offset(rect.right - r, rect.bottom),
+            radius: Radius.circular(r),
+            clockwise: true,
+          )
+          ..lineTo(rect.left + r, rect.bottom)
+          ..arcToPoint(
+            Offset(rect.left, rect.bottom - r),
+            radius: Radius.circular(r),
+            clockwise: true,
+          )
+          ..lineTo(rect.left, rect.top + r)
+          ..arcToPoint(
+            Offset(rect.left + r, rect.top),
+            radius: Radius.circular(r),
+            clockwise: true,
+          )
+          ..lineTo(rect.center.dx, rect.top)
+          ..close();
 
     final trackPaint =
         Paint()
