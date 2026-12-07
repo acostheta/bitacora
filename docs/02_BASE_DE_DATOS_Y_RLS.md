@@ -110,7 +110,7 @@ create type public.tipo_media as enum ('foto', 'video');
 | Columna | Tipo | Regla |
 |---|---|---|
 | `id` | uuid | PK |
-| `nombre` | text | único por `lower(nombre)` |
+| `nombre` | text | puede repetirse entre unidades; se distingue por `tipo` |
 | `tipo` | rama_scout | `manada`, `tropa`, `comunidad` o `clan`; null en Soporte |
 | `es_staff` | boolean | solo una unidad Soporte, privada |
 | `created_at` / `updated_at` | timestamptz | auditoría |

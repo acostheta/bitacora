@@ -20,10 +20,6 @@ export function humanizeDbError(message: string | null | undefined): string {
     return "El tipo de equipo no coincide con la rama de la unidad.";
   }
 
-  if (m.includes("unidades_nombre_unique")) {
-    return "Ya existe una unidad con ese nombre.";
-  }
-
   if (m.includes("unidades_staff_unique")) {
     return "Ya existe una unidad de tipo Soporte.";
   }

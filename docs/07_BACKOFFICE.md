@@ -90,6 +90,7 @@ SUPABASE_SERVICE_ROLE_KEY
   - **Nombre visible = Tipo + Nombre**. El formulario pide solo el nombre:
     - `Moriche` en tipo Tropa se muestra como **Tropa Moriche**.
     - `Tipuro` en tipo Manada se muestra como **Manada Tipuro**.
+  - El nombre puede repetirse entre unidades: `Moriche` puede existir en Tropa, Manada y Clan a la vez.
   - Membresía: jóvenes registrados sobre la meta del tipo:
     - Manada 24, Tropa 32, Comunidad 24, Clan 12.
     - Soporte no tiene meta.
@@ -261,6 +262,7 @@ Es la pantalla principal de seguimiento.
 | `0022_fechas_metas.sql` | Fechas meta/reales de logros y metas de Clan |
 | `0023_evidencias_compartidas.sql` | Etiquetas de participantes en evidencias y RLS de lectura compartida |
 | `0024_indicadores_por_unidad.sql` | Catálogo único de indicadores por unidad, metas por etapa y asignación por joven |
+| `0025_unidades_nombre_duplicado.sql` | Permite repetir el nombre de unidad entre tipos |
 
 Aplicar:
 
