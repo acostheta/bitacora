@@ -535,7 +535,7 @@ class _StageCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Reservados: ${progreso.asignados}/${progreso.meta}',
+                  'Asignados: ${progreso.asignados}/${progreso.meta}',
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 6),
@@ -598,7 +598,7 @@ class _StageHeader extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '${progreso.cumplidos} de ${progreso.meta} indicadores cumplidos · ${progreso.asignados} reservados',
+              '${progreso.cumplidos} de ${progreso.meta} indicadores cumplidos · ${progreso.asignados} asignados',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
@@ -958,7 +958,7 @@ class _LogroFormDialogState extends State<_LogroFormDialog> {
               if (etapa != null) ...[
                 const SizedBox(height: 4),
                 Text(
-                  'Reservados: ${etapa.asignados} de ${etapa.meta}',
+                  'Asignados: ${etapa.asignados} de ${etapa.meta}',
                   style: theme.textTheme.bodySmall,
                 ),
               ],
