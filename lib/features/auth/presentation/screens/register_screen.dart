@@ -186,8 +186,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       loading:
                           () => const LinearProgressIndicator(minHeight: 2),
                       error: (error, _) {
-                        final message =
-                            AppException.from(error).message;
+                        final message = AppException.from(error).message;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -195,9 +194,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             const SizedBox(height: 4),
                             TextButton(
                               onPressed:
-                                  () => ref.invalidate(
-                                    unidadesRegistroProvider,
-                                  ),
+                                  () =>
+                                      ref.invalidate(unidadesRegistroProvider),
                               child: const Text('Reintentar'),
                             ),
                           ],
@@ -225,9 +223,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     final seleccionada =
                                         _unidad?.id == unidad.id;
                                     return ChoiceChip(
-                                      avatar: Text(
-                                        _iconoRama(unidad.tipo),
-                                      ),
+                                      avatar: Text(_iconoRama(unidad.tipo)),
                                       label: Text(
                                         '${unidad.nombre} · ${unidad.tipo.label}',
                                       ),
@@ -235,8 +231,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                       onSelected: (_) {
                                         setState(() {
                                           _unidad = unidad;
-                                          _equipo =
-                                              unidad.equipoPorDefecto;
+                                          _equipo = unidad.equipoPorDefecto;
                                           _unidadError = false;
                                           _equipoError = false;
                                         });
