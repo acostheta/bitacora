@@ -142,9 +142,10 @@ void main() {
     await tester.pumpWidget(_app(_progreso()));
     await tester.pumpAndSettle();
 
-    expect(find.text('13%'), findsOneWidget);
+    expect(find.text('Progreso hacia Etapa 3'), findsOneWidget);
     expect(find.text('Etapa actual: Etapa 0'), findsOneWidget);
     expect(find.textContaining('Camino a'), findsNothing);
+    expect(find.text('13%'), findsOneWidget);
     expect(find.text('1/2'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

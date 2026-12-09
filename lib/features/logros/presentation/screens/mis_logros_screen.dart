@@ -1976,10 +1976,11 @@ class _ComunidadCaminoCard extends StatelessWidget {
     final theme = Theme.of(context);
     final maxima = progreso.etapaMaxima;
     final porcentaje = progreso.porcentajeCamino;
+    final nombreMeta = maxima?.etapa.nombre ?? 'la máxima insignia';
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1988,51 +1989,65 @@ class _ComunidadCaminoCard extends StatelessWidget {
                 if (maxima != null)
                   Semantics(
                     label: 'Máxima insignia: ${maxima.etapa.nombre}',
-                    child: _InsigniaProgress(
-                      value: porcentaje,
-                      size: 64,
-                      inset: 7,
-                      strokeWidth: 4,
-                      radius: 16,
-                      child: StageInsignia(etapa: maxima.etapa, size: 50),
-                    ),
+                    child: StageInsignia(etapa: maxima.etapa, size: 76),
                   )
                 else
                   Icon(
                     Icons.route_outlined,
-                    size: 40,
+                    size: 52,
                     color: theme.colorScheme.primary,
                   ),
-                const Spacer(),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Progreso hacia $nombreMeta',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        etapaActual == null
+                            ? 'Etapa actual: sin etapa'
+                            : 'Etapa actual: ${etapaActual!.etapa.nombre}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: porcentaje,
+                      minHeight: 9,
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Text(
                   _pct(porcentaje),
-                  style: theme.textTheme.headlineSmall?.copyWith(
+                  style: theme.textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: porcentaje,
-                minHeight: 9,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                color: theme.colorScheme.primary,
-              ),
-            ),
-            if (etapaActual != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Etapa actual: ${etapaActual!.etapa.nombre}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
           ],
         ),
       ),
