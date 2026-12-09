@@ -561,15 +561,16 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
     String? areaInicial,
     _FiltroEstado filtroInicial = _FiltroEstado.disponibles,
   }) async {
-    await showModalBottomSheet<void>(
+    await showGeneralDialog<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder:
-          (context) => FractionallySizedBox(
-            heightFactor: 0.92,
-            child: _CatalogoSheet(
+      barrierDismissible: true,
+      barrierLabel: 'Cerrar catálogo',
+      barrierColor: Colors.black.withValues(alpha: 0.28),
+      transitionDuration: const Duration(milliseconds: 280),
+      pageBuilder:
+          (context, animation, secondaryAnimation) => SafeArea(
+            bottom: false,
+            child: _CatalogoDrawer(
               etapaSeleccionadaId: etapa.etapa.id,
               areaInicial: areaInicial,
               filtroInicial: filtroInicial,
@@ -591,6 +592,26 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
               onQuitar: _quitar,
             ),
           ),
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return Align(
+          alignment: Alignment.topCenter,
+          child: FractionallySizedBox(
+            heightFactor: 0.88,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, -1),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -3070,8 +3091,8 @@ class _AreaComunidadPage extends ConsumerWidget {
   }
 }
 
-class _CatalogoSheet extends ConsumerStatefulWidget {
-  const _CatalogoSheet({
+class _CatalogoDrawer extends ConsumerStatefulWidget {
+  const _CatalogoDrawer({
     required this.etapaSeleccionadaId,
     required this.puedeEditar,
     this.areaInicial,
@@ -3097,10 +3118,10 @@ class _CatalogoSheet extends ConsumerStatefulWidget {
   final void Function(IndicadorEstado item) onQuitar;
 
   @override
-  ConsumerState<_CatalogoSheet> createState() => _CatalogoSheetState();
+  ConsumerState<_CatalogoDrawer> createState() => _CatalogoDrawerState();
 }
 
-class _CatalogoSheetState extends ConsumerState<_CatalogoSheet> {
+class _CatalogoDrawerState extends ConsumerState<_CatalogoDrawer> {
   String? _area;
   late _FiltroEstado _filtro;
 
@@ -3118,24 +3139,11 @@ class _CatalogoSheetState extends ConsumerState<_CatalogoSheet> {
 
     return progresoAsync.when(
       loading:
-          () => Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(24),
-              ),
-            ),
-            child: const Center(child: CircularProgressIndicator()),
-          ),
+          () => _shell(theme, const Center(child: CircularProgressIndicator())),
       error:
-          (error, _) => Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(24),
-              ),
-            ),
-            child: Center(
+          (error, _) => _shell(
+            theme,
+            Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(AppException.from(error).message),
@@ -3166,24 +3174,12 @@ class _CatalogoSheetState extends ConsumerState<_CatalogoSheet> {
               }
             }).toList();
 
-        return Container(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
+        return _shell(
+          theme,
+          Column(
             children: [
-              const SizedBox(height: 8),
-              Container(
-                width: 42,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
+                padding: const EdgeInsets.fromLTRB(20, 16, 8, 0),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -3192,7 +3188,7 @@ class _CatalogoSheetState extends ConsumerState<_CatalogoSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Catálogo de indicadores',
+                            'Registrar indicadores',
                             style: theme.textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w800,
                             ),
@@ -3257,10 +3253,32 @@ class _CatalogoSheetState extends ConsumerState<_CatalogoSheet> {
                   },
                 ),
               ),
+              const SizedBox(height: 4),
+              Container(
+                width: 42,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(height: 8),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _shell(ThemeData theme, Widget child) {
+    return Material(
+      color: theme.colorScheme.surface,
+      elevation: 12,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+      ),
+      child: child,
     );
   }
 }

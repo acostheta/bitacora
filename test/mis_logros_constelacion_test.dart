@@ -157,7 +157,7 @@ void main() {
     await tester.tap(find.text('Ver reservados'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Catálogo de indicadores'), findsOneWidget);
+    expect(find.text('Registrar indicadores'), findsOneWidget);
     expect(find.text('Reservados'), findsWidgets);
     expect(find.text('Marcar logrado'), findsOneWidget);
     expect(tester.takeException(), isNull);
