@@ -97,12 +97,7 @@ class _RamaCard extends StatelessWidget {
     final softColor = AppColors.softForRama(rama);
     final accent =
         rama == RamaScout.manada ? const Color(0xFF7A4F00) : unitColor;
-    final emoji = switch (rama) {
-      RamaScout.manada => '🐺',
-      RamaScout.tropa => '⚜️',
-      RamaScout.comunidad => '🧭',
-      RamaScout.clan => '🚣',
-    };
+    final asset = _ramaAsset(rama);
 
     return Material(
       color: selected ? softColor : Colors.white,
@@ -121,8 +116,26 @@ class _RamaCard extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 30)),
-              const SizedBox(height: 6),
+              ClipOval(
+                child: SizedBox(
+                  width: 54,
+                  height: 54,
+                  child: Image.asset(
+                    asset,
+                    fit: BoxFit.cover,
+                    errorBuilder:
+                        (_, __, ___) => ColoredBox(
+                          color: softColor,
+                          child: Icon(
+                            Icons.groups_outlined,
+                            color: unitColor,
+                            size: 28,
+                          ),
+                        ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               Text(
                 rama.label,
                 textAlign: TextAlign.center,
@@ -142,5 +155,18 @@ class _RamaCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+String _ramaAsset(RamaScout rama) {
+  switch (rama) {
+    case RamaScout.manada:
+      return 'assets/insignias/ramas/manada.png';
+    case RamaScout.tropa:
+      return 'assets/insignias/ramas/tropa.png';
+    case RamaScout.comunidad:
+      return 'assets/insignias/ramas/comunidad.png';
+    case RamaScout.clan:
+      return 'assets/insignias/ramas/clan.png';
   }
 }
