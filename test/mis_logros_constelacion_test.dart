@@ -132,6 +132,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Al cambiar de etapa, el sendero mantiene visible la activa', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(_progreso()));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 3; i++) {
+      await tester.fling(find.byType(PageView), const Offset(-320, 0), 1200);
+      await tester.pumpAndSettle();
+    }
+
+    final rect = tester.getRect(find.text('Etapa 3'));
+    expect(rect.left, greaterThanOrEqualTo(0));
+    expect(rect.right, lessThanOrEqualTo(360));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('La constelación se dibuja en pantalla amplia', (tester) async {
     tester.view.physicalSize = const Size(900, 900);
     tester.view.devicePixelRatio = 1;

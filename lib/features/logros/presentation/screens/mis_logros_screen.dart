@@ -2012,7 +2012,7 @@ class _ConstelacionLinesPainter extends CustomPainter {
   }
 }
 
-class _StageTrail extends StatelessWidget {
+class _StageTrail extends StatefulWidget {
   const _StageTrail({
     required this.progreso,
     required this.seleccionadaId,
@@ -2026,12 +2026,64 @@ class _StageTrail extends StatelessWidget {
   final ValueChanged<String> onTap;
 
   @override
+  State<_StageTrail> createState() => _StageTrailState();
+}
+
+class _StageTrailState extends State<_StageTrail> {
+  static const _nodeWidth = 124.0;
+  static const _separatorWidth = 22.0;
+
+  final _controller = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _centrarSeleccionada());
+  }
+
+  @override
+  void didUpdateWidget(covariant _StageTrail oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.seleccionadaId != widget.seleccionadaId) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _centrarSeleccionada(),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _centrarSeleccionada() {
+    if (!mounted || !_controller.hasClients) return;
+    final index = widget.progreso.etapas.indexWhere(
+      (item) => item.etapa.id == widget.seleccionadaId,
+    );
+    if (index < 0) return;
+    final position = _controller.position;
+    final target =
+        (index * (_nodeWidth + _separatorWidth)) -
+        (position.viewportDimension - _nodeWidth) / 2;
+    final clamped = target.clamp(0.0, position.maxScrollExtent);
+    if ((position.pixels - clamped).abs() < 1) return;
+    _controller.animateTo(
+      clamped,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 144,
       child: ListView.separated(
+        controller: _controller,
         scrollDirection: Axis.horizontal,
-        itemCount: progreso.etapas.length,
+        itemCount: widget.progreso.etapas.length,
         separatorBuilder:
             (_, __) => Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -2042,12 +2094,12 @@ class _StageTrail extends StatelessWidget {
               ),
             ),
         itemBuilder: (context, index) {
-          final item = progreso.etapas[index];
+          final item = widget.progreso.etapas[index];
           return _StageTrailNode(
             progreso: item,
-            seleccionada: item.etapa.id == seleccionadaId,
-            actual: item.etapa.id == actualId,
-            onTap: () => onTap(item.etapa.id),
+            seleccionada: item.etapa.id == widget.seleccionadaId,
+            actual: item.etapa.id == widget.actualId,
+            onTap: () => widget.onTap(item.etapa.id),
           );
         },
       ),
