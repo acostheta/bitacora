@@ -127,12 +127,12 @@ void main() {
     await tester.tap(find.byIcon(Icons.fitness_center));
     await tester.pumpAndSettle();
 
-    expect(find.text('Mosaico del área'), findsOneWidget);
-    expect(find.text('Detalle de indicadores'), findsOneWidget);
+    expect(find.text('Cumplidos en esta etapa'), findsOneWidget);
+    expect(find.text('Indicadores cumplidos'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Al cambiar de etapa, el sendero mantiene visible la activa', (
+  testWidgets('La cabecera muestra el avance hacia la máxima insignia', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 740);
@@ -142,14 +142,10 @@ void main() {
     await tester.pumpWidget(_app(_progreso()));
     await tester.pumpAndSettle();
 
-    for (var i = 0; i < 3; i++) {
-      await tester.fling(find.byType(PageView), const Offset(-320, 0), 1200);
-      await tester.pumpAndSettle();
-    }
-
-    final rect = tester.getRect(find.text('Etapa 3'));
-    expect(rect.left, greaterThanOrEqualTo(0));
-    expect(rect.right, lessThanOrEqualTo(360));
+    expect(find.text('13%'), findsOneWidget);
+    expect(find.text('Etapa actual: Etapa 0'), findsOneWidget);
+    expect(find.textContaining('Camino a'), findsNothing);
+    expect(find.text('1/2'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

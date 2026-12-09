@@ -81,6 +81,11 @@ void main() {
     expect(progreso.totalAsignados, 3);
     expect(progreso.totalCumplidos, 2);
     expect(progreso.porcentajeGlobal, closeTo(0.666, 0.001));
+    expect(progreso.etapaMaxima?.etapa.id, 'e2');
+    expect(progreso.totalRequeridosCamino, 3);
+    expect(progreso.totalCumplidosCamino, 2);
+    expect(progreso.restantesCamino, 1);
+    expect(progreso.porcentajeCamino, closeTo(0.666, 0.001));
     expect(progreso.areas, ['Corporalidad', 'Creatividad']);
   });
 

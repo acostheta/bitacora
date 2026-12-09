@@ -357,25 +357,7 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        _StageTrail(
-          progreso: progreso,
-          seleccionadaId: seleccionada.etapa.id,
-          actualId: actual?.etapa.id,
-          onTap: (etapaId) {
-            final index = progreso.etapas.indexWhere(
-              (item) => item.etapa.id == etapaId,
-            );
-            if (index < 0) return;
-            setState(() => _etapaSeleccionadaId = etapaId);
-            if (_constelacionController.hasClients) {
-              _constelacionController.animateToPage(
-                index,
-                duration: const Duration(milliseconds: 280),
-                curve: Curves.easeOut,
-              );
-            }
-          },
-        ),
+        _ComunidadCaminoCard(progreso: progreso, etapaActual: actual),
         const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -504,7 +486,7 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
           ),
         const SizedBox(height: 12),
         Text(
-          'Toca un área para ver su mosaico de indicadores y agregar los que quieras cumplir en esta etapa.',
+          'Toca un área para ver los indicadores que ya cumpliste en esta etapa.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
@@ -1721,17 +1703,14 @@ class _ComunidadConstelacionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final totalPorArea = <String, int>{};
-    for (final item in progreso.catalogo) {
-      totalPorArea.update(
+    final cumplidosPorArea = <String, int>{};
+    for (final item in etapa.indicadores) {
+      if (!item.cumplido) continue;
+      cumplidosPorArea.update(
         item.indicador.area,
         (value) => value + 1,
         ifAbsent: () => 1,
       );
-    }
-    final asignadosPorArea = <String, List<IndicadorEstado>>{};
-    for (final item in etapa.indicadores) {
-      asignadosPorArea.putIfAbsent(item.indicador.area, () => []).add(item);
     }
     final areas = progreso.areas;
 
@@ -1804,12 +1783,7 @@ class _ComunidadConstelacionPage extends StatelessWidget {
                 top: bubbleCenters[i].dy - bubbleSize / 2,
                 child: _AreaBubble(
                   area: areas[i],
-                  total: totalPorArea[areas[i]] ?? 0,
-                  asignados: (asignadosPorArea[areas[i]] ?? const []).length,
-                  cumplidos:
-                      (asignadosPorArea[areas[i]] ?? const [])
-                          .where((item) => item.cumplido)
-                          .length,
+                  cumplidos: cumplidosPorArea[areas[i]] ?? 0,
                   size: bubbleSize,
                   onTap: () => onArea(areas[i]),
                 ),
@@ -1851,16 +1825,12 @@ class _CenterProgressPill extends StatelessWidget {
 class _AreaBubble extends StatelessWidget {
   const _AreaBubble({
     required this.area,
-    required this.total,
-    required this.asignados,
     required this.cumplidos,
     required this.size,
     required this.onTap,
   });
 
   final String area;
-  final int total;
-  final int asignados;
   final int cumplidos;
   final double size;
   final VoidCallback onTap;
@@ -1869,14 +1839,11 @@ class _AreaBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = _areaColor(area);
-    final tieneAsignados = asignados > 0;
-    final progreso = total == 0 ? 0.0 : (cumplidos / total).clamp(0.0, 1.0);
+    final tieneCumplidos = cumplidos > 0;
 
     return Semantics(
       button: true,
-      label:
-          '$area. $cumplidos de $total cumplidos. '
-          '$asignados asignados a esta etapa.',
+      label: '$area. $cumplidos cumplidos en esta etapa.',
       child: SizedBox(
         width: size + 18,
         child: Column(
@@ -1884,67 +1851,50 @@ class _AreaBubble extends StatelessWidget {
             SizedBox(
               width: size,
               height: size,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  SizedBox.expand(
-                    child: CircularProgressIndicator(
-                      value: progreso,
-                      strokeWidth: 4,
-                      backgroundColor:
-                          theme.colorScheme.surfaceContainerHighest,
-                      color: color,
-                    ),
-                  ),
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: onTap,
-                      customBorder: const CircleBorder(),
-                      child: Container(
-                        width: size - 10,
-                        height: size - 10,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: color.withValues(
-                            alpha: tieneAsignados ? 0.16 : 0.07,
-                          ),
-                          border: Border.all(
-                            color: color.withValues(
-                              alpha: tieneAsignados ? 0.65 : 0.22,
-                            ),
-                            width: 1.2,
-                          ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onTap,
+                  customBorder: const CircleBorder(),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color.withValues(
+                        alpha: tieneCumplidos ? 0.16 : 0.07,
+                      ),
+                      border: Border.all(
+                        color: color.withValues(
+                          alpha: tieneCumplidos ? 0.65 : 0.22,
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              tieneAsignados ? _areaIcon(area) : Icons.add,
-                              color:
-                                  tieneAsignados
-                                      ? color
-                                      : color.withValues(alpha: 0.55),
-                              size: size * 0.26,
-                            ),
-                            const SizedBox(height: 1),
-                            Text(
-                              '$cumplidos/$total',
-                              style: TextStyle(
-                                fontSize: size * 0.14,
-                                fontWeight: FontWeight.w700,
-                                color:
-                                    tieneAsignados
-                                        ? color
-                                        : theme.colorScheme.outline,
-                              ),
-                            ),
-                          ],
-                        ),
+                        width: 1.2,
                       ),
                     ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          tieneCumplidos ? _areaIcon(area) : Icons.add,
+                          color:
+                              tieneCumplidos
+                                  ? color
+                                  : color.withValues(alpha: 0.55),
+                          size: size * 0.28,
+                        ),
+                        if (tieneCumplidos) ...[
+                          const SizedBox(height: 1),
+                          Text(
+                            '$cumplidos',
+                            style: TextStyle(
+                              fontSize: size * 0.17,
+                              fontWeight: FontWeight.w800,
+                              color: color,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
             ),
             const SizedBox(height: 3),
@@ -2009,6 +1959,84 @@ class _ConstelacionLinesPainter extends CustomPainter {
     return oldDelegate.center != center ||
         oldDelegate.color != color ||
         oldDelegate.bubbles != bubbles;
+  }
+}
+
+class _ComunidadCaminoCard extends StatelessWidget {
+  const _ComunidadCaminoCard({
+    required this.progreso,
+    required this.etapaActual,
+  });
+
+  final LogrosIndicadoresProgreso progreso;
+  final LogroIndicadoresEtapa? etapaActual;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final maxima = progreso.etapaMaxima;
+    final porcentaje = progreso.porcentajeCamino;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                if (maxima != null)
+                  Semantics(
+                    label: 'Máxima insignia: ${maxima.etapa.nombre}',
+                    child: _InsigniaProgress(
+                      value: porcentaje,
+                      size: 64,
+                      inset: 7,
+                      strokeWidth: 4,
+                      radius: 16,
+                      child: StageInsignia(etapa: maxima.etapa, size: 50),
+                    ),
+                  )
+                else
+                  Icon(
+                    Icons.route_outlined,
+                    size: 40,
+                    color: theme.colorScheme.primary,
+                  ),
+                const Spacer(),
+                Text(
+                  _pct(porcentaje),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: porcentaje,
+                minHeight: 9,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+            if (etapaActual != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Etapa actual: ${etapaActual!.etapa.nombre}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -2537,7 +2565,9 @@ class _DashedBorderPainter extends CustomPainter {
 }
 
 class _MosaicoLeyenda extends StatelessWidget {
-  const _MosaicoLeyenda();
+  const _MosaicoLeyenda({this.mostrarReservado = true});
+
+  final bool mostrarReservado;
 
   @override
   Widget build(BuildContext context) {
@@ -2551,11 +2581,12 @@ class _MosaicoLeyenda extends StatelessWidget {
           icon: Icons.check_circle,
           label: 'Cumplido',
         ),
-        _LeyendaItem(
-          color: const Color(0xFFE9A23B),
-          icon: Icons.event_outlined,
-          label: 'Reservado',
-        ),
+        if (mostrarReservado)
+          _LeyendaItem(
+            color: const Color(0xFFE9A23B),
+            icon: Icons.event_outlined,
+            label: 'Reservado',
+          ),
         _LeyendaItem(
           color: theme.colorScheme.outline,
           icon: Icons.add,
@@ -2636,17 +2667,10 @@ class _AreaComunidadSheet extends ConsumerWidget {
         if (etapa == null) return const SizedBox.shrink();
 
         final color = _areaColor(area);
-        final total =
-            progreso.catalogo
-                .where((item) => item.indicador.area == area)
-                .length;
-        final asignados =
+        final cumplidos =
             etapa.indicadores
-                .where((item) => item.indicador.area == area)
+                .where((item) => item.indicador.area == area && item.cumplido)
                 .toList();
-        final cumplidos = asignados.where((item) => item.cumplido).length;
-        final porcentaje =
-            total == 0 ? 0.0 : (cumplidos / total).clamp(0.0, 1.0);
 
         return _shell(
           theme,
@@ -2686,8 +2710,8 @@ class _AreaComunidadSheet extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            '${etapa.etapa.nombre} · $cumplidos/$total cumplidos '
-                            '· ${asignados.length} asignados',
+                            '${etapa.etapa.nombre} · ${cumplidos.length} '
+                            'cumplidos en esta etapa',
                             style: theme.textTheme.bodySmall,
                           ),
                         ],
@@ -2701,23 +2725,11 @@ class _AreaComunidadSheet extends ConsumerWidget {
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: porcentaje,
-                    minHeight: 7,
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                    color: color,
-                  ),
-                ),
-              ),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
                   children: [
-                    if (asignados.isEmpty)
+                    if (cumplidos.isEmpty)
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.all(18),
@@ -2730,7 +2742,7 @@ class _AreaComunidadSheet extends ConsumerWidget {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'Aún no hay indicadores de $area asignados a '
+                                'Aún no has cumplido indicadores de $area en '
                                 '${etapa.etapa.nombre}.',
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodyMedium,
@@ -2740,7 +2752,7 @@ class _AreaComunidadSheet extends ConsumerWidget {
                                 FilledButton.tonalIcon(
                                   onPressed: () => onAgregar(progreso),
                                   icon: const Icon(Icons.add, size: 18),
-                                  label: const Text('Asignar indicadores'),
+                                  label: const Text('Ver indicadores del área'),
                                 ),
                             ],
                           ),
@@ -2748,7 +2760,7 @@ class _AreaComunidadSheet extends ConsumerWidget {
                       )
                     else ...[
                       Text(
-                        'Mosaico del área',
+                        'Cumplidos en esta etapa',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -2764,7 +2776,7 @@ class _AreaComunidadSheet extends ConsumerWidget {
                             spacing: 10,
                             runSpacing: 10,
                             children: [
-                              for (final item in asignados)
+                              for (final item in cumplidos)
                                 _MosaicoTile(
                                   item: item,
                                   size: size,
@@ -2783,16 +2795,16 @@ class _AreaComunidadSheet extends ConsumerWidget {
                         },
                       ),
                       const SizedBox(height: 10),
-                      const _MosaicoLeyenda(),
+                      const _MosaicoLeyenda(mostrarReservado: false),
                       const SizedBox(height: 18),
                       Text(
-                        'Detalle de indicadores',
+                        'Indicadores cumplidos',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      for (final item in asignados)
+                      for (final item in cumplidos)
                         _IndicadorTile(
                           item: item,
                           progreso: progreso,
@@ -2805,7 +2817,7 @@ class _AreaComunidadSheet extends ConsumerWidget {
                           onQuitar: () => onQuitar(item),
                         ),
                     ],
-                    if (puedeEditar && asignados.isNotEmpty) ...[
+                    if (puedeEditar && cumplidos.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       FilledButton.icon(
                         onPressed: () => onAgregar(progreso),

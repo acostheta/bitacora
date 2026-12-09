@@ -57,6 +57,33 @@ class LogrosIndicadoresProgreso {
     return (totalCumplidos / totalIndicadores).clamp(0.0, 1.0).toDouble();
   }
 
+  LogroIndicadoresEtapa? get etapaMaxima {
+    if (etapas.isEmpty) return null;
+    for (final etapa in etapas) {
+      if (etapa.etapa.esMaximaInsignia) return etapa;
+    }
+    return etapas.last;
+  }
+
+  int get totalRequeridosCamino =>
+      etapas.fold(0, (total, etapa) => total + etapa.meta);
+
+  int get totalCumplidosCamino => etapas.fold(
+    0,
+    (total, etapa) => total + etapa.cumplidos.clamp(0, etapa.meta),
+  );
+
+  int get restantesCamino {
+    final restantes = totalRequeridosCamino - totalCumplidosCamino;
+    return restantes < 0 ? 0 : restantes;
+  }
+
+  double get porcentajeCamino {
+    final total = totalRequeridosCamino;
+    if (total == 0) return 0;
+    return (totalCumplidosCamino / total).clamp(0.0, 1.0).toDouble();
+  }
+
   LogroIndicadoresEtapa? get etapaActual {
     if (etapas.isEmpty) return null;
     for (final etapa in etapas) {
