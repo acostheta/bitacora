@@ -308,6 +308,7 @@ Los indicadores salen de `binarios/Indicadores-de-Logro-ASV.pdf` y están transc
 - Se pueden desmarcar y editar indicadores con mensaje de confirmación.
 - Si una etapa ya completada baja de su meta, se reabre y las etapas posteriores quedan bloqueadas hasta completarla de nuevo.
 - En la vista de otra rama, los indicadores se muestran en solo lectura.
+- En Comunidad, **Mis logros** usa una vista de constelación: la etapa seleccionada al centro y las seis áreas de desarrollo como burbujas con su progreso `cumplidos/total`. Cada burbuja abre el mosaico de indicadores de esa área y etapa. Se cambia de etapa con el sendero, las flechas o deslizando.
 
 | Unidad | Indicadores | Etapas de la app |
 |---|---:|---:|

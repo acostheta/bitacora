@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -24,6 +26,20 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
   String? _areaSeleccionada;
   _FiltroEstado _filtroEstado = _FiltroEstado.disponibles;
   bool _vistaLista = false;
+  late final PageController _constelacionController;
+  bool _constelacionInicializada = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _constelacionController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _constelacionController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +95,18 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
             final bloqueado = !puedeEditar || controllerState.isLoading;
 
             if (!_vistaLista) {
+              if (rama == RamaScout.comunidad) {
+                return _buildConstelacionComunidad(
+                  context: context,
+                  progreso: progreso,
+                  actual: actual,
+                  seleccionada: seleccionada,
+                  actualIndex: actualIndex,
+                  selectedIndex: selectedIndex,
+                  puedeEditar: puedeEditar,
+                  bloqueado: bloqueado,
+                );
+              }
               return _buildMosaico(
                 context: context,
                 progreso: progreso,
@@ -306,10 +334,227 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
     );
   }
 
+  Widget _buildConstelacionComunidad({
+    required BuildContext context,
+    required LogrosIndicadoresProgreso progreso,
+    required LogroIndicadoresEtapa? actual,
+    required LogroIndicadoresEtapa seleccionada,
+    required int actualIndex,
+    required int selectedIndex,
+    required bool puedeEditar,
+    required bool bloqueado,
+  }) {
+    if (!_constelacionInicializada) {
+      _constelacionInicializada = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_constelacionController.hasClients) {
+          _constelacionController.jumpToPage(selectedIndex);
+        }
+      });
+    }
+    final editable = puedeEditar && !bloqueado;
+
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        _StageTrail(
+          progreso: progreso,
+          seleccionadaId: seleccionada.etapa.id,
+          actualId: actual?.etapa.id,
+          onTap: (etapaId) {
+            final index = progreso.etapas.indexWhere(
+              (item) => item.etapa.id == etapaId,
+            );
+            if (index < 0) return;
+            setState(() => _etapaSeleccionadaId = etapaId);
+            if (_constelacionController.hasClients) {
+              _constelacionController.animateToPage(
+                index,
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOut,
+              );
+            }
+          },
+        ),
+        const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final pageHeight =
+                constraints.maxWidth < 600
+                    ? (constraints.maxWidth * 1.10).clamp(380.0, 500.0)
+                    : 560.0;
+            return SizedBox(
+              height: pageHeight,
+              child: Stack(
+                children: [
+                  PageView.builder(
+                    controller: _constelacionController,
+                    itemCount: progreso.etapas.length,
+                    onPageChanged: (index) {
+                      final id = progreso.etapas[index].etapa.id;
+                      if (_etapaSeleccionadaId != id) {
+                        setState(() => _etapaSeleccionadaId = id);
+                      }
+                    },
+                    itemBuilder: (context, index) {
+                      final etapa = progreso.etapas[index];
+                      return _ComunidadConstelacionPage(
+                        progreso: progreso,
+                        etapa: etapa,
+                        puedeEditar: editable,
+                        onArea:
+                            (area) => _abrirAreaComunidad(
+                              progreso: progreso,
+                              etapa: etapa,
+                              area: area,
+                              puedeEditar: editable,
+                            ),
+                        onCatalogo:
+                            () => _abrirCatalogo(
+                              progreso,
+                              etapa,
+                              puedeEditar: editable,
+                            ),
+                      );
+                    },
+                  ),
+                  Positioned(
+                    top: 4,
+                    left: 4,
+                    child: IconButton.filledTonal(
+                      tooltip: 'Etapa anterior',
+                      onPressed:
+                          selectedIndex > 0
+                              ? () {
+                                final index = selectedIndex - 1;
+                                setState(
+                                  () =>
+                                      _etapaSeleccionadaId =
+                                          progreso.etapas[index].etapa.id,
+                                );
+                                if (_constelacionController.hasClients) {
+                                  _constelacionController.animateToPage(
+                                    index,
+                                    duration: const Duration(milliseconds: 280),
+                                    curve: Curves.easeOut,
+                                  );
+                                }
+                              }
+                              : null,
+                      icon: const Icon(Icons.chevron_left),
+                    ),
+                  ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: IconButton.filledTonal(
+                      tooltip: 'Etapa siguiente',
+                      onPressed:
+                          selectedIndex < progreso.etapas.length - 1
+                              ? () {
+                                final index = selectedIndex + 1;
+                                setState(
+                                  () =>
+                                      _etapaSeleccionadaId =
+                                          progreso.etapas[index].etapa.id,
+                                );
+                                if (_constelacionController.hasClients) {
+                                  _constelacionController.animateToPage(
+                                    index,
+                                    duration: const Duration(milliseconds: 280),
+                                    curve: Curves.easeOut,
+                                  );
+                                }
+                              }
+                              : null,
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        if (!puedeEditar) ...[
+          const SizedBox(height: 8),
+          const _NoticeCard(
+            icon: Icons.lock_outline,
+            message:
+                'Solo lectura: tu perfil pertenece a otra rama. Puedes ver la constelación, pero no editarla.',
+          ),
+        ] else if (selectedIndex > actualIndex) ...[
+          const SizedBox(height: 8),
+          const _NoticeCard(
+            icon: Icons.lock_clock_outlined,
+            message:
+                'Etapa futura: puedes reservar indicadores con fecha meta. La fecha real se registra cuando sea la etapa actual.',
+          ),
+        ],
+        const SizedBox(height: 12),
+        if (editable)
+          FilledButton.icon(
+            onPressed:
+                () => _abrirCatalogo(
+                  progreso,
+                  seleccionada,
+                  puedeEditar: editable,
+                ),
+            icon: const Icon(Icons.grid_view_rounded),
+            label: const Text('Ver catálogo de indicadores'),
+          ),
+        const SizedBox(height: 12),
+        Text(
+          'Toca un área para ver su mosaico de indicadores y agregar los que quieras cumplir en esta etapa.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _abrirAreaComunidad({
+    required LogrosIndicadoresProgreso progreso,
+    required LogroIndicadoresEtapa etapa,
+    required String area,
+    required bool puedeEditar,
+  }) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder:
+          (context) => FractionallySizedBox(
+            heightFactor: 0.94,
+            child: _AreaComunidadSheet(
+              etapaId: etapa.etapa.id,
+              area: area,
+              puedeEditar: puedeEditar,
+              onEditar:
+                  (item, p) => _abrirFormulario(
+                    item: item,
+                    progreso: p,
+                    etapaInicialId: etapa.etapa.id,
+                  ),
+              onMarcar: _marcarLogrado,
+              onDesmarcar: _desmarcar,
+              onQuitar: _quitar,
+              onAgregar:
+                  (p) => _abrirCatalogo(
+                    p,
+                    etapa,
+                    puedeEditar: puedeEditar,
+                    areaInicial: area,
+                  ),
+            ),
+          ),
+    );
+  }
+
   Future<void> _abrirCatalogo(
     LogrosIndicadoresProgreso progreso,
     LogroIndicadoresEtapa etapa, {
     required bool puedeEditar,
+    String? areaInicial,
   }) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -321,6 +566,7 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
             heightFactor: 0.92,
             child: _CatalogoSheet(
               etapaSeleccionadaId: etapa.etapa.id,
+              areaInicial: areaInicial,
               puedeEditar: puedeEditar,
               onAsignar:
                   (item, p) => _abrirFormulario(
@@ -1457,6 +1703,315 @@ class _SquareProgressPainter extends CustomPainter {
   }
 }
 
+class _ComunidadConstelacionPage extends StatelessWidget {
+  const _ComunidadConstelacionPage({
+    required this.progreso,
+    required this.etapa,
+    required this.puedeEditar,
+    required this.onArea,
+    required this.onCatalogo,
+  });
+
+  final LogrosIndicadoresProgreso progreso;
+  final LogroIndicadoresEtapa etapa;
+  final bool puedeEditar;
+  final void Function(String area) onArea;
+  final VoidCallback onCatalogo;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final totalPorArea = <String, int>{};
+    for (final item in progreso.catalogo) {
+      totalPorArea.update(
+        item.indicador.area,
+        (value) => value + 1,
+        ifAbsent: () => 1,
+      );
+    }
+    final asignadosPorArea = <String, List<IndicadorEstado>>{};
+    for (final item in etapa.indicadores) {
+      asignadosPorArea.putIfAbsent(item.indicador.area, () => []).add(item);
+    }
+    final areas = progreso.areas;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+        final minSide = math.min(width, height);
+        final centerSize = (minSide * 0.30).clamp(108.0, 150.0);
+        final bubbleSize = (minSide * 0.18).clamp(62.0, 90.0);
+        final center = Offset(width / 2, height / 2);
+        final radiusX = width * 0.35;
+        final radiusY = height * 0.33;
+
+        final bubbleCenters = <Offset>[];
+        for (var i = 0; i < areas.length; i++) {
+          final angle = -math.pi / 2 + i * math.pi / 3;
+          bubbleCenters.add(
+            Offset(
+              center.dx + math.cos(angle) * radiusX,
+              center.dy + math.sin(angle) * radiusY,
+            ),
+          );
+        }
+
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _ConstelacionLinesPainter(
+                  center: center,
+                  bubbles: bubbleCenters,
+                  color: theme.colorScheme.outlineVariant,
+                ),
+              ),
+            ),
+            Positioned(
+              left: center.dx - centerSize / 2,
+              top: center.dy - centerSize / 2,
+              child: Semantics(
+                button: true,
+                label:
+                    '${etapa.etapa.nombre}. '
+                    '${etapa.cumplidos} de ${etapa.meta} indicadores cumplidos.',
+                child: GestureDetector(
+                  onTap: onCatalogo,
+                  child: _InsigniaProgress(
+                    value: etapa.porcentaje,
+                    size: centerSize,
+                    inset: centerSize * 0.12,
+                    strokeWidth: 7,
+                    radius: centerSize * 0.22,
+                    child: StageInsignia(
+                      etapa: etapa.etapa,
+                      size: centerSize * 0.72,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: center.dx - 45,
+              top: center.dy + centerSize / 2 + 4,
+              child: _CenterProgressPill(progreso: etapa),
+            ),
+            for (var i = 0; i < areas.length; i++)
+              Positioned(
+                left: bubbleCenters[i].dx - (bubbleSize + 18) / 2,
+                top: bubbleCenters[i].dy - bubbleSize / 2,
+                child: _AreaBubble(
+                  area: areas[i],
+                  total: totalPorArea[areas[i]] ?? 0,
+                  asignados: (asignadosPorArea[areas[i]] ?? const []).length,
+                  cumplidos:
+                      (asignadosPorArea[areas[i]] ?? const [])
+                          .where((item) => item.cumplido)
+                          .length,
+                  size: bubbleSize,
+                  onTap: () => onArea(areas[i]),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CenterProgressPill extends StatelessWidget {
+  const _CenterProgressPill({required this.progreso});
+
+  final LogroIndicadoresEtapa progreso;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: 90,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        '${progreso.cumplidos}/${progreso.meta}',
+        textAlign: TextAlign.center,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _AreaBubble extends StatelessWidget {
+  const _AreaBubble({
+    required this.area,
+    required this.total,
+    required this.asignados,
+    required this.cumplidos,
+    required this.size,
+    required this.onTap,
+  });
+
+  final String area;
+  final int total;
+  final int asignados;
+  final int cumplidos;
+  final double size;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = _areaColor(area);
+    final tieneAsignados = asignados > 0;
+    final progreso = total == 0 ? 0.0 : (cumplidos / total).clamp(0.0, 1.0);
+
+    return Semantics(
+      button: true,
+      label:
+          '$area. $cumplidos de $total cumplidos. '
+          '$asignados asignados a esta etapa.',
+      child: SizedBox(
+        width: size + 18,
+        child: Column(
+          children: [
+            SizedBox(
+              width: size,
+              height: size,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  SizedBox.expand(
+                    child: CircularProgressIndicator(
+                      value: progreso,
+                      strokeWidth: 4,
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
+                      color: color,
+                    ),
+                  ),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: onTap,
+                      customBorder: const CircleBorder(),
+                      child: Container(
+                        width: size - 10,
+                        height: size - 10,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: color.withValues(
+                            alpha: tieneAsignados ? 0.16 : 0.07,
+                          ),
+                          border: Border.all(
+                            color: color.withValues(
+                              alpha: tieneAsignados ? 0.65 : 0.22,
+                            ),
+                            width: 1.2,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              tieneAsignados ? _areaIcon(area) : Icons.add,
+                              color:
+                                  tieneAsignados
+                                      ? color
+                                      : color.withValues(alpha: 0.55),
+                              size: size * 0.26,
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              '$cumplidos/$total',
+                              style: TextStyle(
+                                fontSize: size * 0.14,
+                                fontWeight: FontWeight.w700,
+                                color:
+                                    tieneAsignados
+                                        ? color
+                                        : theme.colorScheme.outline,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              area,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontSize: 10,
+                height: 1.1,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ConstelacionLinesPainter extends CustomPainter {
+  const _ConstelacionLinesPainter({
+    required this.center,
+    required this.bubbles,
+    required this.color,
+  });
+
+  final Offset center;
+  final List<Offset> bubbles;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint =
+        Paint()
+          ..color = color.withValues(alpha: 0.55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..strokeCap = StrokeCap.round;
+
+    for (final bubble in bubbles) {
+      final delta = bubble - center;
+      final length = delta.distance;
+      if (length <= 0) continue;
+      final direction = delta / length;
+      var distance = 0.0;
+      while (distance < length) {
+        final end = math.min(distance + 5, length);
+        canvas.drawLine(
+          center + direction * distance,
+          center + direction * end,
+          paint,
+        );
+        distance += 9;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConstelacionLinesPainter oldDelegate) {
+    return oldDelegate.center != center ||
+        oldDelegate.color != color ||
+        oldDelegate.bubbles != bubbles;
+  }
+}
+
 class _StageTrail extends StatelessWidget {
   const _StageTrail({
     required this.progreso,
@@ -1473,7 +2028,7 @@ class _StageTrail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 130,
+      height: 144,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: progreso.etapas.length,
@@ -1983,10 +2538,255 @@ class _LeyendaItem extends StatelessWidget {
   }
 }
 
+class _AreaComunidadSheet extends ConsumerWidget {
+  const _AreaComunidadSheet({
+    required this.etapaId,
+    required this.area,
+    required this.puedeEditar,
+    required this.onEditar,
+    required this.onMarcar,
+    required this.onDesmarcar,
+    required this.onQuitar,
+    required this.onAgregar,
+  });
+
+  final String etapaId;
+  final String area;
+  final bool puedeEditar;
+  final void Function(IndicadorEstado item, LogrosIndicadoresProgreso progreso)
+  onEditar;
+  final void Function(IndicadorEstado item, LogrosIndicadoresProgreso progreso)
+  onMarcar;
+  final void Function(IndicadorEstado item) onDesmarcar;
+  final void Function(IndicadorEstado item) onQuitar;
+  final void Function(LogrosIndicadoresProgreso progreso) onAgregar;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final progresoAsync = ref.watch(logrosProgresoProvider);
+
+    return progresoAsync.when(
+      loading:
+          () => _shell(theme, const Center(child: CircularProgressIndicator())),
+      error:
+          (error, _) => _shell(
+            theme,
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(AppException.from(error).message),
+              ),
+            ),
+          ),
+      data: (progreso) {
+        final etapa = _etapaDe(progreso, etapaId) ?? progreso.etapaActual;
+        if (etapa == null) return const SizedBox.shrink();
+
+        final color = _areaColor(area);
+        final total =
+            progreso.catalogo
+                .where((item) => item.indicador.area == area)
+                .length;
+        final asignados =
+            etapa.indicadores
+                .where((item) => item.indicador.area == area)
+                .toList();
+        final cumplidos = asignados.where((item) => item.cumplido).length;
+        final porcentaje =
+            total == 0 ? 0.0 : (cumplidos / total).clamp(0.0, 1.0);
+
+        return _shell(
+          theme,
+          Column(
+            children: [
+              const SizedBox(height: 8),
+              Container(
+                width: 42,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: color.withValues(alpha: 0.16),
+                      ),
+                      child: Icon(_areaIcon(area), color: color, size: 24),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            area,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            '${etapa.etapa.nombre} · $cumplidos/$total cumplidos '
+                            '· ${asignados.length} asignados',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Cerrar',
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: porcentaje,
+                    minHeight: 7,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                    color: color,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                  children: [
+                    if (asignados.isEmpty)
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Column(
+                            children: [
+                              Icon(
+                                _areaIcon(area),
+                                size: 34,
+                                color: color.withValues(alpha: 0.7),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Aún no hay indicadores de $area asignados a '
+                                '${etapa.etapa.nombre}.',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                              const SizedBox(height: 12),
+                              if (puedeEditar)
+                                FilledButton.tonalIcon(
+                                  onPressed: () => onAgregar(progreso),
+                                  icon: const Icon(Icons.add, size: 18),
+                                  label: const Text('Asignar indicadores'),
+                                ),
+                            ],
+                          ),
+                        ),
+                      )
+                    else ...[
+                      Text(
+                        'Mosaico del área',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final size = ((constraints.maxWidth - 30) / 4).clamp(
+                            54.0,
+                            84.0,
+                          );
+                          return Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              for (final item in asignados)
+                                _MosaicoTile(
+                                  item: item,
+                                  size: size,
+                                  onTap:
+                                      puedeEditar
+                                          ? () => onEditar(item, progreso)
+                                          : null,
+                                ),
+                              if (puedeEditar)
+                                _MosaicoTile.empty(
+                                  size: size,
+                                  onTap: () => onAgregar(progreso),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      const _MosaicoLeyenda(),
+                      const SizedBox(height: 18),
+                      Text(
+                        'Detalle de indicadores',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      for (final item in asignados)
+                        _IndicadorTile(
+                          item: item,
+                          progreso: progreso,
+                          etapaActualId: progreso.etapaActual?.etapa.id,
+                          puedeEditar: puedeEditar,
+                          onAsignar: () => onEditar(item, progreso),
+                          onMarcar: () => onMarcar(item, progreso),
+                          onEditar: () => onEditar(item, progreso),
+                          onDesmarcar: () => onDesmarcar(item),
+                          onQuitar: () => onQuitar(item),
+                        ),
+                    ],
+                    if (puedeEditar && asignados.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                        onPressed: () => onAgregar(progreso),
+                        icon: const Icon(Icons.grid_view_rounded),
+                        label: Text('Ver catálogo de $area'),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _shell(ThemeData theme, Widget child) {
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: child,
+    );
+  }
+}
+
 class _CatalogoSheet extends ConsumerStatefulWidget {
   const _CatalogoSheet({
     required this.etapaSeleccionadaId,
     required this.puedeEditar,
+    this.areaInicial,
     required this.onAsignar,
     required this.onMarcar,
     required this.onEditar,
@@ -1995,6 +2795,7 @@ class _CatalogoSheet extends ConsumerStatefulWidget {
   });
 
   final String etapaSeleccionadaId;
+  final String? areaInicial;
   final bool puedeEditar;
   final void Function(IndicadorEstado item, LogrosIndicadoresProgreso progreso)
   onAsignar;
@@ -2012,6 +2813,12 @@ class _CatalogoSheet extends ConsumerStatefulWidget {
 class _CatalogoSheetState extends ConsumerState<_CatalogoSheet> {
   String? _area;
   _FiltroEstado _filtro = _FiltroEstado.disponibles;
+
+  @override
+  void initState() {
+    super.initState();
+    _area = widget.areaInicial;
+  }
 
   @override
   Widget build(BuildContext context) {
