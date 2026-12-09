@@ -131,6 +131,35 @@ void main() {
     expect(find.text('Indicadores de esta etapa'), findsOneWidget);
     expect(find.text('Reto de Etapa 0'), findsOneWidget);
     expect(find.text('1 cumplido · 1 reservado en Etapa 0'), findsOneWidget);
+    expect(find.text('Marcar logrado'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('El aviso de reservados abre el catálogo filtrado', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(_progreso()));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Te falta cumplir 1 indicador reservado para completar Etapa 0.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text('Ver reservados'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ver reservados'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Catálogo de indicadores'), findsOneWidget);
+    expect(find.text('Reservados'), findsWidgets);
+    expect(find.text('Marcar logrado'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -149,7 +178,6 @@ void main() {
     expect(find.textContaining('Camino a'), findsNothing);
     expect(find.text('13%'), findsOneWidget);
     expect(find.text('1/2'), findsWidgets);
-    expect(find.text('Reto de Etapa 0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

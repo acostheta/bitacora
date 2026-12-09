@@ -353,6 +353,8 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
       });
     }
     final editable = puedeEditar && !bloqueado;
+    final pendientes =
+        seleccionada.indicadores.where((item) => !item.cumplido).toList();
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -472,6 +474,26 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
                 'Etapa futura: puedes reservar indicadores con fecha meta. La fecha real se registra cuando sea la etapa actual.',
           ),
         ],
+        if (selectedIndex == actualIndex &&
+            seleccionada.asignados >= seleccionada.meta &&
+            !seleccionada.completa) ...[
+          const SizedBox(height: 8),
+          _ReservadosPendientesCard(
+            etapa: seleccionada,
+            puedeEditar: editable,
+            onMarcar:
+                editable && pendientes.length == 1
+                    ? () => _marcarLogrado(pendientes.first, progreso)
+                    : null,
+            onVerReservados:
+                () => _abrirCatalogo(
+                  progreso,
+                  seleccionada,
+                  puedeEditar: editable,
+                  filtroInicial: _FiltroEstado.reservados,
+                ),
+          ),
+        ],
         const SizedBox(height: 12),
         _RetoComunidadCard(
           etapa: seleccionada,
@@ -537,6 +559,7 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
     LogroIndicadoresEtapa etapa, {
     required bool puedeEditar,
     String? areaInicial,
+    _FiltroEstado filtroInicial = _FiltroEstado.disponibles,
   }) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -549,6 +572,7 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
             child: _CatalogoSheet(
               etapaSeleccionadaId: etapa.etapa.id,
               areaInicial: areaInicial,
+              filtroInicial: filtroInicial,
               puedeEditar: puedeEditar,
               onAsignar:
                   (item, p) => _abrirFormulario(
@@ -1982,6 +2006,98 @@ class _ConstelacionLinesPainter extends CustomPainter {
   }
 }
 
+class _ReservadosPendientesCard extends StatelessWidget {
+  const _ReservadosPendientesCard({
+    required this.etapa,
+    required this.puedeEditar,
+    required this.onVerReservados,
+    this.onMarcar,
+  });
+
+  final LogroIndicadoresEtapa etapa;
+  final bool puedeEditar;
+  final VoidCallback onVerReservados;
+  final VoidCallback? onMarcar;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final pendientes =
+        etapa.indicadores.where((item) => !item.cumplido).toList();
+    if (pendientes.isEmpty) return const SizedBox.shrink();
+    final areas =
+        <String>{for (final item in pendientes) item.indicador.area}.toList();
+    final texto =
+        pendientes.length == 1
+            ? 'Te falta cumplir 1 indicador reservado para completar '
+                '${etapa.etapa.nombre}.'
+            : 'Te faltan cumplir ${pendientes.length} indicadores reservados '
+                'para completar ${etapa.etapa.nombre}.';
+
+    return Card(
+      color: theme.colorScheme.tertiaryContainer.withValues(alpha: 0.45),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.event_available_outlined,
+                  color: theme.colorScheme.tertiary,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        texto,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        pendientes.length == 1
+                            ? 'Ya está reservado en ${areas.join(', ')}. '
+                                'Márcalo como cumplido cuando lo termines.'
+                            : 'Ya están reservados en ${areas.join(', ')}. '
+                                'Márcalos como cumplidos cuando los termines.',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (puedeEditar)
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 4,
+                children: [
+                  if (onMarcar != null)
+                    FilledButton.icon(
+                      onPressed: onMarcar,
+                      icon: const Icon(Icons.check, size: 18),
+                      label: const Text('Marcar cumplido'),
+                    ),
+                  TextButton(
+                    onPressed: onVerReservados,
+                    child: const Text('Ver reservados'),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _RetoComunidadCard extends StatelessWidget {
   const _RetoComunidadCard({required this.etapa, this.esFutura = false});
 
@@ -2959,6 +3075,7 @@ class _CatalogoSheet extends ConsumerStatefulWidget {
     required this.etapaSeleccionadaId,
     required this.puedeEditar,
     this.areaInicial,
+    this.filtroInicial = _FiltroEstado.disponibles,
     required this.onAsignar,
     required this.onMarcar,
     required this.onEditar,
@@ -2968,6 +3085,7 @@ class _CatalogoSheet extends ConsumerStatefulWidget {
 
   final String etapaSeleccionadaId;
   final String? areaInicial;
+  final _FiltroEstado filtroInicial;
   final bool puedeEditar;
   final void Function(IndicadorEstado item, LogrosIndicadoresProgreso progreso)
   onAsignar;
@@ -2984,12 +3102,13 @@ class _CatalogoSheet extends ConsumerStatefulWidget {
 
 class _CatalogoSheetState extends ConsumerState<_CatalogoSheet> {
   String? _area;
-  _FiltroEstado _filtro = _FiltroEstado.disponibles;
+  late _FiltroEstado _filtro;
 
   @override
   void initState() {
     super.initState();
     _area = widget.areaInicial;
+    _filtro = widget.filtroInicial;
   }
 
   @override
