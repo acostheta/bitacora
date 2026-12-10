@@ -29,8 +29,10 @@ class AuthRepository {
     required String password,
     required String nombres,
     required String apellidos,
+    required String fechaNacimiento,
+    required String rol,
     required String unidadId,
-    required String subgrupoId,
+    required String? subgrupoId,
   }) {
     return _run(
       () => _client.auth.signUp(
@@ -39,8 +41,10 @@ class AuthRepository {
         data: {
           'nombres': nombres.trim(),
           'apellidos': apellidos.trim(),
+          'fecha_nacimiento': fechaNacimiento,
+          'rol': rol,
           'unidad_id': unidadId,
-          'subgrupo_id': subgrupoId,
+          if (subgrupoId != null) 'subgrupo_id': subgrupoId,
         },
       ),
     );

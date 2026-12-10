@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -86,6 +87,17 @@ class _ProfileBody extends ConsumerWidget {
                   icon: Icons.flag_outlined,
                   label: 'Rama',
                   value: profile.rama?.label ?? 'Sin asignar',
+                ),
+                const Divider(height: 1),
+                _InfoTile(
+                  icon: Icons.cake_outlined,
+                  label: 'Nacimiento',
+                  value:
+                      profile.fechaNacimiento == null
+                          ? 'Sin registrar'
+                          : DateFormat(
+                            'dd/MM/yyyy',
+                          ).format(profile.fechaNacimiento!),
                 ),
                 const Divider(height: 1),
                 _SubgrupoTile(profile: profile),

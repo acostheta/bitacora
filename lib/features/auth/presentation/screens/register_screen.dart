@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/constants/enums.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -24,6 +25,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _confirmController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  RolUsuario _rol = RolUsuario.joven;
+  DateTime? _fechaNacimiento;
   UnidadRegistroModel? _unidad;
   EquipoRegistroModel? _equipo;
   bool _unidadError = false;
@@ -45,8 +48,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       setState(() => _unidadError = true);
       return;
     }
-    final equipo = _equipo ?? _unidad!.equipoPorDefecto;
-    if (equipo == null) {
+    final esJoven = _rol == RolUsuario.joven;
+    final equipo = esJoven ? (_equipo ?? _unidad!.equipoPorDefecto) : null;
+    if (esJoven && equipo == null) {
       setState(() => _equipoError = true);
       return;
     }
@@ -58,8 +62,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           password: _passwordController.text,
           nombres: _nombresController.text,
           apellidos: _apellidosController.text,
+          fechaNacimiento: DateFormat('yyyy-MM-dd').format(_fechaNacimiento!),
+          rol: _rol.dbValue,
           unidadId: _unidad!.id,
-          subgrupoId: equipo.id,
+          subgrupoId: equipo?.id,
         );
 
     if (!mounted) return;
@@ -135,8 +141,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Regístrate con tu correo, elige tu unidad y tu pequeño '
-                      'equipo. Tu cuenta se activa al instante.',
+                      'Regístrate con tu correo, elige tu unidad y, si eres '
+                      'joven, tu pequeño equipo. Indica tu fecha de nacimiento '
+                      'y si tu cuenta es de joven o adulto.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
                     ),
@@ -172,6 +179,94 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           return 'Ingresa tus apellidos.';
                         }
                         return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Tipo de cuenta',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SegmentedButton<RolUsuario>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(
+                          value: RolUsuario.joven,
+                          label: Text('Joven'),
+                          icon: Icon(Icons.emoji_people_outlined),
+                        ),
+                        ButtonSegment(
+                          value: RolUsuario.adulto,
+                          label: Text('Adulto'),
+                          icon: Icon(Icons.supervisor_account_outlined),
+                        ),
+                      ],
+                      selected: {_rol},
+                      onSelectionChanged: (selection) {
+                        final next = selection.first;
+                        setState(() {
+                          _rol = next;
+                          if (next == RolUsuario.adulto) {
+                            _equipo = null;
+                            _equipoError = false;
+                          } else if (_unidad != null) {
+                            _equipo = _unidad!.equipoPorDefecto;
+                          }
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _rol == RolUsuario.joven
+                          ? 'Los jóvenes eligen unidad y pequeño equipo.'
+                          : 'Los adultos eligen unidad y no tienen pequeño equipo.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 12),
+                    FormField<DateTime>(
+                      initialValue: _fechaNacimiento,
+                      validator: (value) {
+                        if (value == null) {
+                          return 'Selecciona tu fecha de nacimiento.';
+                        }
+                        return null;
+                      },
+                      builder: (field) {
+                        return InkWell(
+                          onTap: () async {
+                            final now = DateTime.now();
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate:
+                                  _fechaNacimiento ??
+                                  DateTime(now.year - 15, now.month, now.day),
+                              firstDate: DateTime(1900),
+                              lastDate: now,
+                              helpText: 'Fecha de nacimiento',
+                              cancelText: 'Cancelar',
+                              confirmText: 'Aceptar',
+                            );
+                            if (picked == null) return;
+                            setState(() => _fechaNacimiento = picked);
+                            field.didChange(picked);
+                          },
+                          child: InputDecorator(
+                            decoration: InputDecoration(
+                              labelText: 'Fecha de nacimiento',
+                              prefixIcon: const Icon(Icons.cake_outlined),
+                              errorText: field.errorText,
+                            ),
+                            child: Text(
+                              _fechaNacimiento == null
+                                  ? 'Selecciona tu fecha'
+                                  : DateFormat(
+                                    'dd/MM/yyyy',
+                                  ).format(_fechaNacimiento!),
+                            ),
+                          ),
+                        );
                       },
                     ),
                     const SizedBox(height: 12),
@@ -249,7 +344,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 ),
                               ),
                             ],
-                            if (_unidad != null) ...[
+                            if (_unidad != null &&
+                                _rol == RolUsuario.joven) ...[
                               const SizedBox(height: 16),
                               Text(
                                 'Elige tu pequeño equipo',

@@ -397,6 +397,78 @@ async function updateUserAsAdult(
   return { error: null, success: "Cambios guardados." };
 }
 
+export async function assignTeamAction(
+  _prevState: UserFormState,
+  formData: FormData,
+): Promise<UserFormState> {
+  const session = await requireStaff();
+  const actor = session.profile;
+
+  if (actor.rol === "joven") {
+    return { error: "Los líderes no pueden asignar equipos." };
+  }
+
+  const userId = String(formData.get("id") ?? "");
+  const subgrupoId = String(formData.get("subgrupo_id") ?? "");
+  if (!userId || !subgrupoId) {
+    return { error: "Elige un equipo." };
+  }
+
+  const target = await getProfileById(userId);
+  if (!target || target.rol !== "joven") {
+    return { error: "Solo los jóvenes se asignan a un equipo." };
+  }
+
+  if (
+    actor.rol === "adulto" &&
+    target.unidad_id !== actor.unidad_id
+  ) {
+    return { error: "Ese joven no pertenece a tu unidad." };
+  }
+
+  const equipo = await fetchEquipo(subgrupoId);
+  if (!equipo || equipo.unidad_id !== target.unidad_id) {
+    return { error: "El equipo no pertenece a la unidad del joven." };
+  }
+
+  if (equipo.id === target.subgrupo_id) {
+    return { error: null, success: "Sin cambios." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ subgrupo_id: equipo.id })
+    .eq("id", target.id)
+    .select("id");
+
+  if (error) {
+    return { error: humanizeDbError(error.message) };
+  }
+  if (!data || data.length === 0) {
+    return { error: "No se pudo actualizar el equipo." };
+  }
+
+  await recordAudit({
+    actor,
+    accion: "usuario.asignar_equipo",
+    entidad: "profiles",
+    entidadId: target.id,
+    detalle: {
+      antes: { subgrupo_id: target.subgrupo_id },
+      despues: { subgrupo_id: equipo.id },
+    },
+  });
+
+  revalidatePath("/usuarios");
+  revalidatePath(`/usuarios/${target.id}`);
+  revalidatePath("/unidades");
+  revalidatePath(`/unidades/${target.unidad_id}`);
+  updateTag("unidades");
+
+  return { error: null, success: "Equipo actualizado." };
+}
+
 export async function resetPasswordAction(
   _prevState: UserFormState,
   formData: FormData,

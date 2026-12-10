@@ -61,8 +61,10 @@ class AuthController extends AsyncNotifier<void> {
     required String password,
     required String nombres,
     required String apellidos,
+    required String fechaNacimiento,
+    required String rol,
     required String unidadId,
-    required String subgrupoId,
+    required String? subgrupoId,
   }) async {
     state = const AsyncLoading();
     AuthResponse? response;
@@ -74,6 +76,8 @@ class AuthController extends AsyncNotifier<void> {
             password: password,
             nombres: nombres,
             apellidos: apellidos,
+            fechaNacimiento: fechaNacimiento,
+            rol: rol,
             unidadId: unidadId,
             subgrupoId: subgrupoId,
           );

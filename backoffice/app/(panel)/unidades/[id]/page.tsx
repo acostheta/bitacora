@@ -27,6 +27,7 @@ import { ProgressBar } from "@/features/progreso/components/progreso-cards";
 import { getEtapasActuales } from "@/features/logros/etapas-actuales";
 import { DeleteEquipoForm } from "@/features/unidades/components/delete-forms";
 import { EquipoForm } from "@/features/unidades/components/equipo-form";
+import { TeamAssignmentForm } from "@/features/usuarios/components/team-assignment-form";
 import {
   contarMiembrosEquipo,
   getUnidad,
@@ -285,6 +286,9 @@ export default async function UnidadDetailPage({
             {esAdmin
               ? "Adultos y jóvenes asignados a esta unidad."
               : "Jóvenes de tu unidad."}
+            {muestraEquipos && puedeGestionarEquipos
+              ? " Cambia el equipo o patrulla desde la columna Equipo."
+              : ""}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -339,8 +343,22 @@ export default async function UnidadDetailPage({
                         </div>
                       </TD>
                       {muestraEquipos ? (
-                        <TD className="text-muted-foreground">
-                          {miembro.subgrupo?.nombre ?? "—"}
+                        <TD>
+                          {miembro.rol === "joven" && puedeGestionarEquipos ? (
+                            <TeamAssignmentForm
+                              userId={miembro.id}
+                              teamId={miembro.subgrupo_id ?? ""}
+                              teams={equipos.map((equipo) => ({
+                                id: equipo.id,
+                                nombre: equipo.nombre,
+                                esSinAsignar: equipo.es_sin_asignar,
+                              }))}
+                            />
+                          ) : (
+                            <span className="text-muted-foreground">
+                              {miembro.subgrupo?.nombre ?? "—"}
+                            </span>
+                          )}
                         </TD>
                       ) : null}
                       <TD>
