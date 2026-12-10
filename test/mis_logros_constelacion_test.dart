@@ -131,7 +131,7 @@ void main() {
     expect(find.text('Indicadores de esta etapa'), findsOneWidget);
     expect(find.text('Reto de Etapa 0'), findsOneWidget);
     expect(find.text('1 cumplido · 1 reservado en Etapa 0'), findsOneWidget);
-    expect(find.text('Marcar logrado'), findsOneWidget);
+    expect(find.text('Marcar logrado'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -159,7 +159,29 @@ void main() {
 
     expect(find.text('Registrar indicadores'), findsOneWidget);
     expect(find.text('Reservados'), findsWidgets);
-    expect(find.text('Marcar logrado'), findsOneWidget);
+    expect(find.text('Marcar logrado'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('La etapa muestra la lista de indicadores reservados', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(_progreso()));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Reservados en Etapa 0'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('Reservados en Etapa 0'), findsOneWidget);
+    expect(find.text('1 indicador reservado para esta etapa.'), findsOneWidget);
+    expect(find.text('Indicador Corporalidad 1'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

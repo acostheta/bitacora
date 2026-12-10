@@ -499,6 +499,45 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
           etapa: seleccionada,
           esFutura: selectedIndex > actualIndex,
         ),
+        if (pendientes.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            'Reservados en ${seleccionada.etapa.nombre}',
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            pendientes.length == 1
+                ? '1 indicador reservado para esta etapa.'
+                : '${pendientes.length} indicadores reservados para esta etapa.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          for (final item in pendientes)
+            _IndicadorTile(
+              item: item,
+              progreso: progreso,
+              etapaActualId: actual?.etapa.id,
+              puedeEditar: editable,
+              onAsignar:
+                  () => _abrirFormulario(
+                    item: item,
+                    progreso: progreso,
+                    etapaInicialId: item.etapaId ?? seleccionada.etapa.id,
+                  ),
+              onMarcar: () => _marcarLogrado(item, progreso),
+              onEditar:
+                  () => _abrirFormulario(
+                    item: item,
+                    progreso: progreso,
+                    etapaInicialId: item.etapaId ?? seleccionada.etapa.id,
+                  ),
+              onDesmarcar: () => _desmarcar(item),
+              onQuitar: () => _quitar(item),
+            ),
+        ],
         const SizedBox(height: 12),
         if (editable)
           FilledButton.icon(
