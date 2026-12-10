@@ -72,7 +72,9 @@ export default async function SinAccesoPage({
               Volver al inicio
             </Link>
             <form action={logoutAction}>
-              <Button variant="ghost">Cerrar sesión</Button>
+              <Button type="submit" variant="ghost">
+                Cerrar sesión
+              </Button>
             </form>
           </div>
         </CardContent>

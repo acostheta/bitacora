@@ -39,7 +39,7 @@ export default async function PanelLayout({
               </div>
             </div>
             <form action={logoutAction}>
-              <Button variant="ghost" size="sm">
+              <Button type="submit" variant="ghost" size="sm">
                 Salir
               </Button>
             </form>

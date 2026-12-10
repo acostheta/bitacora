@@ -69,7 +69,7 @@ export function Sidebar({
         </div>
 
         <form action={logoutAction}>
-          <Button variant="outline" size="sm" className="w-full">
+          <Button type="submit" variant="outline" size="sm" className="w-full">
             Cerrar sesión
           </Button>
         </form>
