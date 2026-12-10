@@ -494,11 +494,6 @@ class _MisLogrosScreenState extends ConsumerState<MisLogrosScreen> {
                 ),
           ),
         ],
-        const SizedBox(height: 12),
-        _RetoComunidadCard(
-          etapa: seleccionada,
-          esFutura: selectedIndex > actualIndex,
-        ),
         if (pendientes.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(
@@ -2158,82 +2153,6 @@ class _ReservadosPendientesCard extends StatelessWidget {
   }
 }
 
-class _RetoComunidadCard extends StatelessWidget {
-  const _RetoComunidadCard({required this.etapa, this.esFutura = false});
-
-  final LogroIndicadoresEtapa etapa;
-  final bool esFutura;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: theme.colorScheme.primaryContainer,
-              ),
-              child: Icon(
-                Icons.flag_outlined,
-                color: theme.colorScheme.primary,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Reto de ${etapa.etapa.nombre}',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: '${etapa.meta}',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        TextSpan(
-                          text: ' indicadores para completar la etapa.',
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    esFutura
-                        ? 'Se desbloquea al completar la etapa anterior. '
-                            'Mientras tanto puedes ir eligiendo indicadores.'
-                        : 'Tú eliges cómo: puedes combinarlos de cualquier '
-                            'área. Las áreas no tienen cuota.',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _ComunidadCaminoCard extends StatelessWidget {
   const _ComunidadCaminoCard({
     required this.progreso,
@@ -2967,50 +2886,6 @@ class _AreaComunidadPage extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: color.withValues(alpha: 0.14),
-                        ),
-                        child: Icon(
-                          Icons.flag_outlined,
-                          color: color,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Reto de ${etapa.etapa.nombre}',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${etapa.meta} indicadores para completar la etapa. '
-                              'Tú eliges cómo: puedes combinarlos de cualquier área.',
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
               Text(
                 'Tu avance en $area',
                 style: theme.textTheme.titleMedium?.copyWith(

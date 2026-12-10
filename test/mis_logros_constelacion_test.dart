@@ -129,7 +129,6 @@ void main() {
 
     expect(find.text('Tu avance en Corporalidad'), findsOneWidget);
     expect(find.text('Indicadores de esta etapa'), findsOneWidget);
-    expect(find.text('Reto de Etapa 0'), findsOneWidget);
     expect(find.text('1 cumplido · 1 reservado en Etapa 0'), findsOneWidget);
     expect(find.text('Marcar logrado'), findsWidgets);
     expect(tester.takeException(), isNull);
@@ -174,7 +173,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text('Reservados en Etapa 0'),
+      find.text('Indicador Corporalidad 1'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
