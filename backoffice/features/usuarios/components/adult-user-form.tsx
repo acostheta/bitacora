@@ -8,7 +8,12 @@ import { Alert } from "@/components/ui/alert";
 import { Field } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
-import type { Profile, Subgrupo } from "@/lib/types";
+import {
+  liderLabel,
+  puedeSerLider,
+  type Profile,
+  type Subgrupo,
+} from "@/lib/types";
 
 type EquipoOption = Pick<
   Subgrupo,
@@ -26,6 +31,11 @@ export function AdultUserForm({
     updateUserAction,
     { error: null },
   );
+
+  const rama = user.unidad?.tipo ?? user.rama;
+  const conRol = puedeSerLider(rama);
+  const nombreEquipo = rama === "tropa" ? "patrulla" : "equipo";
+  const rolLabel = liderLabel(rama);
 
   return (
     <form action={formAction} className="space-y-5">
@@ -64,6 +74,26 @@ export function AdultUserForm({
             ))}
           </Select>
         </Field>
+
+        {conRol ? (
+          <Field
+            label={`Rol en la ${nombreEquipo}`}
+            htmlFor="es_lider"
+            error={state.fieldErrors?.es_lider}
+            hint={`El ${rolLabel} puede entrar al backoffice para ver su ${nombreEquipo}.`}
+          >
+            <Select
+              id="es_lider"
+              name="es_lider"
+              defaultValue={String(user.es_lider)}
+            >
+              <option value="false">Sin rol</option>
+              <option value="true">{rolLabel}</option>
+            </Select>
+          </Field>
+        ) : (
+          <input type="hidden" name="es_lider" value="false" />
+        )}
       </div>
 
       <div className="flex items-center justify-end border-t border-border pt-4">

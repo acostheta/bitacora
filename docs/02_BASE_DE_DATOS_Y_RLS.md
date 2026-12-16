@@ -346,7 +346,7 @@ Todas son `security definer` y `stable` para evitar recursión de RLS.
 | `on_auth_user_email_updated` | `auth.users` | Sincroniza el email |
 | `profiles_set_updated_at` | `profiles` | Actualiza `updated_at` |
 | `profiles_validar_subgrupo` | `profiles` | Valida unidad, equipo, rama y liderazgo |
-| `profiles_proteger_campos` | `profiles` | Protege rol, unidad, rama, liderazgo y email. El adulto puede cambiar equipo y estado de jóvenes de su unidad |
+| `profiles_proteger_campos` | `profiles` | Protege rol, unidad, rama y email. El adulto puede cambiar equipo, estado y liderazgo de jóvenes de su unidad |
 | `unidades_set_updated_at` | `unidades` | Actualiza `updated_at` |
 | `unidades_crear_equipo_sin_asignar` | `unidades` | Crea el equipo “Sin asignar” |
 | `subgrupos_reasignar_antes_borrar` | `subgrupos` | Reasigna jóvenes a “Sin asignar” |

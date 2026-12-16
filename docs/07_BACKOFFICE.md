@@ -138,7 +138,8 @@ SUPABASE_SERVICE_ROLE_KEY
 | Usuarios | Todos, alta y edición total | Jóvenes de su unidad | Jóvenes de su equipo |
 | Alta de usuarios | Sí | No | No |
 | Estado y equipo del joven | Sí | Sí, su unidad | No |
-| Unidad y liderazgo | Sí | No | No |
+| Unidad | Sí | No | No |
+| Rol de liderazgo (Guía/Coordinador) | Sí | Sí, su unidad | No |
 | Reset de contraseña | Sí | No | No |
 | Catálogo | CRUD de etapas, pruebas e indicadores | Lectura | Lectura |
 | Evidencias | Todas, solo lectura | Su unidad, solo lectura | Su equipo, solo lectura |
@@ -153,6 +154,9 @@ Reglas:
 - El adulto no puede crear, editar ni eliminar evidencias.
 - El líder es solo lectura.
 - Un joven sin liderazgo no entra al backoffice.
+- El adulto puede asignar el rol de liderazgo de los jóvenes de su unidad: Guía en Tropa o Coordinador en Comunidad. Ese joven pasa a ser joven líder y puede entrar al backoffice para ver su patrulla/equipo.
+- En Manada y Clan no hay rol de liderazgo.
+- La vista Jóvenes del panel adulto no muestra la columna Alta.
 - Comunidad ahora tiene etapas e indicadores de logro; su avance se mide con logros.
 
 ## 7. Flujos principales
@@ -218,12 +222,11 @@ La contraseña es temporal y se comparte por un canal seguro.
 
 Es la pantalla principal de seguimiento.
 
+- La ficha se divide en dos pestañas: **Adelanto básico** e **Indicadores de Logro**.
 - Datos de unidad, equipo y liderazgo.
-- Resumen de adelanto y logros.
-- Pruebas/actividades con evidencias agrupadas y miniaturas.
-- Logros por etapa y área, con indicadores cumplidos y pendientes.
-- Filtros por etapa, prueba/actividad y tipo de archivo.
-- Comunidad muestra logros; no pruebas.
+- Adelanto básico: resumen, filtros por etapa, prueba/actividad y tipo de archivo, y pruebas/actividades con evidencias agrupadas y miniaturas.
+- Indicadores de Logro: logros por etapa y área, con indicadores cumplidos y pendientes.
+- Comunidad no tiene Adelanto básico: su pestaña Adelanto básico muestra un aviso que lleva a Indicadores de Logro.
 - `/usuarios/:id/progreso` redirige a `/usuarios/:id/ficha`.
 
 ## 8. Seguridad
@@ -267,6 +270,7 @@ Es la pantalla principal de seguimiento.
 | `0024_indicadores_por_unidad.sql` | Catálogo único de indicadores por unidad, metas por etapa y asignación por joven |
 | `0025_unidades_nombre_duplicado.sql` | Permite repetir el nombre de unidad entre tipos |
 | `0026_unidades_reunion.sql` | Lugar, hora y día de reunión de la unidad |
+| `0030_adulto_edita_rol_lider.sql` | El adulto puede cambiar el rol de liderazgo de los jóvenes de su unidad |
 
 Aplicar:
 

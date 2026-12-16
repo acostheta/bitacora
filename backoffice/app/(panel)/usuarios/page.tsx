@@ -63,6 +63,7 @@ export default async function UsuariosPage({
   const { profile } = await requireStaff();
   const isAdmin = profile.rol === "admin";
   const isLeader = profile.rol === "joven" && profile.es_lider;
+  const isAdult = profile.rol === "adulto";
   const params = await searchParams;
   const filters = parseUserFilters(params);
 
@@ -233,7 +234,7 @@ export default async function UsuariosPage({
                 <TH>Unidad</TH>
                 <TH>Equipo</TH>
                 <TH>Estado</TH>
-                <TH>Alta</TH>
+                {!isAdult ? <TH>Alta</TH> : null}
                 <TH className="text-right">Acciones</TH>
               </TR>
             </THead>
@@ -284,9 +285,11 @@ export default async function UsuariosPage({
                       {row.activo ? "Activo" : "Inactivo"}
                     </Badge>
                   </TD>
-                  <TD className="whitespace-nowrap text-muted-foreground">
-                    {formatDate(row.created_at)}
-                  </TD>
+                  {!isAdult ? (
+                    <TD className="whitespace-nowrap text-muted-foreground">
+                      {formatDate(row.created_at)}
+                    </TD>
+                  ) : null}
                   <TD className="text-right">
                     <div className="flex justify-end gap-1">
                       {row.rol === "joven" ? (

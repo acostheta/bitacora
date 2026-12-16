@@ -78,9 +78,9 @@ El agente también debería leer `AGENTS.md` automáticamente al abrir el proyec
   - Pequeños equipos visibles solo en Tropa y Comunidad; Manada y Clan no los muestran.
   - Soporte: unidad privada para perfiles sin rama, solo visible para admin.
   - Usuarios: alta, rol, unidad, equipo, liderazgo, estado y reset de contraseña; tabla con edad y etapa.
-  - Adulto: jóvenes de su unidad; líder: jóvenes de su equipo.
+  - Adulto: jóvenes de su unidad; puede activar, asignar equipo y dar el rol de Guía/Coordinador. Vista Jóvenes sin columna Alta. líder: jóvenes de su equipo.
   - Evidencias: solo lectura por unidad/equipo, con URLs firmadas.
-  - Ficha unificada: progreso, logros, evidencias agrupadas y filtros.
+  - Ficha en dos pestañas: Adelanto básico e Indicadores de Logro.
   - Catálogo: etapas/pruebas de Manada/Tropa/Clan, actividades de Clan e indicadores de logro.
   - Filtros por unidad, equipo, rol y estado.
   - Exportación CSV de usuarios y ficha por alcance.

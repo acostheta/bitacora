@@ -339,6 +339,7 @@ async function updateUserAsAdult(
     id: String(formData.get("id") ?? ""),
     activo: String(formData.get("activo") ?? "false"),
     subgrupo_id: String(formData.get("subgrupo_id") ?? ""),
+    es_lider: String(formData.get("es_lider") ?? "false"),
   });
 
   if (!parsed.success) {
@@ -359,6 +360,11 @@ async function updateUserAsAdult(
     return { error: "Ese joven no pertenece a tu unidad." };
   }
 
+  const ramaJoven = target.unidad?.tipo ?? target.rama;
+  if (values.es_lider && !puedeSerLider(ramaJoven)) {
+    return { error: "Solo Tropa y Comunidad tienen roles de liderazgo." };
+  }
+
   const equipo = await fetchEquipo(values.subgrupo_id);
   if (!equipo || equipo.unidad_id !== actor.unidad_id) {
     return { error: "El equipo no pertenece a tu unidad." };
@@ -370,6 +376,7 @@ async function updateUserAsAdult(
     .update({
       activo: values.activo,
       subgrupo_id: equipo.id,
+      es_lider: values.es_lider,
     })
     .eq("id", values.id);
 
@@ -383,8 +390,16 @@ async function updateUserAsAdult(
     entidad: "profiles",
     entidadId: values.id,
     detalle: {
-      antes: { activo: target.activo, subgrupo_id: target.subgrupo_id },
-      despues: { activo: values.activo, subgrupo_id: equipo.id },
+      antes: {
+        activo: target.activo,
+        subgrupo_id: target.subgrupo_id,
+        es_lider: target.es_lider,
+      },
+      despues: {
+        activo: values.activo,
+        subgrupo_id: equipo.id,
+        es_lider: values.es_lider,
+      },
     },
   });
 

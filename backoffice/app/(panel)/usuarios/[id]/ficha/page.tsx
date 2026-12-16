@@ -51,7 +51,7 @@ import {
   liderLabel,
   unidadLabel,
 } from "@/lib/types";
-import { formatDateTime, fullName } from "@/lib/utils";
+import { cn, formatDateTime, fullName } from "@/lib/utils";
 
 export const metadata = { title: "Ficha del joven" };
 
@@ -73,6 +73,7 @@ export default async function FichaJovenPage({
     prueba?: string;
     actividad?: string;
     tipo?: string;
+    tab?: string;
   }>;
 }) {
   const { profile: actor } = await requireStaff();
@@ -109,12 +110,7 @@ export default async function FichaJovenPage({
   if (!data && !error) notFound();
 
   const esComunidad = joven.rama === "comunidad";
-  const logrosVisibles = query.etapa
-    ? logros.etapas.filter((etapa) => etapa.etapa.id === query.etapa)
-    : logros.etapas;
-  const resumenLogrosVisibles = query.etapa
-    ? resumenLogros(logrosVisibles)
-    : logros.resumen;
+  const tabActiva = query.tab === "indicadores" ? "indicadores" : "adelanto";
 
   const tipo =
     query.tipo === "foto" || query.tipo === "video" ? query.tipo : "todos";
@@ -220,17 +216,41 @@ export default async function FichaJovenPage({
         }
       />
 
+      <nav
+        className="flex flex-wrap gap-1 border-b border-border"
+        aria-label="Secciones de la ficha"
+      >
+        <Link
+          href={`/usuarios/${joven.id}/ficha?tab=adelanto`}
+          aria-current={tabActiva === "adelanto" ? "page" : undefined}
+          className={cn(
+            "-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium transition-colors",
+            tabActiva === "adelanto"
+              ? "border-primary text-foreground"
+              : "border-transparent text-muted-foreground hover:text-foreground",
+          )}
+        >
+          Adelanto básico
+        </Link>
+        <Link
+          href={`/usuarios/${joven.id}/ficha?tab=indicadores`}
+          aria-current={tabActiva === "indicadores" ? "page" : undefined}
+          className={cn(
+            "-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium transition-colors",
+            tabActiva === "indicadores"
+              ? "border-primary text-foreground"
+              : "border-transparent text-muted-foreground hover:text-foreground",
+          )}
+        >
+          Indicadores de Logro
+        </Link>
+      </nav>
+
       {error ? <Alert tone="error">{error}</Alert> : null}
 
-      {data?.tipo === "sin-catalogo" && !esComunidad ? (
-        <EmptyState
-          title="Este joven no tiene rama"
-          description="Su perfil pertenece a Staff o no tiene una unidad con catálogo asignada."
-        />
-      ) : null}
-
-      {data && data.tipo !== "sin-catalogo" ? (
-        <>
+      {tabActiva === "adelanto" ? (
+        data && data.tipo !== "sin-catalogo" ? (
+          <>
           <ResumenCards resumen={data.resumen} />
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
@@ -253,6 +273,7 @@ export default async function FichaJovenPage({
             action={`/usuarios/${joven.id}/ficha`}
             className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4"
           >
+            <input type="hidden" name="tab" value="adelanto" />
             <Field label="Etapa" htmlFor="etapa">
               <Select id="etapa" name="etapa" defaultValue={etapaSeleccionadaId}>
                 <option value="">Todas las etapas</option>
@@ -310,7 +331,7 @@ export default async function FichaJovenPage({
                 Filtrar
               </button>
               <Link
-                href={`/usuarios/${joven.id}/ficha`}
+                href={`/usuarios/${joven.id}/ficha?tab=adelanto`}
                 className={buttonClasses({ variant: "ghost", size: "sm" })}
               >
                 Limpiar
@@ -427,22 +448,34 @@ export default async function FichaJovenPage({
             actividad con al menos una evidencia cuenta como cumplida. Los
             filtros solo cambian la vista; el resumen siempre muestra el total.
           </p>
-        </>
-      ) : null}
-
-      {logrosVisibles.length > 0 ? (
-        <LogrosSection
-          logros={logrosVisibles}
-          resumen={resumenLogrosVisibles}
+          </>
+        ) : esComunidad ? (
+          <EmptyState
+            title="Comunidad no tiene Adelanto básico"
+            description="El avance de Comunidad se mide con los Indicadores de Logro."
+            action={
+              <Link
+                href={`/usuarios/${joven.id}/ficha?tab=indicadores`}
+                className={buttonClasses({ size: "sm" })}
+              >
+                Ver Indicadores de Logro
+              </Link>
+            }
+          />
+        ) : data?.tipo === "sin-catalogo" ? (
+          <EmptyState
+            title="Este joven no tiene rama"
+            description="Su perfil pertenece a Staff o no tiene una unidad con catálogo asignada."
+          />
+        ) : null
+      ) : logros.etapas.length > 0 && logros.resumen.total > 0 ? (
+        <LogrosSection logros={logros.etapas} resumen={logros.resumen} />
+      ) : (
+        <EmptyState
+          title="Sin indicadores de logro"
+          description="No hay indicadores de logro registrados para la rama de este joven."
         />
-      ) : null}
-
-      {esComunidad ? (
-        <p className="rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
-          Comunidad avanza con indicadores de logro. No usa pruebas ni
-          evidencias para el Adelanto.
-        </p>
-      ) : null}
+      )}
     </div>
   );
 }

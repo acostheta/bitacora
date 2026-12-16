@@ -77,6 +77,7 @@ export const adultUpdateSchema = z.object({
   id: z.string().uuid("Usuario inválido."),
   activo: z.enum(["true", "false"]).transform((value) => value === "true"),
   subgrupo_id: z.string().uuid("Elige un equipo."),
+  es_lider: z.enum(["true", "false"]).transform((value) => value === "true"),
 });
 
 export const passwordSchema = z.object({
